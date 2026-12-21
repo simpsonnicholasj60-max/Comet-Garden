@@ -49,7 +49,7 @@ function guideTick(){
  save()
  // A step can be finished early; still show the first briefing the player skipped past.
  let missed=guideSteps.slice(from+1,s.guide+1).find(st=>st.intro)
- if(missed)return openBox(missed.intro[0],missed.intro[1],[['Got it',()=>guideActive()&&say(guideHint())]])
+ if(missed&&guideActive())return openBox(missed.intro[0],missed.intro[1],[['Got it',()=>guideActive()&&say(guideHint())]])
  if(!guideActive())return openBox('Tutorial complete','P.I.P. · “Hopper online. We survived Cryvora, and we know we aren’t alone.”<br><br>From here, keep exploring. Find more ruins, meet the inhabitants and teach T.O.W.E.R. their words. Press Esc for the field manual at any time.',[['Keep exploring']])
  let st=guideStep()
  say('✓ Done · Next: '+st.name)
