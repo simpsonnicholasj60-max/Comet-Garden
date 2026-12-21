@@ -10,7 +10,7 @@ let testing=setInterval(()=>{
  function check(v,t){if(!v)throw Error(t)}
  try{
  
- click('New Journey');click('Male');click('Curls hair');click('Teal hair color');click('Alien');click('Axolo · Frilled swimmers');click('Gold Axolo');click('Human');click('Lavender suit');click('Sky scarf');click('Flip view');click('Begin journey')
+ click('New Journey');click('Male');click('Mohawk hair');click('Full beard');click('Green eyes');click('Curls hair');click('Teal hair color');click('Alien');click('Axolo · Frilled swimmers');click('Gold Axolo');click('Human');click('Lavender suit');click('Sky scarf');click('Flip view');click('Begin journey')
  check(reel===0&&s.Seed===0,'intro')
 click('Next  ›');click('Next  ›');check(s.scene===2,'page')
 activate(0,readSlot(0).data,readSlot(0).raw,false)

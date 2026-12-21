@@ -1,6 +1,7 @@
 // On-screen HUD over the game view: the resource and day bars (top right, after the workshop art)
 // and the hotbar (bottom middle). Icons come from assets/hud.png (tools/tardigrade_art.py) and the inventory art.
-// s.hotbar holds the item in each of the 8 slots (set from the inventory); s.hot is the selected slot.
+// s.hotbar holds the item in each of the 8 slots (set from the inventory); s.hot is the selected slot (-1: none).
+// Choosing a tool or weapon slot equips it (held in hand); choosing it again puts it away. Other items: again = use.
 // Keys 1-8 select a slot; choosing the selected slot again uses it. The vitals bars (O₂, food, health) sit top left.
 const hotItems=['Berry','Seed','Water','Ice','Scrap','Crystal','Core','Drill'],hudEl=document.querySelector('#hud'),hotEl=document.querySelector('#hotbar'),vitEl=document.querySelector('#vitbar'),hudParts={}
 function hotbar(){if(!Array.isArray(s.hotbar)||s.hotbar.length!==8)s.hotbar=[...hotItems];return s.hotbar}
@@ -47,12 +48,18 @@ function hud(){
  hudParts.sky.style.backgroundPosition=(storm()&&s.zone!=='cave'?6:night?5:4)*100/9+'% 0'
  hudParts.day.textContent='DAY '+(1+Math.floor(s.t/150))
  hudParts.time.textContent=storm()?'BLIZZARD':clockTime()
- h.forEach((k,j)=>{let [b,n]=hudParts['hot'+j];n.textContent=!k?'':k in wearSlot?(s[k]?'✓':''):s[k]||'';b.className=(j===(s.hot||0)?'on ':'')+(k&&s[k]?'':'none')})
+ h.forEach((k,j)=>{let [b,n]=hudParts['hot'+j];n.textContent=!k?'':k in wearSlot?(s[k]?'✓':''):s[k]||'';b.className=(j===(s.hot??0)?'on ':'')+(k&&s[k]?'':'none')})
 }
 function hotKey(j){
  if(!panel.hidden)return
  let k=hotbar()[j]
- if((s.hot||0)!==j){s.hot=j;if(holdable.includes(k)&&s[k]>0){s.off??={};delete s.off[k];if(wearSlot[k]==='Weapon')s.wield=k}return say(k?(itemNames[k]||k)+' · '+details[k]+' · press '+(j+1)+' again to use':'Empty slot · add items from the inventory (I)')}
+ let tool=holdable.includes(k)&&s[k]>0
+ if((s.hot??0)!==j){
+  s.hot=j
+  if(tool){s.off??={};delete s.off[k];if(wearSlot[k]==='Weapon')s.wield=k;return say((itemNames[k]||k)+' equipped · '+(k==='Drill'?'left click or E to drill':'left click toward a target to '+(k==='Carbine'?'fire':'strike'))+' · press '+(j+1)+' again to put it away')}
+  return say(k?(itemNames[k]||k)+' · '+details[k]+' · press '+(j+1)+' again to use':'Empty slot · add items from the inventory (I)')
+ }
+ if(tool){s.hot=-1;s.off??={};s.off[k]=1;return say((itemNames[k]||k)+' put away')}
  if(k)useHot(k)
 }
 function useHot(k){

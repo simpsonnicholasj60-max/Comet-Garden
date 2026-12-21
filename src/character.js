@@ -1,9 +1,10 @@
 let baseGait,draft,sw,sh,view='',filter=0,item='Berry'
-const defaults=[0,0,0,0,0,0,2,4,3,0,0],colors=['#efc698','#d66c29','#606c45','#353544','#9671b7','#59668e']
+const defaults=[0,0,0,0,0,0,2,4,3,0,0,0,0],colors=['#efc698','#d66c29','#606c45','#353544','#9671b7','#59668e']
 const badge=document.createElement('span')
 badge.id='badge';document.querySelector('#vitbar').prepend(badge)
 // Suit colours, from Nick's approved character sheets (concept-art/characters).
-// A look is [unused, suit, accent, scarf, pack, body (0 female, 1 male, 2 alien), skin, hair style, hair colour, race, race colour].
+// A look is [unused, suit, accent, scarf, pack, body (0 female, 1 male, 2 alien), skin, hair style, hair colour, race, race colour,
+// eye colour, facial hair]. Men have 18 hair styles (the 9 shared ones, then the 9 male ones) and facial hair.
 const suitColors=[['Cream','#D8C8AA'],['White','#E8E8EE'],['Olive','#77864A'],['Charcoal','#4C4F5C'],['Lavender','#A694CC'],['Slate','#5D78A6']]
 const accentColors=[['Orange','#DD6422'],['Teal','#1FB2AC'],['Gold','#D9A43E'],['Red','#C8303A'],['Lime','#7DC24A'],['Violet','#8A56D0']]
 const scarfColors=[['Teal','#1FA8A2'],['Orange','#E0662A'],['Lavender','#9A72D6'],['Crimson','#C23A44'],['Forest','#3F8A44'],['Gold','#E2AE3A'],['Sky','#5A9CE0'],['Rose','#E07AA8']]
@@ -50,22 +51,28 @@ const hairStyles=[['Buzz','SHORT'],['Crop','SHORT'],['Curls','SHORT'],['Bob','ME
 const races=[['Mossling','Plant folk',[['Fern','#6FB04A'],['Sage','#9DB57A'],['Bloom','#C57AB0']]],['Glimmerkin','Crystal folk',[['Ice','#8FD3E8'],['Amethyst','#A88AE0'],['Rose','#E89AB0']]],
  ['Lumari','Glowing drifters',[['Lilac','#B49AE6'],['Aqua','#6FD0C8'],['Peach','#F0A982']]],['Burrowkin','Water bear folk',[['Tan','#D8B48A'],['Pebble','#A9A49A'],['Moss','#9CB07A']]],
  ['Axolo','Frilled swimmers',[['Pink','#F2A0B4'],['Gold','#E8C26A'],['Teal','#5EB8B4']]],['Cyclarn','One-eyed seers',[['Ember','#E08A4A'],['Slate','#7F8FB0'],['Jade','#5FAE86']]]]
-const longHair=[4,5,7,8]
+const maleStyles=[['Side part','SHORT'],['Quiff','SHORT'],['Spikes','SHORT'],['Undercut','SHORT'],['Mohawk','SHORT'],['Afro','MEDIUM'],['Shag','MEDIUM'],['Man bun','LONG'],['Shaved','SHORT']]
+const facialStyles=['Clean','Stubble','Mustache','Handlebar','Goatee','Chin strap','Short beard','Full beard','Long beard','Mutton chops']
+const eyeColors=[['Brown','#462C22'],['Dark','#26180F'],['Hazel','#7A5A2E'],['Amber','#A8741E'],['Green','#3F7A3C'],['Blue','#3C66B0'],['Grey','#6C7888'],['Violet','#6E4CB0']]
+const longHair=[4,5,7,8],headDrop=16
+const styleName=l=>l[7]<9?hairStyles[l[7]][0]:maleStyles[l[7]-9][0]
 function ramp5(c){let b=hex(c);return [b.map((v,j)=>v*.4+[10,0,12][j]),b.map((v,j)=>v*.7+[4,0,6][j]),b,b.map(v=>v+(255-v)*.28),b.map(v=>v+(255-v)*.55)].map(r=>r.map(v=>Math.min(255,Math.floor(v))))}
 let headData=null
 function headTile(look,part){
  headData??={fixed:astroRead('heads_fixed'),code:astroRead('heads_code')}
- let [,,,,,body,skin,style,hc,race,rc]=look,n=body===2?36+(race*3+rc)*2+part:(body*9+style)*2+part
+ let [,,,,,body,skin,style,hc,race,rc,eye,fh]=look
+ let n=part===2?53+fh:body===2?63+(race*3+rc)*2+part:style>=9?36+(style-9)*2+part:(body*9+style)*2+part
  let c=document.createElement('canvas');c.width=181;c.height=211
  let b=c.getContext('2d'),out=b.getImageData(0,0,181,211),d=out.data,F=headData.fixed,C=headData.code.data,W=F.width
  if(!d.length||!F.data.length)return c
- let pal=[skinTones[skin][1],hairColors[hc][1]].map(h=>{let r=ramp5(h);return [...r,r[0].map(v=>Math.floor(v*.55))]})
+ let pal=[skinTones[skin][1],hairColors[hc][1]].map(h=>{let r=ramp5(h);return [...r,r[0].map(v=>Math.floor(v*.55))]}),iris=hex(eyeColors[eye][1])
  let x0=n%12*181,y0=Math.floor(n/12)*211
  for(let y=0;y<211;y++)for(let x=0;x<181;x++){
   let i=(y*181+x)*4,j=((y0+y)*W+x0+x)*4
   d[i]=F.data[j];d[i+1]=F.data[j+1];d[i+2]=F.data[j+2];d[i+3]=F.data[j+3]
   for(let ch=0;ch<2;ch++)if(C[j+ch]){let p=pal[ch][C[j+ch]-1];d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];d[i+3]=255}
-  if(C[j+2]){d[i]=Math.floor(d[i]*.65+235*.35);d[i+1]=Math.floor(d[i+1]*.65+110*.35);d[i+2]=Math.floor(d[i+2]*.65+110*.35)}
+  if(C[j+2]===2){d[i]=iris[0];d[i+1]=iris[1];d[i+2]=iris[2];d[i+3]=255}
+  else if(C[j+2]){d[i]=Math.floor(d[i]*.65+235*.35);d[i+1]=Math.floor(d[i+1]*.65+110*.35);d[i+2]=Math.floor(d[i+2]*.65+110*.35)}
  }
  b.putImageData(out,0,0);return c
 }
@@ -78,14 +85,15 @@ function heroBust(look){
  let c=document.createElement('canvas');c.width=362;c.height=422
  let b=c.getContext('2d'),suit=lookArt[look.slice(1,5).join()]??=astronaut(look),fw=suit.width/4,fh=suit.height/3
  b.imageSmoothingEnabled=false
- b.drawImage(headTile(look,0),0,0,362,422)
+ b.drawImage(headTile(look,0),0,headDrop,362,422)
  let body=document.createElement('canvas');body.width=fw;body.height=fh
  let bb=body.getContext('2d');bb.drawImage(suit,3*fw,0,fw,fh,0,0,fw,fh)
  let im=bb.getImageData(0,0,fw,fh),L=astroLayers(),d=im.data
  if(d.length)for(let y=0;y<170;y++)for(let x=0;x<fw;x++){let i=(y*fw+x)*4,j=(y*L.w+3*fw+x)*4;if(!(L.t1[j+2]&&y>=135))d[i+3]=0}
  bb.putImageData(im,0,0);b.drawImage(body,0,60)
- let front=headTile(look,1);b.drawImage(front,0,0,362,422)
- if(look[5]<2&&longHair.includes(look[7]))b.drawImage(front,0,110,181,101,0,220,362,202)
+ let front=headTile(look,1);b.drawImage(front,0,headDrop,362,422)
+ if(look[5]<2&&longHair.includes(look[7]))b.drawImage(front,0,110,181,101,0,220+headDrop,362,202)
+ if(look[5]===1&&look[12])b.drawImage(headTile(look,2),0,headDrop,362,422)
  return bustArt[key]=c
 }
 // The face for the HUD badge and the save list: the bust's head, cropped square.
@@ -94,12 +102,13 @@ function faceURL(look){
  look=lookOf(look);let key=look.join()
  if(faceArt[key])return faceArt[key]
  let c=document.createElement('canvas');c.width=c.height=132;let b=c.getContext('2d');b.imageSmoothingEnabled=false
- look[5]===2?b.drawImage(heroBust(look),76,30,210,210,0,0,132,132):b.drawImage(heroBust(look),96,78,176,176,0,0,132,132)
+ look[5]===2?b.drawImage(heroBust(look),76,30+headDrop,210,210,0,0,132,132):b.drawImage(heroBust(look),96,78+headDrop,176,176,0,0,132,132)
  return faceArt[key]=c.toDataURL?.()||''
 }
 function lookOf(l){
  l=Array.isArray(l)?l:defaults;let v=(i,n)=>Number.isInteger(l[i])&&l[i]>=0?l[i]%n:defaults[i]
- return [0,v(1,6),v(2,6),v(3,8),v(4,6),v(5,3),v(6,6),v(7,9),v(8,8),v(9,6),v(10,3)]
+ let body=v(5,3)
+ return [0,v(1,6),v(2,6),v(3,8),v(4,6),body,v(6,6),body===1?v(7,18):v(7,9),v(8,8),v(9,6),v(10,3),v(11,8),body===1?v(12,10):0]
 }
 function dress(){
  let look=lookOf(s.look)
@@ -122,10 +131,10 @@ function figureCanvas(x,y,w,h,view,cls='',tall=false){
  cv.className=cls;panel.append(cv);drawFigure(cv,view);return cv
 }
 // A small bust (head and shoulders) for the hair style and race buttons.
-function bustThumb(x,y,w,h,look){
+function bustThumb(x,y,w,h,look,face=false){
  let cv=document.createElement('canvas');cv.width=cv.height=96
  Object.assign(cv.style,{position:'absolute',left:x/sw*100+'%',top:y/sh*100+'%',width:w/sw*100+'%',height:h/sh*100+'%',pointerEvents:'none',imageRendering:'pixelated',zIndex:6})
- let b=cv.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(heroBust(look),26,look[5]===2?20:60,310,310,0,0,96,96)
+ let b=cv.getContext('2d');b.imageSmoothingEnabled=false;face?b.drawImage(heroBust(look),106,150,150,150,0,0,96,96):b.drawImage(heroBust(look),26,look[5]===2?20:60,310,310,0,0,96,96)
  panel.append(cv);return cv
 }
 function screenArt(k,w,h){
@@ -149,20 +158,25 @@ function locker(){
  const pick=(id,i)=>()=>{draft[id]=i;if(id>4){helmetOn=false;flipView=0}locker()},alien=draft[5]===2
  // Left: who you are. Human (female or male: skin, hair style, hair colour) or Alien (race, race colour).
  box(18,112,512,546,'',null,'lockpanel')
- box(40,120,468,32,'BODY',null,'lockhead')
- ;['HUMAN','ALIEN'].forEach((n,i)=>box(40+i*240,160,228,44,n,()=>{if(alien!==!!i){draft[5]=i?2:0;helmetOn=false;flipView=0}locker()},'lockbtn tab'+(alien===!!i?' active':''),n==='HUMAN'?'Human':'Alien'))
+ box(40,120,468,30,'BODY',null,'lockhead')
+ ;['HUMAN','ALIEN'].forEach((n,i)=>box(40+i*240,158,228,44,n,()=>{if(alien!==!!i){draft[5]=i?2:0;helmetOn=false;flipView=0}locker()},'lockbtn tab'+(alien===!!i?' active':''),n==='HUMAN'?'Human':'Alien'))
  if(!alien){
-  ;['FEMALE','MALE'].forEach((n,i)=>box(64+i*190,214,170,34,n,pick(5,i),'lockbtn sub'+(draft[5]===i?' active':''),n==='FEMALE'?'Female':'Male'))
-  box(40,256,468,28,'SKIN TONE',null,'lockhead small')
-  skinTones.forEach(([n,c],i)=>{let e=hit(44+i*78,292,58,44,n+' skin',pick(6,i),'swatch dot'+(draft[6]===i?' active':''));e.style.background=c})
-  box(40,346,468,28,'HAIR STYLE',null,'lockhead small')
-  hairStyles.forEach(([n,len],i)=>{
-   let x=44+i%3*80,y=382+Math.floor(i/3)*70
-   hit(x,y,70,64,n+' hair',pick(7,i),'swatch thumb'+(draft[7]===i?' active':''));bustThumb(x+4,y+2,62,60,Object.assign(draft.slice(),{7:i}))
-   if(i%3===0)box(300,y+16,200,30,len,null,'locksum left')
+  ;['FEMALE','MALE'].forEach((n,i)=>box(64+i*190,212,170,32,n,()=>{draft[5]=i;if(i===0&&draft[7]>=9)draft[7]=4;helmetOn=false;flipView=0;locker()},'lockbtn sub'+(draft[5]===i?' active':''),n==='FEMALE'?'Female':'Male'))
+  box(40,252,224,24,'SKIN TONE',null,'lockhead small');box(284,252,224,24,'EYE COLOR',null,'lockhead small')
+  skinTones.forEach(([n,c],i)=>{let e=hit(42+i*37,282,32,32,n+' skin',pick(6,i),'swatch dot'+(draft[6]===i?' active':''));e.style.background=c})
+  eyeColors.forEach(([n,c],i)=>{let e=hit(286+i*28,286,24,24,n+' eyes',pick(11,i),'swatch dot'+(draft[11]===i?' active':''));e.style.background=c})
+  box(40,322,468,24,'HAIR COLOR',null,'lockhead small')
+  hairColors.forEach(([n,c],i)=>{let e=hit(46+i*58,352,30,30,n+' hair color',pick(8,i),'swatch dot'+(draft[8]===i?' active':''));e.style.background=c})
+  box(40,392,468,24,'HAIR STYLE',null,'lockhead small')
+  let styles=draft[5]===1?[...hairStyles,...maleStyles]:hairStyles
+  styles.forEach(([n],i)=>{
+   let x=42+i%6*77,y=422+Math.floor(i/6)*58
+   hit(x,y,70,52,n+' hair',pick(7,i),'swatch thumb'+(draft[7]===i?' active':''));bustThumb(x+9,y+1,52,50,Object.assign(draft.slice(),{7:i,12:0}))
   })
-  box(40,586,468,28,'HAIR COLOR',null,'lockhead small')
-  hairColors.forEach(([n,c],i)=>{let e=hit(46+i*58,618,36,36,n+' hair color',pick(8,i),'swatch dot'+(draft[8]===i?' active':''));e.style.background=c})
+  if(draft[5]===1){
+   box(40,600,468,22,'FACIAL HAIR',null,'lockhead small')
+   facialStyles.forEach((n,i)=>{let x=42+i*46.6;hit(x,624,42,32,n==='Clean'?'Clean shaven':n,pick(12,i),'swatch thumb'+(draft[12]===i?' active':''));bustThumb(x+5,624,32,32,Object.assign(draft.slice(),{12:i}),true)})
+  }
  }else{
   box(40,214,468,28,'RACE',null,'lockhead small')
   races.forEach(([n,desc],i)=>{
@@ -186,9 +200,9 @@ function locker(){
  suitColors.forEach(([n,c],i)=>{let e=hit(46+i*104,712,84,50,n+' suit',pick(1,i),'swatch'+(draft[1]===i?' active':''));e.style.background=c})
  box(40,770,660,30,'ACCENT COLOR',null,'lockhead small')
  accentColors.forEach(([n,c],i)=>{let e=hit(46+i*104,806,84,50,n+' accents',pick(2,i),'swatch'+(draft[2]===i?' active':''));e.style.background=c})
- let who=alien?races[draft[9]][2][draft[10]][0]+' '+races[draft[9]][0]:(draft[5]?'Male':'Female')+' · '+skinTones[draft[6]][0]+' · '+hairColors[draft[8]][0]+' '+hairStyles[draft[7]][0].toLowerCase()
+ let who=alien?races[draft[9]][2][draft[10]][0]+' '+races[draft[9]][0]:(draft[5]?'Male':'Female')+' · '+skinTones[draft[6]][0]+' · '+eyeColors[draft[11]][0].toLowerCase()+' eyes · '+hairColors[draft[8]][0]+' '+styleName(draft).toLowerCase()+(draft[5]===1&&draft[12]?' · '+facialStyles[draft[12]].toLowerCase():'')
  box(40,866,660,30,who+' · '+suitColors[draft[1]][0].toLowerCase()+' suit',null,'locksum')
- box(300,934,240,52,'⚄ RANDOMIZE',()=>{let b=Math.floor(Math.random()*3);draft=[0,...[6,6,8,6].map(n=>Math.floor(Math.random()*n)),b,...[6,9,8,6,3].map(n=>Math.floor(Math.random()*n))];locker()},'lockbtn','Randomize')
+ box(300,934,240,52,'⚄ RANDOMIZE',()=>{let b=Math.floor(Math.random()*3);draft=lookOf([0,...[6,6,8,6].map(n=>Math.floor(Math.random()*n)),b,...[6,b===1?18:9,8,6,3,8,10].map(n=>Math.floor(Math.random()*n))]);locker()},'lockbtn','Randomize')
  box(820,682,660,36,'FRONT · SIDE · BACK',null,'lockhead')
  ;[0,1,2].forEach(v=>{box(840+v*214,724,176,176,'',null,'ministage');figureCanvas(846+v*214,728,164,164,v)})
  // Centre: the explorer on a stage, helmet off (front) or on, with a flip button for the side and back.

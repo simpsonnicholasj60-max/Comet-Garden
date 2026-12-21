@@ -28,19 +28,19 @@ function raidOver(){
 }
 // What the explorer holds: the selected hotbar item, when it is a tool or weapon. Left click uses it toward the mouse.
 const holdable=['Carbine','Spear','Drill']
-function heldItem(){let k=hotbar()[s.hot||0];return holdable.includes(k)&&s[k]>0&&!s.inside?k:null}
+function heldItem(){let k=hotbar()[s.hot??0];return holdable.includes(k)&&s[k]>0&&!s.inside?k:null}
 let aimAt=null
 const handAt=(x,y)=>[x+(side?face*5:up?-9:10),y-14]
-function aimAngle(x,y){
- if(aimAt&&performance.now()-aimAt.t<4000)return Math.atan2(aimAt.y-y,aimAt.x-x)
- return side?(face>0?0:Math.PI):up?-2.4:.75
-}
+// The carbine and drill are held in both hands, fixed across the body (a low ready, like Nick's reference photo):
+// facing you, slanted across the chest with the muzzle low to the right; from the side, level at the chest;
+// from behind, mostly hidden by the body. The spear stands upright in one hand.
+function heldPose(){return side?{x:face*3,y:-15,a:.2,flip:face<0}:up?{x:1,y:-15,a:-.35,flip:true}:{x:1,y:-13,a:.35,flip:false}}
+function muzzle(x,y){let p=heldPose();return [x+p.x+(p.flip?-1:1)*14*Math.cos(p.a),y+p.y+14*Math.sin(p.a)]}
 function drawHeld(x,y,back){
  let k=heldItem();if(!k||k==='Spear'&&swing>0||back!==(up&&!side))return
- let [hx,hy]=handAt(x,y)
- g.save();g.translate(Math.round(hx),Math.round(hy));g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
- if(k==='Spear'){g.rotate(-.785+(side?face*.3:0));g.drawImage(A.items,0,0,40,40,-14,-14,28,28)}
- else{let a=aimAngle(hx,hy);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);g.drawImage(A.gear,k==='Carbine'?104:0,26,104,52,-8,-9,26,13)}
+ g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+ if(k==='Spear'){let [hx,hy]=handAt(x,y);g.translate(Math.round(hx),Math.round(hy));g.rotate(-.785+(side?face*.3:0));g.drawImage(A.items,0,0,40,40,-14,-14,28,28)}
+ else{let p=heldPose();g.translate(Math.round(x+p.x),Math.round(y+p.y));if(p.flip)g.scale(-1,1);g.rotate(p.a);g.drawImage(A.gear,k==='Carbine'?104:0,26,104,52,-12,-7,26,13)}
  g.restore()
 }
 c.addEventListener?.('pointermove',e=>{if(started){let [x,y]=canvasPoint(e);aimAt={x:x+X,y:y+Y,t:performance.now()}}})
@@ -77,13 +77,12 @@ function strike(dir){
 // P-7 pulse carbine: a straight bolt that hits the first foe in line, up to 190px away.
 let shot=null
 function fireBolt(){
- let [ux,uy]=swingDir,[hx,hy]=handAt(s.x,s.y),x0=hx+ux*18,y0=hy+uy*18,best=null,far=190
+ let [ux,uy]=swingDir,[x0,y0]=muzzle(s.x,s.y),best=null,far=190
  for(let f of alive()){
   let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,along=dx*ux+dy*uy,off=Math.abs(dx*uy-dy*ux)
   if(along>0&&along<far&&off<(f.kind==='hive'?32:22)){far=along;best=f}
  }
  shot={x0,y0,x1:s.x+ux*far,y1:s.y-14+uy*far,t:.16,cool:.42}
- if(heldItem()==='Carbine')aimAt={x:s.x+ux*80,y:s.y-14+uy*80,t:performance.now()}
  if(best){best.hp-=best.kind==='hive'?12:10;best.hit=.25;if(best.kind==='shard'){best.kx=ux*120;best.ky=uy*120;best.cool=Math.max(best.cool,.5)}if(best.hp<=0)killFoe(best)}
  else if(alive().length)say('Missed · face the shardback and fire (Space)')
 }
@@ -151,7 +150,7 @@ function drawFoe(f){
 function drawSwing(){
  if(shot){
   let [ux,uy]=swingDir,a=Math.atan2(uy,ux)
-  if(heldItem()!=='Carbine'){let [hx,hy]=handAt(s.x,s.y);g.save();g.translate(Math.round(hx),Math.round(hy));g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);g.imageSmoothingEnabled=true;g.drawImage(A.gear,104,26,104,52,-8,-9,26,13);g.restore()}
+  if(heldItem()!=='Carbine'){let p=heldPose();g.save();g.translate(Math.round(s.x+p.x),Math.round(s.y+p.y));if(p.flip)g.scale(-1,1);g.rotate(p.a);g.imageSmoothingEnabled=true;g.drawImage(A.gear,104,26,104,52,-12,-7,26,13);g.restore()}
   if(shot.t>0){shot.t-=1/60;g.globalAlpha=Math.min(1,shot.t*8);g.strokeStyle='#7ff3ff';g.lineWidth=3;g.beginPath();g.moveTo(shot.x0,shot.y0);g.lineTo(shot.x1,shot.y1);g.stroke();g.strokeStyle='#fff';g.lineWidth=1;g.stroke();oval(shot.x1,shot.y1,6,6,'#b9fbff');g.globalAlpha=1}
  }
  if(!(swing>0))return
