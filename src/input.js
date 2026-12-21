@@ -9,7 +9,7 @@ onkeydown=e=>{
  if(k==='escape'){
  e.preventDefault();if(e.repeat)return
  if(panel.hidden)pauseGame()
- else if(panel.className==='picture'){
+ else if(/^picture/.test(panel.className)){
  if(view==='saves'){if(pickingReplacement)locker();else titleScreen()}
  else  if(view==='locker')titleScreen()
  else if(view!=='menu')back()
@@ -20,7 +20,7 @@ onkeydown=e=>{
  return
  }
  if(!panel.hidden){
- if(!e.repeat&&panel.className==='picture'&&({inventory:['i','g'],crafting:['c'],tree:['u'],journal:['j']})[view]?.includes(k))back()
+ if(!e.repeat&&/^picture/.test(panel.className)&&({inventory:['i','g'],crafting:['c'],tree:['u'],journal:['j']})[view]?.includes(k))back()
  return
  }
  if(['w','a','s','d','shift'].includes(k)){keys[k]=true;e.preventDefault();return}

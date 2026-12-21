@@ -7,7 +7,8 @@ openBox('','',[]);panel.className='sheet '+type;panel.innerHTML=html
 function pauseGame(){
 if(reel>=0)return;if(!started||panel.className==='title')return
 fromPause=false
-page('pause','<div class="card"><small>✦ JOURNEY '+(activeSlot+1)+' · CRYVORA · SOL '+(1+Math.floor(s.t/150))+'</small><h2>Paused</h2><button class="sel" onclick="closeView()">▶ Resume</button><button onclick="fromPause=true;qty=1;inventoryScreen()">🎒 Inventory &amp; equipment</button><button onclick="fromPause=true;qty=1;craftScreen(3)">⚒ Crafting</button><button onclick="manual()">✦ Field manual</button><button onclick="fromPause=true;atlas()">✧ Field Journal</button><button onclick="playLog()">Replay intro</button><button onclick="settings(false)">⚙ Settings</button><button onclick="returnToMenu()">Save & return to title</button></div>')
+// The pause menu: a list on the left in the style of the workshop and journal art, over the frozen game.
+page('pause','<div class="pmenu"><div class="plogo">COMET<br>GARDEN<small>JOURNEY '+(activeSlot+1)+' · '+zoneName().toUpperCase()+' · DAY '+(1+Math.floor(s.t/150))+'</small></div><div class="plist"><button class="sel" data-i="▶" onclick="closeView()">Resume</button><button data-i="◈" onclick="fromPause=true;qty=1;inventoryScreen()">Inventory</button><button data-i="⚒" onclick="fromPause=true;qty=1;craftScreen(3)">Crafting</button><button data-i="❦" onclick="fromPause=true;atlas()">Field Journal</button><button data-i="✦" onclick="manual()">Field manual</button><button data-i="↺" onclick="playLog()">Replay intro</button><button data-i="⚙" onclick="settings(false)">Settings</button><button data-i="⌂" onclick="returnToMenu()">Save &amp; quit</button></div><div class="phint">ESC · RESUME</div></div>')
 }
 function settings(title=false){
 fromTitle=title

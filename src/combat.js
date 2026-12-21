@@ -52,7 +52,9 @@ function killFoe(f){
  if(s.zone==='village'&&s.raid==='on'&&(s.raidLeft=Math.max(0,(s.raidLeft??4)-1))===0)raidOver()
  }
 }
-function foeTick(d){
+// While a menu floats over the game, the creatures keep moving but nothing can hurt the explorer.
+function backdropTick(d){tm+=d;tardiTick(d);foeTick(d,true)}
+function foeTick(d,calm=false){
  if(foeArea!==(s.zone||''))resetFoes()
  swing=Math.max(0,swing-d)
  for(let f of foes){
@@ -63,7 +65,7 @@ function foeTick(d){
  let dx=s.x-f.x,dy=s.y-f.y,l=Math.hypot(dx,dy),chase=l<(s.zone==='village'?400:190)
  let [tx,ty]=chase?[dx,dy]:[f.hx-f.x,f.hy-f.y],tl=Math.hypot(tx,ty)
  f.cool-=d
- if(chase&&l<24){if(f.cool<=0){f.cool=1.2;hurt(9,f)}continue}
+ if(chase&&l<24){if(f.cool<=0&&!calm){f.cool=1.2;hurt(9,f)}continue}
  if(tl<4)continue
  let v=(chase?58:30)*d,x=f.x+tx/tl*v,y=f.y+ty/tl*v
  if(!foeBlocked(x,f.y))f.x=x;if(!foeBlocked(f.x,y))f.y=y

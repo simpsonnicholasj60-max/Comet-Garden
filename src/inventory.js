@@ -36,25 +36,37 @@ function setHotbar(n,k){
 // Inventory (I, G): the character's equipment on the left, items on the right. Crafting (C) is its own screen.
 // Both are cut from assets/craft.png: inventory shows its left two panels, crafting its right panel.
 let equipSel='Wrist'
+// Inventory and crafting float over the running game: the panel has no background, only the UI frames cut from the art.
+function liveScreen(w,h){screenArt('craft',w,h);panel.style.backgroundImage='none';panel.className='picture live'}
+function artPanel(x,y,sx,sy,w,h){
+ let e=box(x,y,w,h,'',null,'artpanel')
+ Object.assign(e.style,{backgroundImage:'url('+images.craft+')',backgroundSize:1752/w*100+'% '+897/h*100+'%',backgroundPosition:sx/(1752-w)*100+'% '+sy/(897-h)*100+'%'})
+ return e
+}
+const bagTabs=[['All',null],['Garden',['Seed','Water','Sprinkler']],['Tools',['Drill','Spear']],['Ores',['Ice','Scrap','Crystal','Shard']],['Food',['Berry','MossCake','Salve','Seed']],['Machines',['Core','Sprinkler']],['Hotbar','hot']]
 function inventoryScreen(slot=equipSel,notice=''){
  guideSeen('craft');equipSel=slot
- screenArt('craft',1185,897);view='inventory'
- panel.style.backgroundSize=1752/1185*100+'% 100%';panel.style.backgroundPosition='left center'
+ liveScreen(1185,897);view='inventory'
+ artPanel(625,113,625,113,561,751)
  box(1040,21,130,48,'× BACK',back,'close')
  box(830,21,200,48,'⚒ CRAFTING (C)',()=>craftScreen(3),'close')
  equipPanel()
- let o=600,groups=['All','Seeds','Tools','Minerals','Food','Machines','Owned']
- let allowed=[allItems,['Seed'],['Drill','Water','Spear'],['Ice','Scrap','Crystal','Shard'],['Berry','MossCake','Salve'],['Core','Sprinkler'],allItems][filter]
- groups.forEach((n,j)=>hit(o+51+j*74,185,73,49,n,()=>{filter=j;inventoryScreen()},filter===j&&j?'active':''))
- let bag=bagLayout()
- if(!bag.includes(item))item=bag.find(k=>k&&allowed.includes(k))
+ let o=600
+ filter=filter in bagTabs?filter:0
+ let tab=bagTabs[filter][1],allowed=!tab?allItems:tab==='hot'?hotbar().filter(Boolean):tab
+ if(filter)box(o+51,185,73,49,'▦',null,'untab grid')
+ bagTabs.forEach(([n],j)=>hit(o+51+j*74,185,73,49,n,()=>{filter=j;moveFrom=null;inventoryScreen()},filter===j?'active':''))
+ let bag=bagLayout(),cells=filter?bag.filter(k=>k&&allowed.includes(k)):bag
+ if(!cells.includes(item))item=cells.find(Boolean)
  for(let j=0;j<25;j++){
- let k=bag[j],x=o+54+j%5*104.3,y=247+Math.floor(j/5)*77.1,dim=k&&!allowed.includes(k)
- box(x,y,96,71,'',null,'icell'+(dim?' dim':''))
- if(k){tileArt(k,x+9,y+3,78,62);if(!dim)box(x+54,y+44,39,25,k==='Drill'||k==='Spear'?'✓':s[k],null,'num')}
- let el=hit(x,y,96,71,k?'Inspect '+k:'Empty cell '+(j+1),()=>cellClick(j),(k&&item===k?'active':'')+(moveFrom===j?' moving':''))
+ let k=cells[j]||null,x=o+54+j%5*104.3,y=247+Math.floor(j/5)*77.1,at=filter?bag.indexOf(k):j
+ box(x,y,96,71,'',null,'icell')
+ if(k){tileArt(k,x+9,y+3,78,62);box(x+54,y+44,39,25,k==='Drill'||k==='Spear'?'✓':s[k],null,'num')}
+ if(filter&&!k)continue
+ let el=hit(x,y,96,71,k?'Inspect '+k:'Empty cell '+(j+1),()=>cellClick(at),(k&&item===k?'active':'')+(moveFrom===at?' moving':''))
  el.draggable=!!k;el.ondragstart=()=>{dragFrom=j};el.ondragover=e=>e.preventDefault()
- el.ondrop=e=>{e.preventDefault();if(dragFrom!=null){let f=dragFrom;dragFrom=moveFrom=null;moveItem(f,j);inventoryScreen()}}
+ el.ondrop=e=>{e.preventDefault();if(dragFrom!=null){let f=dragFrom;dragFrom=moveFrom=null;moveItem(f,at);inventoryScreen()}}
+ el.ondragstart=()=>{dragFrom=at}
  }
  box(o+60,669,490,159,'',null,'cover')
  if(item){
@@ -62,7 +74,7 @@ function inventoryScreen(slot=equipSel,notice=''){
  box(o+73,792,126,30,moveFrom!=null?'Pick a cell':'⇄ Move',()=>{moveFrom=moveFrom==null?bag.indexOf(item):null;inventoryScreen()},'ink'+(moveFrom!=null?' active':''),'Move '+item)
  box(o+215,776,335,14,'HOTBAR SLOT',null,'tiny')
  hotbar().forEach((k,n)=>box(o+215+n*42,792,38,30,String(n+1),()=>setHotbar(n,item),k===item?'lit':'ink','Hotbar slot '+(n+1)))
- }else box(o+84,703,442,81,allowed.length&&bag.some(Boolean)?'No matching items':'Your pack is empty')
+ }else box(o+84,703,442,81,bag.some(Boolean)?'Nothing here in '+bagTabs[filter][0]:'Your pack is empty')
  if(notice)box(300,70,580,40,notice,null,'ink')
 }
 // The explorer and their gear slots, drawn over the art's left panel.
@@ -70,8 +82,9 @@ function equipPanel(){
  box(12,114,596,748,'',null,'equipFrame')
  box(170,124,280,46,'⛭  EQUIPMENT',null,'equipTitle')
  box(222,470,176,34,'',null,'pedestal')
- let fig=box(210,186,200,300,'',null,'figure')
- try{fig.style.backgroundImage='url('+A.gait.toDataURL()+')'}catch{}
+ // one frame of the walk sheet, at its own proportions so the explorer isn't squashed
+ let a=A.gait,fw=a.width/4,fh=a.height/3,h=290,w=h*fw/fh,fig=box(310-w/2,180,w,h,'',null,'figure')
+ try{fig.style.backgroundImage='url('+a.toDataURL()+')'}catch{}
  let slotsAt={Helmet:[28,184],Suit:[28,280],Pack:[28,376],Boots:[28,472],Wrist:[422,184],Tool:[422,280],Weapon:[422,376]}
  let list=gearSlots()
  for(let [slot,name,body,state] of list){
@@ -85,13 +98,13 @@ function equipPanel(){
 }
 function craftScreen(i=3,notice=''){
  guideSeen('craft')
- selected=i;screenArt('craft',560,897);view='crafting';panel.style.setProperty('--fs','3.1cqw')
- panel.style.backgroundSize=1752/560*100+'% 100%';panel.style.backgroundPosition='right center'
- box(0,0,8,897,'',null,'cover')
+ selected=i;liveScreen(560,897);view='crafting';panel.style.setProperty('--fs','3.1cqw')
+ artPanel(6,113,1198,113,550,751)
  box(400,21,140,48,'× BACK',back,'close')
  box(20,21,230,48,'🎒 INVENTORY (I)',()=>inventoryScreen(),'close')
  let o=-592,[k,q,cost]=recipes[i],built=k!=='Water'&&s[k]
  if(!i&&s.built?.[4])q=4
+ if(i!==3)box(o+622,185,88,57,'',null,'untab')
  ;[3,0,1,2,-1,-2].forEach((r,j)=>{
  let n=r<0?r===-1?'Upgrades':'Field journal':recipes[r][0]
  let x=o+622+j*85

@@ -98,7 +98,7 @@ returnToMenu();click('Continue');click('Resume Journey 1');check(s.zone==='wreck
 approach(trailTo(''))
 s.Core=1;s.Berry=2;approach(nodes[1]);check(!s.won&&panel.hidden,'hull needed');s.res.hull=true;key('e');click('Keep gardening');check(s.won,'hopper')
 tick(.01);check(!guideActive()&&panel.hidden,'still done')
-key('Escape');click('✦ Field manual');click('Controls');click('Back');closeView()
+key('Escape');click('Field manual');click('Controls');click('Back');closeView()
 key('Escape');click('Replay intro');click('End replay');check(s.plots[2]===-1,'replay')
 key('Escape');returnToMenu();click('New Journey');click('Begin journey');click('Skip intro');check(s.lesson==='pod','skip')
 let legacy=fresh();legacy.Berry=15
@@ -128,6 +128,7 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  s.Scrap=2;action(market);click('2 scrap → 1 Frostberry seed');check(s.traded===1&&s.Scrap===0,'trade');click('Leave the stall')
  s.hot=0;hotbar()[0]='Salve';s.hp=40;key('1');check(s.hp===90&&s.Salve===0,'salve')
  s.words={a:1,b:2,c:3,d:4,e:5,f:6};s.quests.lost='on';approach(trailTo(''));approach(trailTo('glacier'));let kid=tardis.find(o=>o.name==='Lost little one');check(visibleNode(kid),'lost kid');action(kid);check(s.found,'found');closeView()
+ key('i');click('Ores');check(['Ice','Scrap','Crystal','Shard'].includes(item),'ores tab '+item);click('All');backdropTick(.05)
  key('i');let bag=bagLayout(),k0=bag[0];cellClick(0);check(item===k0,'select cell');moveFrom=0;cellClick(24);check(bagLayout()[24]===k0&&!bagLayout()[0],'move item')
  hotbar()[2]=null;setHotbar(2,k0);check(hotbar()[2]===k0,'hotbar add');setHotbar(2,k0);check(hotbar()[2]===null,'hotbar remove');closeView();s.hot=2;key('3');hud()
  startLaunch();check(launch&&s.launched,'launch');for(let n=0;n<330&&launch;n++)launchStep(.05);check(!launch&&view==='starmap'&&!panel.hidden,'star map')
