@@ -13,7 +13,7 @@ let f=b.getImageData(0,0,a.width,a.height),d=f.data
 for(let i=0;i<d.length;i+=4){let green=d[i+1]-Math.max(d[i],d[i+2]);if(green>70&&d[i+1]>160)d[i+3]=0;else if(green>40)d[i+1]-=green*.65}
 b.putImageData(f,0,0);A[k]=a}
 }))
-ground();if(s.inside===true&&!s.room){s.x=300;s.y=293;px=323;py=293}g.scale(2,2);baseGait=A.gait;dress();started=true;draw();titleScreen();frame(performance.now());setInterval(save,5000);onpagehide=()=>{cancelGrab();save()}
+ground();if(s.inside===true&&!s.room){s.x=300;s.y=293;px=323;py=293}g.scale(2,2);baseGait=A.gait;dress();started=true;document.querySelector('#loading')?.remove?.();draw();titleScreen();frame(performance.now());setInterval(save,5000);onpagehide=()=>{cancelGrab();save()}
 }
 function sprite(k,i,x,y,w,h){
 let a=A[k],u=a.width/3,v=a.height/2

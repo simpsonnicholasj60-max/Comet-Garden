@@ -34,7 +34,7 @@ function setHotbar(n,k){
  h[n]=k;inventoryScreen(equipSel,(itemNames[k]||k)+' → hotbar slot '+(n+1))
 }
 // Inventory (I, G): the character's equipment on the left, items on the right. Crafting (C) is its own screen.
-// Both are cut from assets/craft.png: inventory shows its left two panels, crafting its right panel.
+// Both are cut from assets/craft.jpg: inventory shows its left two panels, crafting its right panel.
 let equipSel='Wrist'
 // Inventory and crafting float over the running game: the panel has no background, only the UI frames cut from the art.
 function liveScreen(w,h){screenArt('craft',w,h);panel.style.backgroundImage='none';panel.className='picture live'}

@@ -1,5 +1,5 @@
 // The end of the demo: the Hopper lifts off from camp with a countdown, climbs into space, and the star map opens
-// (assets/starmap.png) with every planet locked. launch.t runs from 0; frame() hands the canvas to launchStep while it runs.
+// (assets/starmap.jpg) with every planet locked. launch.t runs from 0; frame() hands the canvas to launchStep while it runs.
 // What unlocks the launch is still the Hopper repair in interactions.js (Nick will set the real requirements later).
 let launch=null
 const launchCount=10,tickLen=.6,liftAt=launchCount*tickLen

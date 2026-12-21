@@ -196,12 +196,13 @@ section{width:100vw;height:100vh}
 canvas{width:100%;height:100%;object-fit:cover;border-radius:0;outline:none}
 #tip{position:fixed;left:50%;bottom:7.2vw;transform:translateX(-50%);max-width:70vw;min-height:0;padding:.45em 1.1em;background:#06132acc;border:2px solid #f3e3b8aa;border-radius:.6em;font-size:clamp(11px,1.05vw,17px);pointer-events:none;z-index:2}
 #tip:empty{display:none}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:1em;font:bold 3vw Georgia;color:#fff1c9;background:#080e20;z-index:20}#loading small{font:bold 1.2vw monospace;color:#9bf4e8;animation:blink 1.2s steps(2) infinite}
 #roomBar{position:fixed;left:50%;bottom:1.2vw;transform:translateX(-50%);z-index:3;flex-wrap:wrap;justify-content:center}
 body:has(#roomBar:not([hidden])) #hotbar,body:has(#roomBar:not([hidden])) #tip{display:none}
 </style>
 <main><header><strong>✦ COMET GARDEN</strong><span id=clock></span><span id=vitals></span></header>
 <header><span id=goal></span><span id=bag></span></header>
-<section><canvas width=1200 height=680 id=c></canvas><div id=hud></div><div id=vitbar></div><div id=hotbar></div><aside id=panel hidden></aside></section>
+<section><canvas width=1200 height=680 id=c></canvas><div id=loading>✦ COMET GARDEN<small>Loading Cryvora…</small></div><div id=hud></div><div id=vitbar></div><div id=hotbar></div><aside id=panel hidden></aside></section>
 <nav id=gameBar><button id=roomOpen hidden onclick="editRoom(true)">H · Decorate</button><button onclick="if(panel.hidden)atlas()">J · Journal</button><button onclick="act()">E · Interact</button><button onclick="inv()">I · Inventory</button><button onclick="craft()">C · Crafting</button><button onclick="eat()">F · Eat</button><button onclick="scan()">Q · P.I.P.</button><button onclick="pauseGame()">Esc · Pause</button><button onclick="if(panel.hidden)upgrades()">U · Workshop</button></nav>
 <nav id=roomBar hidden><select aria-label="Furniture" id=roomList onchange="selection=Number(this.value);redrawControls();this.blur()"></select>
 <button id=roomPaint onclick="roomCommand('paint')"></button>

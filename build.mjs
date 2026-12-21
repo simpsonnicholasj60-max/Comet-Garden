@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { Script } from 'node:vm'
 import { createHash } from 'node:crypto'
 
@@ -10,7 +10,11 @@ const order = [
 ]
 const code = order.map(name => read('src/' + name + '.js', 'utf8')).join('')
 const template = read('src/game.html', 'utf8')
-const game = template.replace(/{{(\w+)}}/g, (_, name) => name === 'scripts'
+// Opaque paintings ship as JPEG (much smaller page, faster start); sprites with transparency stay PNG.
+const asset = name => existsSync(new URL('assets/' + name + '.jpg', import.meta.url))
+  ? 'data:image/jpeg;base64,' + read('assets/' + name + '.jpg', 'base64')
+  : 'data:image/png;base64,' + read('assets/' + name + '.png', 'base64')
+const game = template.replace(/data:image\/png;base64,{{(\w+)}}/g, (_, name) => asset(name)).replace(/{{(\w+)}}/g, (_, name) => name === 'scripts'
   ? code
   : read('assets/' + name + '.png', 'base64')
 ).replace(/\r?\n/g, '\r\n')
