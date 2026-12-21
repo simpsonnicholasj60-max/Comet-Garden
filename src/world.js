@@ -6,6 +6,8 @@ const shore=(a,b)=>((a-8)/5)**2+((b-16)/4)**2<1||((a-33)/4)**2+((b-7)/3)**2<1
 let A={},side=false,started=false
 async function init(){
 await Promise.all(Object.entries(images).map(async ([k,url])=>{
+// Hold big pictures as short blob: links, so CSS never carries megabytes of inline data (that froze Electron).
+try{if(url.startsWith('data:')&&typeof URL.createObjectURL==='function'){url=URL.createObjectURL(await (await fetch(url)).blob());images[k]=url}}catch{}
 let im=new Image;im.src=url;await im.decode();A[k]=im
 if(['props','sprites','gait'].includes(k)){
 let a=document.createElement('canvas');a.width=im.width;a.height=im.height;let b=a.getContext('2d');b.drawImage(im,0,0)

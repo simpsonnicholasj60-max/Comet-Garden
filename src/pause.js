@@ -2,7 +2,7 @@ let pref={run:false,snow:true,tracks:true,map:true},fromTitle=false,fromPause=fa
 try{Object.assign(pref,JSON.parse(localStorage.getItem('cgOptions')||'{}'))}catch{}
 function toggle(k){pref[k]=!pref[k];try{localStorage.setItem('cgOptions',JSON.stringify(pref))}catch{}settings(fromTitle)}
 function page(type,html){
-openBox('','',[]);panel.className='sheet '+type;panel.innerHTML=html
+openBox('','',[]);void panel.offsetWidth;panel.className='sheet '+type;panel.innerHTML=html
 }
 function pauseGame(){
 if(reel>=0)return;if(!started||panel.className==='title')return

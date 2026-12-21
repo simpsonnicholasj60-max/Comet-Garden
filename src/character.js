@@ -23,6 +23,8 @@ function screenArt(k,w,h){
  openBox('','',[]);panel.innerHTML='';panel.className='picture';view=k;sw=w;sh=h
  panel.style.setProperty('--ratio',w+'/'+h);panel.style.setProperty('--fs','');panel.style.setProperty('--limit',100*w/h+'vh')
  panel.style.backgroundPosition='center';panel.style.backgroundSize='100% 100%';panel.style.backgroundImage='url('+images[k]+')'
+ // Re-apply the class after a layout pass. Electron's Chromium otherwise kept the panel at its old small size after a mouse click (the post-customization freeze).
+ panel.className='';void panel.offsetWidth;panel.className='picture'
 }
 function box(x,y,w,h,t='',fn=null,cls='',label=t){
  let el=document.createElement(fn?'button':'div')

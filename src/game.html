@@ -199,6 +199,10 @@ canvas{width:100%;height:100%;object-fit:cover;border-radius:0;outline:none}
 #loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:1em;font:bold 3vw Georgia;color:#fff1c9;background:#080e20;z-index:20}#loading small{font:bold 1.2vw monospace;color:#9bf4e8;animation:blink 1.2s steps(2) infinite}
 #roomBar{position:fixed;left:50%;bottom:1.2vw;transform:translateX(-50%);z-index:3;flex-wrap:wrap;justify-content:center}
 body:has(#roomBar:not([hidden])) #hotbar,body:has(#roomBar:not([hidden])) #tip{display:none}
+
+/* Menus and briefings fill the whole window, and their main button stays in view. */
+#panel.sheet:not(.pause){width:100vw;height:100vh;aspect-ratio:auto;top:0;left:0;transform:none;background-size:cover}
+.brief .card>button,.research .card>button,.gear .card>button{position:sticky;bottom:0;z-index:1}
 </style>
 <main><header><strong>✦ COMET GARDEN</strong><span id=clock></span><span id=vitals></span></header>
 <header><span id=goal></span><span id=bag></span></header>

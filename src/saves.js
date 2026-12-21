@@ -49,7 +49,7 @@ function activate(i,data,raw,isNew){
 }
 function titleScreen(){
  activeSlot=-1;activeRaw=null;requestedSlot=-1;pickingReplacement=false
- fromPause=false;fromTitle=true;panel.style.setProperty('--sky','url('+images.sky+')');panel.style.setProperty('--menu','url('+images.sky+')')
+ fromPause=false;fromTitle=true;document.body.style.setProperty('--sky','url('+images.sky+')');document.body.style.setProperty('--menu','url('+images.sky+')')
  screenArt('menu',1672,941)
  let files=allSlots()
  if(files.some(f=>f.data))hit(51,395,372,74,'Continue',()=>slotPicker(false))
