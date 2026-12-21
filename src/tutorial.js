@@ -153,6 +153,7 @@ function pipDirection(){
 function visibleNode(o){
  if(o.k==='Bed')return false
  if(!inZone(o)||o.show&&!o.show())return false
+ if(!s.zone&&buried(o))return false
  if(o.k==='Trail'||o.z)return !teaching()||(s.lesson==='pod'?o===cache:o.k==='Trail'&&o.z==='wreck')
  if(o.k==='Ruin')return ruinVisible()
  if(o.k==='Lab')return labNodeVisible()
@@ -162,7 +163,7 @@ function visibleNode(o){
  return true
 }
 function lessonName(o){
- if(!teaching())return o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'camp'):o.k==='Tardi'?o.name:o.k==='Cache'?'Ship’s cargo hold':o.k==='Market'?'Market stall':o.k==='Board'?'Quest stone':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k
+ if(!teaching())return o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'camp'):o.k==='Tardi'?o.name:o.k==='Cache'?'Ship’s cargo hold':o.k==='Market'?'Market stall':o.k==='Board'?'Quest stone':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k==='Shop'?(s.shop?'Workshop':'Workshop · building'):o.k
  if(o.i===1)return 'Damaged Hopper'
  if(o.k==='Trail')return 'Trail to camp'
  if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+(s.lesson==='pod'?'':' site')
@@ -183,7 +184,9 @@ function closestNode(){
  let target=lessonTarget()
  if(target&&dist(target)<33)return target
  }
- return nodes.filter(ready).sort((a,b)=>dist(a)-dist(b))[0]
+ // Standing at a building's door, E opens the door even if a rock or scrap pile is a little closer.
+ let list=nodes.filter(ready).sort((a,b)=>dist(a)-dist(b)),door=list.find(o=>['Hab','Greenhouse','Lab','Shop'].includes(o.k)&&dist(o)<reach(o))
+ return door||list[0]
 }
 function lessonHint(){
  if(s.inside)return 'PIP · Exit at the striped doorway to continue construction.'

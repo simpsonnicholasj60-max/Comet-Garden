@@ -1,23 +1,28 @@
 const slots={Drill:0,Water:2,Core:4,Seed:5,Berry:10,Crystal:13,Scrap:16,Ice:17,Sprinkler:3}
 // Items from Mossburrow have their own icons in assets/items.png (40px each).
 const extraItems={Spear:0,MossCake:1,Salve:2,Shard:3}
-const itemNames={MossCake:'Moss cake',Salve:'Healing salve',Shard:'Hive shard',Spear:'Shell spear'}
-const details={Drill:'Doubles resource yield',Water:'Waters a planted bed',Core:'Powers the Hopper',Seed:'Plant in an empty bed',Berry:'F restores 45 food',Crystal:'Used in power systems',Scrap:'Build equipment',Ice:'Melt into water',Sprinkler:'Waters every bed',Spear:'Weapon · Space strikes',MossCake:'Eat · restores 35 food',Salve:'Use · restores 50 health',Shard:'Trade at the Mossburrow market'}
-const allItems=[...Object.keys(slots).sort((a,b)=>slots[a]-slots[b]),...Object.keys(extraItems)]
+const itemNames={MossCake:'Moss cake',Salve:'Healing salve',Shard:'Hive shard',Spear:'Shell spear',Drill:'M-1 mining drill',Carbine:'P-7 pulse carbine'}
+// Concept-art gear (assets/gear.png, made by tools/gear_sheet.py): 104px icon cells along the top row.
+const gearIcons={Drill:0,Carbine:1,TowerBroken:2,TowerPatched:3,Tower:4,Bench:5}
+const details={Carbine:'Weapon · Space fires a pulse bolt · reaches far',Drill:'Doubles resource yield',Water:'Waters a planted bed',Core:'Powers the Hopper',Seed:'Plant in an empty bed',Berry:'F restores 45 food',Crystal:'Used in power systems',Scrap:'Build equipment',Ice:'Melt into water',Sprinkler:'Waters every bed',Spear:'Weapon · Space strikes',MossCake:'Eat · restores 35 food',Salve:'Use · restores 50 health',Shard:'Trade at the Mossburrow market'}
+const allItems=[...Object.keys(slots).sort((a,b)=>slots[a]-slots[b]),...Object.keys(extraItems),'Carbine']
 function itemArt(el,k){
+ if(k in gearIcons)return Object.assign(el.style,{backgroundImage:'url('+images.gear+')',backgroundRepeat:'no-repeat',backgroundSize:750/104*100+'% '+338/104*100+'%',backgroundPosition:gearIcons[k]*104/(750-104)*100+'% 0',imageRendering:'pixelated'})
  if(k in extraItems)return Object.assign(el.style,{backgroundImage:'url('+images.items+')',backgroundRepeat:'no-repeat',backgroundSize:'400% 100%',backgroundPosition:extraItems[k]*100/3+'% 0',imageRendering:'pixelated'})
  let j=slots[k],[sx,sy,ew,eh]=k==='Sprinkler'?[1302,309,223,178]:[661+(j%5)*104,252+Math.floor(j/5)*77,78,j<5?62:49]
  Object.assign(el.style,{backgroundImage:'url('+images.craft+')',backgroundRepeat:'no-repeat',backgroundSize:1752/ew*100+'% '+897/eh*100+'%',backgroundPosition:sx/(1752-ew)*100+'% '+sy/(897-eh)*100+'%',imageRendering:''})
 }
 function tileArt(k,x,y,w,h){
- if(k in extraItems){let m=Math.min(w,h);x+=(w-m)/2;y+=(h-m)/2;w=h=m}
+ if(k in extraItems||k in gearIcons){let m=Math.min(w,h);x+=(w-m)/2;y+=(h-m)/2;w=h=m}
  let e=box(x,y,w,h,'',null,'crop');itemArt(e,k);e.style.pointerEvents='none';return e
 }
 // Tools worn in an equipment slot (Tool, Weapon) leave the bag. s.off lists the ones taken off.
-const wearSlot={Drill:'Tool',Spear:'Weapon'}
-function worn(k){return s[k]>0&&!s.off?.[k]}
+const wearSlot={Drill:'Tool',Spear:'Weapon',Carbine:'Weapon'}
+// One weapon at a time: s.wield picks it, else the carbine, else the spear.
+function weaponNow(){let w=s.wield;if(w&&s[w]>0&&!s.off?.[w])return w;return ['Carbine','Spear'].find(x=>s[x]>0&&!s.off?.[x])||null}
+function worn(k){return s[k]>0&&!s.off?.[k]&&(wearSlot[k]!=='Weapon'||weaponNow()===k)}
 function wear(k,on,cell){
- s.off=s.off||{};if(on)delete s.off[k];else s.off[k]=1
+ s.off=s.off||{};if(on){delete s.off[k];if(wearSlot[k]==='Weapon')s.wield=k}else s.off[k]=1
  let b=bagLayout();if(!on&&cell!=null&&!b[cell]){b[b.indexOf(k)]=null;b[cell]=k}
  equipSel=wearSlot[k];inventoryScreen(equipSel,(itemNames[k]||k)+(on?' equipped':' put in your pack'))
 }
@@ -52,7 +57,7 @@ function artPanel(x,y,sx,sy,w,h){
  Object.assign(e.style,{backgroundImage:'url('+images.craft+')',backgroundSize:1752/w*100+'% '+897/h*100+'%',backgroundPosition:sx/(1752-w)*100+'% '+sy/(897-h)*100+'%'})
  return e
 }
-const bagTabs=[['All',null],['Garden',['Seed','Water','Sprinkler']],['Tools',['Drill','Spear']],['Ores',['Ice','Scrap','Crystal','Shard']],['Food',['Berry','MossCake','Salve','Seed']],['Machines',['Core','Sprinkler']],['Hotbar','hot']]
+const bagTabs=[['All',null],['Garden',['Seed','Water','Sprinkler']],['Tools',['Drill','Spear','Carbine']],['Ores',['Ice','Scrap','Crystal','Shard']],['Food',['Berry','MossCake','Salve','Seed']],['Machines',['Core','Sprinkler']],['Hotbar','hot']]
 function inventoryScreen(slot=equipSel,notice=''){
  guideSeen('craft');equipSel=slot
  liveScreen(1185,897);view='inventory'
@@ -70,7 +75,7 @@ function inventoryScreen(slot=equipSel,notice=''){
  for(let j=0;j<25;j++){
  let k=cells[j]||null,x=o+54+j%5*104.3,y=247+Math.floor(j/5)*77.1,at=filter?bag.indexOf(k):j
  box(x,y,96,71,'',null,'icell')
- if(k){tileArt(k,x+9,y+3,78,62);box(x+54,y+44,39,25,k==='Drill'||k==='Spear'?'✓':s[k],null,'num')}
+ if(k){tileArt(k,x+9,y+3,78,62);box(x+54,y+44,39,25,k in wearSlot?'✓':s[k],null,'num')}
  if(filter&&!k)continue
  let el=hit(x,y,96,71,k?'Inspect '+k:'Empty cell '+(j+1),()=>cellClick(at),(k&&item===k?'active':'')+(moveFrom===at?' moving':''))
  el.draggable=!!k;el.ondragstart=()=>{dragFrom=j};el.ondragover=e=>e.preventDefault()
@@ -98,22 +103,25 @@ function equipPanel(){
  let slotsAt={Helmet:[40,184],Suit:[40,282],Pack:[40,380],Boots:[40,478],Wrist:[484,184],Tool:[484,282],Weapon:[484,380]}
  let glyph={Helmet:'⛑',Suit:'🧥',Pack:'🎒',Boots:'🥾',Wrist:'⌚'},list=gearSlots()
  for(let [slot,name,body,state] of list){
- let [x,y]=slotsAt[slot],k=Object.keys(wearSlot).find(t=>wearSlot[t]===slot),has=k&&worn(k)
+ let [x,y]=slotsAt[slot],k=slot==='Weapon'?weaponNow()||(s.Carbine?'Carbine':'Spear'):slot==='Tool'?'Drill':null,has=k&&worn(k)
  box(x,y,92,92,'',null,'icell gcell')
  if(has)tileArt(k,x+8,y+12,76,60)
+ else if(slot==='Wrist'&&s.tower!==undefined)tileArt(s.tower?'Tower':hasTowerCost()?'TowerPatched':'TowerBroken',x+8,y+12,76,64)
  else box(x,y+14,92,52,state==='empty'?'＋':glyph[slot],null,'gglyph'+(state==='empty'?' dim':''))
  let el=hit(x,y,92,92,slot+' · '+name,()=>inventoryScreen(slot),'eslot gslot '+state+(slot===equipSel?' active':''))
  el.innerHTML='<i>'+slot+'</i>'
  if(k){
  el.ondragover=e=>e.preventDefault()
- el.ondrop=e=>{e.preventDefault();let b=bagLayout(),f=dragFrom;dragFrom=null;if(f!=null&&b[f]===k)wear(k,true);else if(f!=null&&b[f])inventoryScreen(slot,(itemNames[b[f]]||b[f])+' doesn’t fit the '+slot.toLowerCase()+' slot')}
+ el.ondrop=e=>{e.preventDefault();let b=bagLayout(),f=dragFrom;dragFrom=null;if(f!=null&&wearSlot[b[f]]===slot)wear(b[f],true);else if(f!=null&&b[f])inventoryScreen(slot,(itemNames[b[f]]||b[f])+' doesn’t fit the '+slot.toLowerCase()+' slot')}
  if(has){el.draggable=true;el.ondragstart=()=>{dragGear=k;dragFrom=null}}
  }
  }
  let [slot,name,body,state]=list.find(r=>r[0]===equipSel)||list[2]
  let info=box(28,574,564,272,'',null,'einfo')
  info.innerHTML='<i>'+slot+'</i><b>'+name+'</b><span>'+body+'</span>'+(slot==='Wrist'&&s.tower?'<small>'+(lexicon()||'Talk to the inhabitants to record their words.')+'</small>':'')
- let k=Object.keys(wearSlot).find(t=>wearSlot[t]===slot)
+ let k=slot==='Weapon'?weaponNow()||(s.Carbine?'Carbine':'Spear'):slot==='Tool'?'Drill':null
+ if(slot==='Wrist'&&s.tower!==undefined)tileArt(s.tower?'Tower':hasTowerCost()?'TowerPatched':'TowerBroken',440,586,140,140)
+ if(slot==='Weapon'&&s.Spear&&s.Carbine)box(150,712,320,48,'⇄ Swap to '+(weaponNow()==='Carbine'?'shell spear':'pulse carbine'),()=>wear(weaponNow()==='Carbine'?'Spear':'Carbine',true),'ink')
  if(k&&s[k]>0)box(150,770,320,54,worn(k)?'⇩ Put in pack':'⇧ Equip '+(itemNames[k]||k).toLowerCase(),()=>wear(k,!worn(k)),'ink')
  if(slot==='Wrist'&&state==='broken')box(150,770,320,54,'Repair · '+Object.entries(towerCost).map(([k,n])=>n+' '+k.toLowerCase()).join(' + '),()=>repairTower(true),hasTowerCost()?'lit':'ink')
 }
@@ -126,10 +134,10 @@ function craftScreen(i=3,notice=''){
  let o=-592,[k,q,cost]=recipes[i],built=k!=='Water'&&s[k]
  if(!i&&s.built?.[4])q=4
  if(i!==3)box(o+622,185,88,57,'',null,'untab')
- ;[3,0,1,2,-1,-2].forEach((r,j)=>{
+ ;[3,0,1,2,-1,s.shop?4:-2].forEach((r,j)=>{
  let n=r<0?r===-1?'Upgrades':'Field journal':recipes[r][0]
  let x=o+622+j*85
- if(j){hit(x,186,83,55,n,r<0?r===-1?upgrades.bind(null,'Select an upgrade'):atlas:()=>{qty=1;craftScreen(r)},r===i?'active':'');box(x,232,83,19,r===-1?'Upgrades':r===-2?'Journal':n,null,'cover').style.cssText+=';font-size:2.4cqw;pointer-events:none'}
+ if(j){hit(x,186,83,55,n,r<0?r===-1?upgrades.bind(null,'Select an upgrade'):atlas:()=>{qty=1;craftScreen(r)},r===i?'active':'');box(x,232,83,19,r===-1?'Upgrades':r===-2?'Journal':r===4?'Carbine':n,null,'cover').style.cssText+=';font-size:2.4cqw;pointer-events:none';if(r===4){box(x+4,190,75,40,'',null,'cover');tileArt('Carbine',x+12,186,60,46)}}
  else hit(x,185,88,57,n,()=>{qty=1;craftScreen(r)})
  })
  if(i!==3){
@@ -148,7 +156,8 @@ function craftScreen(i=3,notice=''){
  for(let j of [-1,1])hit(o+(j<0?642:750),759,43,54,j<0?'Less':'More',()=>{
  qty=i===0?Math.max(1,Math.min(99,qty+j)):1;craftScreen(i,i?'Single installation':'')
  })
- if(built)box(o+820,751,283,70,'INSTALLED',null,'lit')
+ if(built)box(o+820,751,283,70,k==='Carbine'?'CRAFTED':'INSTALLED',null,'lit')
+ else if(k==='Carbine'&&s.inside!=='shop')box(o+820,751,283,70,'AT THE WORKBENCH',null,'ink')
  else hit(o+820,751,283,70,'Craft',()=>{
  if(!makeRecipe(i,qty))return craftScreen(i,'Gather more materials')
  qty=1;craftScreen(i,k+' crafted')

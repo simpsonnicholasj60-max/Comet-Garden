@@ -117,12 +117,12 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  Object.assign(s,{tower:1,Ice:3,zone:'village',x:board.x,y:board.y});resetFoes()
  action(board);click('Accept · Ice for the spring');click('Complete · Ice for the spring');check(s.quests.spring==='done'&&s.Salve===1&&s.words['hhsu-ka'],'quest done')
  click('…what was that?');check(s.raid==='on'&&s.Spear===1&&hotbar().includes('Spear')&&foes.length===4,'raid');click('Take the spear')
- for(let f of [...foes])for(let n=0;n<4&&f.hp>0;n++){f.x=s.x;f.y=s.y+30;swing=0;side=up=false;key(' ')}
+ for(let f of [...foes])for(let n=0;n<4&&f.hp>0;n++){f.x=s.x;f.y=s.y+30;swing=0;s.sta=100;side=up=false;key(' ')}
  check(s.raid==='done'&&!panel.hidden&&s.Shard===4&&s.quests.hollow==='on','raid over');click('Into the hollow, then')
  for(let o of tardis)o.x=o.y=5000
  check(visibleNode(trailTo('cave')),'cave trail');approach(trailTo('cave'));check(s.zone==='cave'&&foes.some(f=>f.kind==='hive'),'cave')
  mark=board;check(routed(mark)===trailTo('village'),'route out of cave');mark=null
- let hv=foes.find(f=>f.kind==='hive');for(let n=0;n<14&&hv.hp>0;n++){s.x=hv.x;s.y=hv.y+40;up=true;side=false;swing=0;key(' ')}
+ let hv=foes.find(f=>f.kind==='hive');for(let n=0;n<14&&hv.hp>0;n++){s.x=hv.x;s.y=hv.y+40;up=true;side=false;swing=0;s.sta=100;key(' ')}
  check(s.hive==='done'&&s.Shard===8,'hive');click('Back to the village')
  s.hp=100;hurt(30,{x:s.x,y:s.y+5});check(s.hp===70,'hurt');s.hp=0;tick(.01);check(s.zone==='village'&&s.hp===60&&!panel.hidden,'knocked out');click('Get up')
  action(board);click('Complete · Clear the Hollow');check(s.quests.hollow==='done'&&!s.lent&&s.words.grak,'hollow quest');click('Back to the stone')

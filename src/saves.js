@@ -1,4 +1,4 @@
-let fresh=()=>({x:624,y:432,t:0,air:100,food:100,hp:100,Ice:0,Scrap:0,Crystal:0,Water:0,Berry:0,Seed:4,Core:0,Sprinkler:0,Drill:0,Spear:0,MossCake:0,Salve:0,Shard:0,plots:{},resp:{},won:false}),s=fresh()
+let fresh=()=>({x:624,y:432,t:0,air:100,food:100,hp:100,Ice:0,Scrap:0,Crystal:0,Water:0,Berry:0,Seed:4,Core:0,Sprinkler:0,Drill:0,Spear:0,Carbine:0,sta:100,MossCake:0,Salve:0,Shard:0,plots:{},resp:{},won:false}),s=fresh()
 const slotKeys=Array.from({length:5},(_,i)=>i?key+'-slot-'+(i+1):key)
 let activeSlot=-1,activeRaw=null,requestedSlot=-1,pickingReplacement=false
 function readSlot(i){
@@ -37,6 +37,7 @@ function returnToMenu(){
 function activate(i,data,raw,isNew){
  activeSlot=i;activeRaw=raw;s={...fresh(),...data}
  if(s.inside==='lab'){if(!labStand(s.x,s.y)){s.x=labDoor[0];s.y=labDoor[1]}}
+ if(s.inside==='shop'&&(!s.shop||!shopStand(s.x,s.y))){if(s.shop){s.x=shopDoor[0];s.y=shopDoor[1]}else Object.assign(s,{inside:false,x:place('hab')[0],y:place('hab')[1]+28})}
  else if(s.inside==='greenhouse'){if(!canStand(s.x,s.y)){s.x=ghDoor[0];s.y=ghDoor[1]}}
  else if(s.inside&&(!s.room||!canStand(s.x,s.y))){s.x=300;s.y=293}
  cropsCatchUp(data.lastSaved);if(s.won)s.hop=hopSteps.length;else if(s.hop===undefined&&s.lesson!=='pod'&&s.lesson!=='hopper')s.hop=1;applyPlaces();hopArt={};fixZone();foeArea=null;moveFrom=null
@@ -98,7 +99,7 @@ function slotPicker(replace=false){
  activate(i,d,f.raw,false)
  }
  let b=box(332,y,862,98,'',!replace&&f.broken?null:action,'saveRow'+(d?'':' vacant'),d?(replace?'Replace ':'Resume ')+'Journey '+n:'New Journey '+n)
- let detail=d?(d.inside==='greenhouse'?'Greenhouse':d.inside==='lab'?'Laboratory':d.inside?'Habitat':'Outdoors')+'   ·   '+(Number.isFinite(d.lastSaved)?new Date(d.lastSaved).toLocaleString():'Original save'):''
+ let detail=d?(d.inside==='greenhouse'?'Greenhouse':d.inside==='lab'?'Laboratory':d.inside==='shop'?'Workshop':d.inside?'Habitat':'Outdoors')+'   ·   '+(Number.isFinite(d.lastSaved)?new Date(d.lastSaved).toLocaleString():'Original save'):''
  b.innerHTML='<span>'+caption+'</span><small>'+detail+'</small><b>'+(f.empty?'+ New':replace?'Replace':d?'Play ›':'')+'</b>'
  if(d){
  let p=d.look?.[0]||0

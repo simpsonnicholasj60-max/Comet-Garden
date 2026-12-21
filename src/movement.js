@@ -7,11 +7,21 @@ g.save();g.translate(x,y);g.scale(side?face:1,1)
 let a=A.gait,u=a.width/4,v=a.height/3,f=moving?Math.floor(stride/8)%4:1
 g.drawImage(a,u*f,(up?2:side?1:0)*v,u,v,-28,-51+(moving?0:Math.sin(tm*3)*.6),56,56);g.restore()
 }
+// Stamina (s.sta, 0-100): running and attacks spend it; it refills after a short rest, slower when hungry.
+// Run dry and you can't run again until it is back to 30.
+function tire(n){s.sta=Math.max(0,(s.sta??100)-n);s.staWait=.9;if(s.sta<=0&&!s.tired){s.tired=true;say('Out of breath · walk until your stamina recovers')}}
+function stamina(d,sprinting){
+ s.sta??=100
+ if(sprinting&&d>0)return tire(18*d)
+ if((s.staWait=(s.staWait||0)-d)>0)return
+ s.sta=Math.min(100,s.sta+((s.food??100)<20?7:15)*d)
+ if(s.tired&&s.sta>=30)s.tired=false
+}
 function move(d){
 let dx=Number(!!keys.d)-Number(!!keys.a),dy=Number(!!keys.s)-Number(!!keys.w)
 if(dx||dy){walk=null;path=[]}
 let length=Math.hypot(dx,dy)
-running=!!keys.shift!==pref.run
+running=!!keys.shift!==pref.run&&!s.tired
 let pace=(running?170:102)*(!s.inside&&storm()&&!s.res?.cleats?.59:1)*d
 if(walk){
 let gap=dist(walk)
@@ -19,7 +29,7 @@ if(gap<(walk.k?11:1)){let o=walk;walk=path.shift()||null;if(o.k)action(o);moving
 dx=walk.x-s.x;dy=walk.y-s.y;length=gap;pace=Math.min(pace,gap)}
 let x=s.x,y=s.y,r=pace/(length||1)
 if(s.inside){
- let [l,rr,t,b]=s.inside==='greenhouse'||s.inside==='lab'?[16,584,124,326]:[23,577,150,313],xx=Math.max(l,Math.min(rr,x+dx*r)),yy=Math.max(t,Math.min(b,y+dy*r))
+ let [l,rr,t,b]=s.inside==='shop'?[14,586,176,334]:s.inside==='greenhouse'||s.inside==='lab'?[16,584,124,326]:[23,577,150,313],xx=Math.max(l,Math.min(rr,x+dx*r)),yy=Math.max(t,Math.min(b,y+dy*r))
  if(canStand(xx,y))s.x=xx
  if(canStand(s.x,yy))s.y=yy
 }else{
@@ -32,6 +42,7 @@ side=Math.abs(dx)>Math.abs(dy)*.95;up=!side&&dy<0;if(dx)face=Math.sign(dx)
 let n=Math.floor(stride/16);stride+=delta
 if(Math.floor(stride/16)!==n){prints.push({x:x+(side?0:n%2?4:-4),y:y+(side?n%2?2:-2:0),t:tm});if(prints.length>32)prints.shift()}
 }else if(walk&&d>0){walk=null;path=[]}
+stamina(d,running&&moving&&!walk)
 if(Math.hypot(px-s.x,py-s.y)>80){px=s.x;py=s.y}
 let gap=Math.hypot(px-s.x,py-s.y)
 if(gap>26){let a=(gap-26)/gap;px+=(s.x-px)*a;py+=(s.y-py)*a}

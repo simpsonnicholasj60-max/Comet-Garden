@@ -32,7 +32,7 @@ function insideFoot(x,y,o,pad=0){
  let [l,r,t,b]=bounds(o)
  return x>l-pad&&x<r+pad&&y>t-pad&&y<b+pad
 }
-function canStand(x,y){return s.inside==='lab'?labStand(x,y):s.inside==='greenhouse'?greenStand(x,y):!solids().some(o=>insideFoot(x,y,o,6))}
+function canStand(x,y){return s.inside==='shop'?shopStand(x,y):s.inside==='lab'?labStand(x,y):s.inside==='greenhouse'?greenStand(x,y):!solids().some(o=>insideFoot(x,y,o,6))}
 function nearestPart(x,y,o){
  let [l,r,t,b]=bounds(o)
  return Math.hypot(Math.max(l-x,x-r,0),Math.max(t-y,y-b,0))
@@ -224,7 +224,7 @@ function homeDraw(){
 }
 
 function crossDoor(inside){
- Object.assign(s,inside?{inside:true,x:300,y:293}:s.inside==='greenhouse'?{inside:false,x:place('green')[0],y:place('green')[1]+28}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:{inside:false,x:place('hab')[0],y:place('hab')[1]+28})
+ Object.assign(s,inside?{inside:true,x:300,y:293}:s.inside==='greenhouse'?{inside:false,x:place('green')[0],y:place('green')[1]+28}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:s.inside==='shop'?{inside:false,x:exitSpot('shop')[0],y:exitSpot('shop')[1]}:{inside:false,x:place('hab')[0],y:place('hab')[1]+28})
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=inside;mark=walk=null;path=[]
  say(inside?'Welcome home · H to decorate · E to interact':'Back on Cryvora.')
  save();draw()

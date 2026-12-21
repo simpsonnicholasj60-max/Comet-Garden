@@ -18,8 +18,10 @@ function craft(){if(panel.hidden){qty=1;craftScreen(3)}}
 function inv(){if(panel.hidden){qty=1;inventoryScreen()}}
 function makeRecipe(i,n){
 let [k,q,cost]=recipes[i]
+if(k==='Carbine'&&s.inside!=='shop')return false
 if(!Number.isInteger(n)||n<1||n>99||k!=='Water'&&(s[k]||n!==1)||Object.entries(cost).some(([a,b])=>s[a]<b*n))return false
 for(let a in cost)s[a]-=cost[a]*n
+if(k==='Carbine'){s.wield='Carbine';onHotbar('Carbine')}
 s[k]+=(i===0&&s.built?.[4]?4:q)*n
 if(k==='Sprinkler')for(let i in s.plots)if(s.plots[i]===-1)s.plots[i]=s.t+growth()
 save();return true}

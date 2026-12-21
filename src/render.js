@@ -1,4 +1,4 @@
-function draw(){if(s.inside)return s.inside==='greenhouse'?greenDraw():s.inside==='lab'?labDraw():homeDraw();roomOpen.hidden=true;
+function draw(){if(s.inside)return s.inside==='greenhouse'?greenDraw():s.inside==='lab'?labDraw():s.inside==='shop'?shopDraw():homeDraw();roomOpen.hidden=true;
 X=Math.max(0,Math.min(680,Math.round(s.x-300)));Y=Math.max(0,Math.min(556,Math.round(s.y-170)))
 g.save();g.translate(-X,-Y);landscape()
 if(walk)for(let pt of [walk,...path])oval(pt.x,pt.y,3,2,'#21889c')
@@ -41,7 +41,7 @@ if(s.hp<=0)knockedOut()
 // A frame that throws must not stop the loop (that froze the game): log it, show it, and keep going.
 let frameErrors=0
 function frame(t){try{step(t)}catch(e){console.error(e);if(frameErrors++<3)say('P.I.P. • Glitch: '+e.message);last=t;requestAnimationFrame(frame)}}
-let last=performance.now();function step(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<story.length-1&&!document.hidden&&t>=nextPanel)advanceScene();if(panel.className!=='sheet pause'&&reel<0&&started){scanTick(Math.min(.05,(t-last)/1000));if(!panel.hidden)cropsGrow(Math.min(.05,(t-last)/1000))}if(!panel.hidden){if(panel.className==='picture live'&&reel<0){if(!s.inside)backdropTick(Math.min(.05,(t-last)/1000));else tm+=Math.min(.05,(t-last)/1000);draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
+let last=performance.now();function step(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<story.length-1&&!document.hidden&&t>=nextPanel)advanceScene();if(panel.className!=='sheet pause'&&reel<0&&started){scanTick(Math.min(.05,(t-last)/1000));shopTick(Math.min(.05,(t-last)/1000));if(!panel.hidden)cropsGrow(Math.min(.05,(t-last)/1000))}if(!panel.hidden){if(panel.className==='picture live'&&reel<0){if(!s.inside)backdropTick(Math.min(.05,(t-last)/1000));else tm+=Math.min(.05,(t-last)/1000);draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
 
 function goalLine(){return guideActive()?guideGoal():teaching()?('PIP  /  '+tasks[s.lesson].name+'  ·  '+(requirements()||'Recover the seed case')):s.won?'✓ Free gardening':(s.Core?'✓ Core':'Build core · 5 scrap + 2 crystals')+'  /  '+Math.min(2,s.Berry)+'/2 berries → Hopper'}
 

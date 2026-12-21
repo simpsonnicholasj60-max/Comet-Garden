@@ -2,22 +2,45 @@ let baseGait,draft,sw,sh,view='',filter=0,item='Berry'
 const defaults=[0,0,0,0,0,-1],colors=['#efc698','#d66c29','#606c45','#353544','#9671b7','#59668e']
 const badge=document.createElement('span')
 badge.id='badge';document.querySelector('#vitbar').prepend(badge)
-function dress(){
- let [portrait,color,helmet,scarf,pack]=s.look||defaults
- badge.style.background='url('+images.locker+') '+(46+143*(portrait%3))/1404*100+'% '+(207+149*Math.floor(portrait/3))/892*100+'% / 1163.64% 775.76%'
- A.gait=baseGait
- if(!color&&!helmet&&!scarf&&!pack)return
- let a=document.createElement('canvas'),w=a.width=baseGait.width,h=a.height=baseGait.height,b=a.getContext('2d')
- b.drawImage(baseGait,0,0)
- let f=b.getImageData(0,0,w,h),data=f.data
- let pal=[colors[color],['','#ef7834','#b88be5'][scarf],['','#483e47','#79774c'][pack],['','#eea535','#ba9b69'][helmet]].map(v=>v&&v.slice(1).match(/../g).map(x=>parseInt(x,16)))
+// Suit colours recolour the real suit pixels: cream panels take the chosen colour, keeping their light and shade.
+const hex=c=>c.slice(1).match(/../g).map(x=>parseInt(x,16))
+function toHsl(r,g,b){r/=255;g/=255;b/=255;let M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m,h=0,s=d?d/(1-Math.abs(2*l-1)):0;if(d)h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return [h*60,s,l]}
+function fromHsl(h,s,l){let c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h/60%2-1)),m=l-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return [(r+m)*255,(g+m)*255,(b+m)*255]}
+function shade(data,i,target,l,ref){let [H,S,L]=toHsl(...target),[r,g,b]=fromHsl(H,S,Math.max(0,Math.min(.97,l*L/ref)));data[i]=r;data[i+1]=g;data[i+2]=b}
+// part(x,y,h,s,l) names what a pixel is: 'suit' (cream panels), 'accent' (orange trim), 'scarf' (teal) or null.
+function suitPart(h,s,l){return h>=10&&h<=60&&(l>.64||l>.36&&s<.42)?'suit':h>=5&&h<=36&&s>=.42&&l>.28&&l<=.64?'accent':h>=160&&h<=205&&s>.22&&l>.18?'scarf':null}
+function recolor(img,look,area){
+ let [,color,helmet,scarf,pack]=look,a=document.createElement('canvas'),w=a.width=img.width,h=a.height=img.height,b=a.getContext('2d')
+ b.drawImage(img,0,0)
+ let [x0,y0,x1,y1]=area||[0,0,w,h],f=b.getImageData(x0,y0,x1-x0,y1-y0),data=f.data,fw=x1-x0
+ let suit=color?hex(colors[color]):null,sc=scarf?hex(['','#ef7834','#b88be5'][scarf]):null,hc=helmet?hex(['','#eea535','#ba9b69'][helmet]):null,pc=pack?hex(['','#6a5a4a','#79774c'][pack]):null
  for(let i=0;i<data.length;i+=4){
- let r=data[i],g=data[i+1],blue=data[i+2],y=(i/4/w*3)%1,row=Math.floor(i/4/w*3)
- if(!data[i+3]||r+g+blue<170)continue
- let tint=g>r*1.25&&blue>r*1.15&&y>.3?pal[1]:r>blue&&r>=g&&blue>65?(y<.41?pal[3]:row===2&&y<.72&&pack?pal[2]:pal[0]&&color?pal[0]:null):null
- if(tint)for(let j=0;j<3;j++)data[i+j]=tint[j]*(r+g+blue)/580
+ if(!data[i+3])continue
+ let [H,S,L]=toHsl(data[i],data[i+1],data[i+2]),part=suitPart(H,S,L)
+ if(!part&&!pc)continue
+ let px=i/4%fw,py=Math.floor(i/4/fw),fy=area?0:(py*3/h)%1,row=area?0:Math.floor(py*3/h)
+ if(!area&&pc&&row>0&&fy>.45&&fy<.74&&H>=18&&H<=52&&S>.12&&S<.6&&L>.32&&L<.66&&(row===2||px%(w/4)<w/8))shade(data,i,pc,L,.5)
+ else if(part==='suit'&&suit)shade(data,i,suit,L,.8)
+ else if(part==='scarf'&&sc)shade(data,i,sc,L,.42)
+ else if(part==='accent'&&hc&&(area||fy<.41))shade(data,i,hc,L,.52)
  }
- b.putImageData(f,0,0);A.gait=a
+ b.putImageData(f,x0,y0);return a
+}
+function dress(){
+ let look=s.look||defaults,[portrait,color,helmet,scarf,pack]=look
+ badge.style.background='url('+images.locker+') '+(46+143*(portrait%3))/1404*100+'% '+(207+149*Math.floor(portrait/3))/892*100+'% / 1163.64% 775.76%'
+ A.gait=color||helmet||scarf||pack?recolor(baseGait,look):baseGait
+}
+// The locker's big painted explorer is recoloured the same way, so the preview shows the real suit.
+let lockerArt={}
+function lockerImage(){
+ let key=draft.slice(1,5).join()
+ if(key==='0,0,0,0')return images.locker
+ if(lockerArt[key])return lockerArt[key]
+ // Held as a short blob: link (inline data in CSS froze Electron before); shown as soon as it is ready.
+ let c=recolor(A.locker,[0,...draft.slice(1,5)],[645,122,905,584])
+ c.toBlob?.(blob=>{lockerArt[key]=URL.createObjectURL(blob);if(view==='locker'&&draft.slice(1,5).join()===key)panel.style.backgroundImage='url('+lockerArt[key]+')'},'image/jpeg',.92)
+ return images.locker
 }
 function screenArt(k,w,h){
  openBox('','',[]);panel.innerHTML='';panel.className='picture';view=k;sw=w;sh=h
@@ -54,9 +77,7 @@ function locker(){
  group(1,49,554,68,68,68.5,0,6,['Ivory','Orange','Olive','Graphite','Lilac','Slate'])
  ;[['Classic helmet','Headlamp','Visor brim'],['Teal scarf','Orange scarf','Purple scarf'],['Standard pack','Mining pack','Trail pack']].forEach((names,i)=>group(2+i,1111,[196,355,514][i],126,[111,110,121][i],134,0,3,names))
  group(5,186,687,293,255,315,0,4,['Botanical','Orange suit','Mining','Lavender'])
- if(draft[1]){
- let e=box(0,0,1536,1024);e.style.cssText+=';pointer-events:none;background:'+colors[draft[1]]+';mix-blend-mode:multiply;clip-path:polygon(46% 22%,51% 24%,54% 33%,52% 34%,51% 30%,53% 50%,50% 50%,49% 36%,46% 51%,43% 51%,46% 33%,43% 33%,44% 26%)'
- }
+ panel.style.backgroundImage='url('+lockerImage()+')'
  hit(34,920,75,64,'Back to title',titleScreen)
  hit(1436,923,78,63,'Begin journey',begin)
 }

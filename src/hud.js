@@ -14,9 +14,9 @@ function buildHud(){
  hudParts.planet=document.createElement('small');hudParts.area=document.createElement('b');res.append(hudParts.planet,hudParts.area);hudParts.locEl=res
  hudParts.sky=hudIcon(4);hudParts.day=document.createElement('b');hudParts.time=document.createElement('small')
  day.append(hudParts.sky,hudParts.day,hudParts.time);hudEl.append(res,day)
- for(let [k,n,name] of [['air',7,'Oxygen'],['food',8,'Food'],['hp',9,'Health']]){
+ for(let [k,n,name] of [['air',7,'Oxygen'],['food',8,'Food'],['hp',9,'Health'],['sta',-1,'Stamina']]){
  let row=document.createElement('div'),track=document.createElement('span'),fill=document.createElement('i'),num=document.createElement('b')
- row.className='vit '+k;row.title=name;track.className='track';fill.className='fill';track.append(fill);row.append(hudIcon(n),track,num);vitEl.append(row);hudParts[k]=[row,fill,num]
+ row.className='vit '+k;row.title=name;track.className='track';fill.className='fill';track.append(fill);row.append(n<0?Object.assign(document.createElement('i'),{className:'hi bolt',textContent:'⚡'}):hudIcon(n),track,num);vitEl.append(row);hudParts[k]=[row,fill,num]
  }
  hotItems.forEach((k,j)=>{
  let b=document.createElement('button'),art=document.createElement('i'),key=document.createElement('small'),n=document.createElement('b')
@@ -37,17 +37,17 @@ function syncHotbar(){
 function hud(){
  if(!hudParts.built)buildHud()
  syncHotbar()
- for(let k of ['air','food','hp']){let [row,fill,num]=hudParts[k],v=Math.max(0,Math.ceil(s[k]??100));fill.style.width=v+'%';num.textContent=v+'/100';row.className='vit '+k+(v<30?' low':'')+(k==='hp'&&tm-hurtAt<.4?' hit':'')}
+ for(let k of ['air','food','hp','sta']){let [row,fill,num]=hudParts[k],v=Math.max(0,Math.ceil(s[k]??100));fill.style.width=v+'%';num.textContent=v+'/100';row.className='vit '+k+(v<30&&k!=='sta'||k==='sta'&&s.tired?' low':'')+(k==='hp'&&tm-hurtAt<.4?' hit':'')}
  let h=hotbar(),sig=h.join()
  if(hudParts.sig!==sig){hudParts.sig=sig;h.forEach((k,j)=>{let a=hudParts['art'+j];a.style.backgroundImage='';if(k)itemArt(a,k);hudParts['hot'+j][0].title=k?itemNames[k]||k:'Empty slot'})}
  let night=Math.max(0,-Math.cos(s.t/150*6.28))>.1
  // planet and area, flashing when it changes
- let where=launch?'':(s.inside===true?'Habitat':s.inside==='greenhouse'?'Greenhouse':s.inside==='lab'?'Laboratory':zoneName())
+ let where=launch?'':(s.inside===true?'Habitat':s.inside==='greenhouse'?'Greenhouse':s.inside==='lab'?'Laboratory':s.inside==='shop'?'Workshop':zoneName())
  if(hudParts.where!==where){hudParts.where=where;hudParts.planet.textContent='CRYVORA';hudParts.area.textContent=where.toUpperCase();hudParts.locEl.className='pill loc';void hudParts.locEl.offsetWidth;hudParts.locEl.className='pill loc flash'}
  hudParts.sky.style.backgroundPosition=(storm()&&s.zone!=='cave'?6:night?5:4)*100/9+'% 0'
  hudParts.day.textContent='DAY '+(1+Math.floor(s.t/150))
  hudParts.time.textContent=storm()?'BLIZZARD':clockTime()
- h.forEach((k,j)=>{let [b,n]=hudParts['hot'+j];n.textContent=!k?'':k==='Drill'||k==='Spear'?(s[k]?'✓':''):s[k]||'';b.className=(j===(s.hot||0)?'on ':'')+(k&&s[k]?'':'none')})
+ h.forEach((k,j)=>{let [b,n]=hudParts['hot'+j];n.textContent=!k?'':k in wearSlot?(s[k]?'✓':''):s[k]||'';b.className=(j===(s.hot||0)?'on ':'')+(k&&s[k]?'':'none')})
 }
 function hotKey(j){
  if(!panel.hidden)return
@@ -58,7 +58,7 @@ function hotKey(j){
 function useHot(k){
  if(!s[k])return say('No '+(itemNames[k]||k).toLowerCase()+' in your pack.')
  if(k==='Berry')return eat()
- if(k==='Spear')return strike()
+ if(k==='Spear'||k==='Carbine')return strike()
  if(k==='MossCake'){s.MossCake--;s.food=Math.min(100,s.food+35);return say('Moss cake · +35 food')}
  if(k==='Salve'){if((s.hp??100)>=100)return say('Health is already full.');s.Salve--;s.hp=Math.min(100,(s.hp??100)+50);return say('Healing salve · +50 health')}
  if(k==='Ice'){makeRecipe(0,1);return say('Melted 1 ice into water')}

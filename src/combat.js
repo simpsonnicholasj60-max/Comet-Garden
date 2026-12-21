@@ -28,10 +28,15 @@ function raidOver(){
 }
 function strike(){
  if(!panel.hidden||s.inside||teaching())return
- if(!s.Spear)return say(alive().length?'You have no weapon! The shell guard in Mossburrow has spears.':'No weapon equipped.')
- if(!worn('Spear'))return say('Spear not equipped · drag it into the Weapon slot (I)')
- if(swing>0)return
- swing=.3;swingDir=side?[face,0]:up?[0,-1]:[0,1]
+ let w=weaponNow()
+ if(!w)return say(s.Spear||s.Carbine?'No weapon equipped · drag one into the Weapon slot (I)':alive().length?'You have no weapon! The shell guard in Mossburrow has spears.':'No weapon equipped.')
+ if(swing>0||shot)return
+ let cost=w==='Carbine'?6:10
+ if((s.sta??100)<cost)return say('Too tired · catch your breath')
+ tire(cost)
+ swingDir=side?[face,0]:up?[0,-1]:[0,1]
+ if(w==='Carbine')return fireBolt()
+ swing=.3
  let [ux,uy]=swingDir,hits=0
  for(let f of alive()){
  let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,l=Math.hypot(dx,dy)
@@ -41,6 +46,18 @@ function strike(){
  if(f.hp<=0)killFoe(f)
  }
  if(!hits&&alive().length)say('Missed · face the shardback and strike (Space)')
+}
+// P-7 pulse carbine: a straight bolt that hits the first foe in line, up to 190px away.
+let shot=null
+function fireBolt(){
+ let [ux,uy]=swingDir,x0=s.x+ux*14,y0=s.y-20+uy*10,best=null,far=190
+ for(let f of alive()){
+  let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,along=dx*ux+dy*uy,off=Math.abs(dx*uy-dy*ux)
+  if(along>0&&along<far&&off<(f.kind==='hive'?32:22)){far=along;best=f}
+ }
+ shot={x0,y0,x1:s.x+ux*far,y1:s.y-14+uy*far,t:.16,cool:.42}
+ if(best){best.hp-=best.kind==='hive'?12:10;best.hit=.25;if(best.kind==='shard'){best.kx=ux*120;best.ky=uy*120;best.cool=Math.max(best.cool,.5)}if(best.hp<=0)killFoe(best)}
+ else if(alive().length)say('Missed · face the shardback and fire (Space)')
 }
 function killFoe(f){
  f.hp=0;f.dead=.5
@@ -57,7 +74,7 @@ function killFoe(f){
 function backdropTick(d){tm+=d;tardiTick(d);foeTick(d,true)}
 function foeTick(d,calm=false){
  if(foeArea!==(s.zone||''))resetFoes()
- swing=Math.max(0,swing-d)
+ swing=Math.max(0,swing-d);if(shot&&(shot.cool-=d)<=0)shot=null
  for(let f of foes){
  if(f.hp<=0){f.dead-=d;continue}
  f.hit=Math.max(0,f.hit-d)
@@ -104,6 +121,11 @@ function drawFoe(f){
 }
 // The spear thrust, drawn over the explorer while a strike lasts.
 function drawSwing(){
+ if(shot){
+  let [ux,uy]=swingDir,a=Math.atan2(uy,ux)
+  g.save();g.translate(Math.round(s.x+ux*10),Math.round(s.y-20+uy*6));if(ux<0)g.scale(-1,1);g.rotate(ux?0:a*(ux<0?-1:1));g.imageSmoothingEnabled=false;g.drawImage(A.gear,104+0,26,104,52,-6,-13,52,26);g.restore()
+  if(shot.t>0){shot.t-=1/60;g.globalAlpha=Math.min(1,shot.t*8);g.strokeStyle='#7ff3ff';g.lineWidth=3;g.beginPath();g.moveTo(shot.x0+ux*30,shot.y0+uy*14);g.lineTo(shot.x1,shot.y1);g.stroke();g.strokeStyle='#fff';g.lineWidth=1;g.stroke();oval(shot.x1,shot.y1,6,6,'#b9fbff');g.globalAlpha=1}
+ }
  if(!(swing>0))return
  let [ux,uy]=swingDir,t=1-swing/.3,reach=8+Math.sin(t*3.1416)*24,x=s.x+ux*reach,y=s.y-18+uy*reach
  g.save();g.translate(Math.round(x),Math.round(y));g.rotate(Math.atan2(uy,ux)+.785);g.imageSmoothingEnabled=false;g.drawImage(A.items,0,0,40,40,-20,-20,40,40);g.restore()
