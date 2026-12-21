@@ -31,6 +31,7 @@ function ghVerb(p){
 }
 function enterGreenhouse(){
  Object.assign(s,{inside:'greenhouse',x:ghDoor[0],y:ghDoor[1],air:100})
+ if(s.Sprinkler)irrigate()
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=true;mark=walk=null;path=[]
  say('Greenhouse · E beside a bed to plant, water and harvest')
  save();draw()
@@ -187,14 +188,14 @@ function ghPlanter(y){
 function ghBubble(p){
  let v=s.plots[p.id],wet=v===undefined?0:v===-1?0:4
  let grow=v===undefined?0:v===-1?1:v<=s.t?4:1+Math.min(2,Math.floor(3*(1-(v-s.t)/growth())))
- let x=Math.round(p.x),y=p.bottom<=s.y?p.top-36:p.bottom+3
+ let x=Math.round(p.x),y=p.top<s.y?p.top-36:p.bottom+3
  D(x-34,y,68,14,'#0d1630');D(x-33,y+1,66,12,'#18264a');D(x-34,y,68,1,'#c9b48a');D(x-34,y+13,68,1,'#c9b48a')
- if(p.bottom<=s.y)poly('#0d1630',x-4,y+14,x+4,y+14,x,y+18);else poly('#0d1630',x-4,y,x+4,y,x,y-4)
+ if(p.top<s.y)poly('#0d1630',x-4,y+14,x+4,y+14,x,y+18);else poly('#0d1630',x-4,y,x+4,y,x,y-4)
  poly('#62d4ff',x-28,y+3,x-31,y+8,x-25,y+8);oval(x-28,y+8,3,3,'#62d4ff')
  for(let j=0;j<4;j++)D(x-22+j*6,y+4,5,6,j<wet?'#3fb6ff':v===-1&&Math.sin(tm*6)>0?'#7a2f3a':'#33405e')
  D(x+4,y+6,2,6,'#7dffb0');poly('#7dffb0',x+5,y+7,x+1,y+3,x+4,y+3);poly('#7dffb0',x+5,y+7,x+9,y+3,x+6,y+3)
  for(let j=0;j<4;j++)D(x+12+j*6,y+4,5,6,j<grow?(grow===4?'#9bff6b':'#46c75a'):'#33405e')
- label(x,p.bottom<=s.y?y-3:y+29,'E · '+ghVerb(p))
+ label(x,p.top<s.y?y-3:y+29,'E · '+ghVerb(p))
 }
 function ghHotbar(target){
  let active=target&&typeof target==='object'?({'Plant seed':3,'Water':0,'Harvest':2})[ghVerb(target)]:target==='Tank'?0:-1
