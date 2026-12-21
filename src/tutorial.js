@@ -69,8 +69,9 @@ function pipDirection(){
  say('PIP · '+lessonName(o)+' · '+legs.join(' and ')+' tiles')
 }
 function visibleNode(o){
+ if(o.k==='Bed')return false
  if(!teaching())return !o.lesson
- if(o.k==='Bed')return o.i===2&&s.lesson==='greenhouse'
+ if(o.k==='Greenhouse')return s.lesson==='greenhouse'
  if(o.k==='Hab')return s.lesson!=='pod'
  return true
 }
@@ -120,10 +121,10 @@ function buildLesson(){
  s.x=624;s.y=398
  }else{
  delete s.lesson;s.built??={};s.built[0]=true;s.air=s.food=100
- s.x=688;s.y=400
+ s.x=720;s.y=396
  }
  mark=null;px=s.x+20;py=s.y;save();draw()
- openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Stand by a bed and press E to plant. Gather ice, press C to craft water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>Next, repair the pod with a core and take two berries aboard.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():'PIP · Use E on the soil to plant your first seed.')]])
+ openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>Next, repair the pod with a core and take two berries aboard.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():'PIP · Step into the greenhouse and use E on a bed to plant.')]])
  }],['Back']])
 }
 function lessonInteract(o){

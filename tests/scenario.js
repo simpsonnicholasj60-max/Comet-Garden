@@ -52,7 +52,17 @@ for(let phase of ['habitat','greenhouse']){
  }
 }
 check(!teaching()&&s.built[0]&&s.Seed===4&&s.Ice===0,'greenhouse')
-key('e');check(s.plots[2]===-1,'plant')
+check(near()===nodes[2],'greenhouse door');key('e');check(s.inside==='greenhouse','enter greenhouse')
+draw();check(greenTarget()==='Exit','greenhouse exit zone')
+key('w');for(let n=0;n<60&&s.y>180;n++)tick(.04);onkeyup({key:'w'});check(Math.abs(s.y-179)<3,'aisle '+s.y)
+key('a');for(let n=0;n<200&&s.x>125;n++)tick(.04);onkeyup({key:'a'});check(s.x<130&&s.x>110,'walk west '+s.x)
+key('w');tick(.01);onkeyup({key:'w'});draw();check(greenTarget()?.id===2,'target bed')
+key('e');check(s.plots[2]===-1&&s.Seed===3,'plant');key('e');check(s.plots[2]===-1,'no water yet')
+s.Ice=1;s.x=530;s.y=200;draw();check(greenTarget()==='Tank','tank');key('e');click('Melt 1 ice');check(s.Water===2&&s.Ice===0,'melt')
+s.x=124;s.y=179;up=true;side=false;key('e');check(s.plots[2]>s.t,'water');s.plots[2]=s.t;key('e');check(s.Berry===3&&s.Seed===5,'harvest')
+key('e');check(s.plots[2]===-1,'replant')
+returnToMenu();click('Continue');click('Resume Journey 1');check(s.inside==='greenhouse'&&greenStand(s.x,s.y),'resume greenhouse')
+s.x=505;s.y=314;key('e');check(!s.inside&&near()===nodes[2],'leave greenhouse')
 key('Escape');click('Replay intro');click('End replay');check(s.plots[2]===-1,'replay')
 key('Escape');returnToMenu();click('New Journey');click('Begin journey');click('Skip intro');check(s.lesson==='pod','skip')
 let legacy=fresh();legacy.Berry=15

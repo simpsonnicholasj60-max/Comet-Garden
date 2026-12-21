@@ -13,7 +13,7 @@ let f=b.getImageData(0,0,a.width,a.height),d=f.data
 for(let i=0;i<d.length;i+=4){let green=d[i+1]-Math.max(d[i],d[i+2]);if(green>70&&d[i+1]>160)d[i+3]=0;else if(green>40)d[i+1]-=green*.65}
 b.putImageData(f,0,0);A[k]=a}
 }))
-ground();if(s.inside&&!s.room){s.x=300;s.y=293;px=323;py=293}g.scale(2,2);baseGait=A.gait;dress();started=true;draw();titleScreen();frame(performance.now());setInterval(save,5000);onpagehide=()=>{cancelGrab();save()}
+ground();if(s.inside===true&&!s.room){s.x=300;s.y=293;px=323;py=293}g.scale(2,2);baseGait=A.gait;dress();started=true;draw();titleScreen();frame(performance.now());setInterval(save,5000);onpagehide=()=>{cancelGrab();save()}
 }
 function sprite(k,i,x,y,w,h){
 let a=A[k],u=a.width/3,v=a.height/2
@@ -31,8 +31,8 @@ for(let [x,y] of (teaching()?[]:lamps)){oval(x,y+19,7,3,'#40518077');D(x-2,y,4,2
 for(let [i,x,y,w] of [[0,596,358,151],[1,740,357,171],[2,441,385,124]]){
 if(teaching()&&i===2){debris(x,y,true);continue}
 if(i===0&&!shelterReady()){if(s.lesson==='habitat')drawSite(624,368,'Habitat');continue}
-if(i===1&&teaching()){if(s.lesson==='greenhouse')drawSite(688,400,'Greenhouse');continue}
+if(i===1&&teaching()){if(s.lesson==='greenhouse')drawSite(720,382,'Greenhouse');continue}
 
 oval(x,y-18,w*.41,11,'#33407166');sprite('props',i,x,y,w,w)}
-if(shelterReady())label(621,349,'HAB · O₂');label(440,381,teaching()?'DAMAGED POD':s.won?'ONLINE':'HOPPER')
+if(shelterReady())label(621,349,'HAB · O₂');if(!teaching())label(740,203,'GREENHOUSE');label(440,381,teaching()?'DAMAGED POD':s.won?'ONLINE':'HOPPER')
 }

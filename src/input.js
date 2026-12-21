@@ -4,7 +4,7 @@ onkeydown=e=>{
  if(!started||e.altKey||e.ctrlKey||e.metaKey)return
  if(reel>=0)return introKey(k,e)
  if(editing)return editKey(e,k)
- if(k==='h'&&panel.hidden&&!e.repeat&&s.inside)return editRoom(true)
+ if(k==='h'&&panel.hidden&&!e.repeat&&s.inside===true)return editRoom(true)
  if(k==='escape'){
  e.preventDefault();if(e.repeat)return
  if(panel.hidden)pauseGame()
