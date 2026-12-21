@@ -1,0 +1,114 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Comet Garden • Cryvora</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#203659,#080e20 78%);color:#fff1ce;font: bold clamp(11px,1.2vw,16px) monospace;margin:0;min-height:100vh;display:grid;place-items:center}main{width:min(98vw,136vh,1350px)}header,footer,nav{display:flex;align-items:center;gap:1em;justify-content:space-between;padding:.55em 0;flex-wrap:wrap}b{color:#85f9dc}strong{font: bold 1.55em Georgia;letter-spacing:2px}section{position:relative}canvas{width:100%;display:block;image-rendering:auto;border-radius:10px;outline:2px solid #7694ab;touch-action:none;cursor:crosshair}button,aside{font:inherit;background:#132440;color:inherit;border:2px solid #687e9b;border-radius:7px;padding:.65em;cursor:pointer}button:hover,button:focus-visible{border-color:#ffd675;color:#ffda78;background:#334366}aside{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94%,510px);line-height:1.5;padding:1.5em;border-color:#ffcf83;box-shadow:0 0 0 100vmax #060d2088;cursor:auto;max-height:98%;overflow:auto}section{overflow:hidden}aside button{margin:.25em}h2{margin:0;color:#ffdc92}nav{justify-content:center;gap:.5em}footer{color:#aac2de}#goal{color:#ffdc92}#tip{min-height:2em;text-align:center;color:#9bf4e8}meter{width:6em;accent-color:cyan}
+
+body{background:linear-gradient(135deg,#081329,#1a2546,#090e20)}
+main{width:min(98vw,134vh,1500px)}
+canvas,aside,button{border-color:#efdbad;outline-color:#efdbad}aside{background:linear-gradient(#1a2947,#0d162e);box-shadow:0 0 0 3px #111c34,0 0 0 5px #d7b988,0 0 0 100vmax #080d1d88}
+.title,.work{width:100%;height:100%;max-height:none;padding:0;border:none;overflow:hidden;cursor:default;container-type:inline-size}
+.title{background:var(--menu) center/100% 100%}
+.title button{position:absolute;left:3%;width:22.5%;height:8%;background:none;border:none}
+.title button:hover,.title button:focus-visible{box-shadow:0 0 18px #ffce61,inset 0 0 18px #ffd57888}
+.work{display:flex;justify-content:center;align-items:center;background:linear-gradient(#11182daa,#121d35bc),var(--menu) center/cover;gap:1%;font-size:1.4cqw}
+article{position:relative;width:39%;aspect-ratio:560/758;background:var(--art) 52% 81%/313% 118.34%;border-radius:2%}
+.recipe{background-position:99.6% 81%}
+.inv,.tabs,.cost,.blue{position:absolute;left:3%;width:94%;background:#141d36;text-align:center}
+.inv{top:9%;bottom:4%;display:flex;flex-direction:column;justify-content:space-evenly}
+.items,.need{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em}
+.items div,.need div{border:1px solid #cab998;border-radius:.55em;padding:.25em}
+.icon{display:block;margin:auto;background:var(--art) no-repeat;background-size:3244.45% 1661.12%;width:4.8cqw;height:4.8cqw;border-radius:18%}
+.tabs{top:9%;height:10%;display:flex;align-items:center;justify-content:space-evenly}
+.work button{padding:.45em;border-width:1px}
+.sel,.green{border:2px solid #ffd777!important;box-shadow:0 0 9px #ffb62e88}
+.blue{top:18%;height:36%;display:grid;place-items:center;background:linear-gradient(#6597bb22 1px,transparent 1px),linear-gradient(90deg,#6597bb22 1px,transparent 1px),#112a51;background-size:1.4em 1.4em}
+.blue span{width:11cqw;height:11cqw}
+.cost{top:54%;bottom:3%;display:flex;flex-direction:column;justify-content:space-evenly}
+.cost b{border:1px solid #ffdf96;border-radius:8px;color:#ffe8bd;padding:.35em}
+.need{grid-template-columns:repeat(2,1fr);display:flex;justify-content:center;gap:2em}
+.need div{width:38%}.green{background:linear-gradient(#68aa39,#337523);width:55%}button:disabled{filter:grayscale(1);opacity:.75}
+.atlas{height:100%;max-height:100%;width:88%;background-size:100% 100%;padding:0;cursor:default}.atlas button{position:absolute;left:0;bottom:0;width:36%;height:62%;padding-bottom:32%;background:linear-gradient(#0e1830 0 55%,transparent 55%);color:#fff;border:none;opacity:1}.atlas button:hover{opacity:1}.atlas button{top:37%;height:32%;padding:0;background:#0d1831;border:2px solid #ead9af;border-radius:12px;font-size:1.2em}.atlas button:hover{color:#ffd775}[hidden]{display:none!important}
+.sheet{width:100%;height:100%;max-height:none;container-type:inline-size;cursor:default;background:linear-gradient(90deg,#060e22e8,#09132f55),var(--menu) center/cover;display:grid;align-items:center;padding:0;border:none}
+.sheet.options{background:linear-gradient(90deg,#08112877,#060e22ce),var(--sky) center/cover}
+.card{width:39%;margin-left:6%;text-align:center;background:linear-gradient(155deg,#182945fa,#090f22fa);border:2px solid #ffe1a3;border-radius:1.4cqw;box-shadow:0 0 0 4px #10152d,0 0 0 5px #c6a575,0 8px 36px #0008;padding:2cqw;font-size:1.55cqw;display:grid;gap:1cqw}
+.options .card{margin-left:53%}
+.card small{color:#ffdc9b;letter-spacing:.04em}
+.card h2{font: bold 3cqw Georgia;color:#fff1c9}
+.card button,.work button,nav button{background:linear-gradient(#253551,#101a31);color:#fff2c9;border-color:#ccba98}
+.card button:hover,.work button:hover,nav button:hover,.card .sel,.work .sel{background:linear-gradient(#85521b,#47260e);box-shadow:0 0 10px #f5af3255;border-color:#ffd97e}
+.card b{float:right}
+.work{background:linear-gradient(#060d2480,#060e24a0),var(--sky) center/cover}
+.work .green{background:linear-gradient(#79ab39,#246220);box-shadow:inset 0 0 0 2px #234529,0 0 9px #ffc93988}
+.items{gap:.34em;padding:.3em}.items div,.need div{background:linear-gradient(145deg,#22334e,#10162c);box-shadow:inset 0 0 0 2px #0d162c}
+.items div{cursor:pointer}.items div:hover,.items .chosen{outline:2px solid #ffcb67;box-shadow:0 0 9px #ffc25288}
+.inv p{margin:0;min-height:3em;color:#ffdb88}
+.work .icon{width:4.3cqw;height:4.3cqw}.work .blue .icon{width:11cqw;height:11cqw}
+.work .tabs button{padding:.3em}.tabs button{display:flex;align-items:center;flex-direction:column;font-size:1.12cqw}
+.tabs .icon{width:2.65cqw;height:2.65cqw}
+.work .cost{bottom:2%;top:53%}
+header{padding:.45em .8em;background:#131f39;border:1px solid #817556;border-radius:6px}
+main{width:min(98vw,130vh,1440px)}
+#tip{color:#ffda94}nav button{padding:.52em}[hidden]{display:none!important}
+body{background:#050b1c;overflow-x:hidden}
+body:has(.picture,.sheet){overflow:hidden}
+main{width:min(98vw,128vh,1520px)}
+#panel.picture,#panel.sheet{position:fixed;z-index:10;width:min(100vw,var(--limit,177.65vh));height:auto;aspect-ratio:var(--ratio,1672/941);max-height:none;padding:0;margin:0;overflow:hidden;border:0;border-radius:0;background-color:#10172f;background-size:100% 100%;box-shadow:0 0 0 120vmax #050916;container-type:inline-size}
+#panel.sheet{--limit:177.65vh;--ratio:1672/941}
+.picture>*{position:absolute;padding:0;margin:0;border:0;display:grid;place-items:center;line-height:1.1;font:bold 1.35cqw monospace;text-align:center;color:#fff3cf;border-radius:.55cqw}
+.picture button{background:transparent}
+.picture button:hover,.picture button:focus-visible,.picture .active{outline:.2cqw solid #fff1ac;outline-offset:-.16cqw;box-shadow:0 0 .7cqw orange,inset 0 0 1cqw #ffbc2877;background-color:#ffd04d16;z-index:3}
+.picture .ink,.picture .close{background:#121c35;border:.12cqw solid #f3dfaf}
+.picture .close{font-size:1.15cqw}
+.picture .num{background:#101731;color:#fff2cc;font-size:1.45cqw;border-radius:.2cqw;pointer-events:none}
+.picture .note{color:#ffe1a1;background:#051128;font-size:1.3cqw}
+.picture .cover{background:#151e37}
+.picture .crop{background-image:var(--art);background-repeat:no-repeat}
+.picture .lit{color:#aaff85;background:#153c32;border:.15cqw solid #bbff91}
+.picture .locked{background:#080f22;color:#e7dec3;border:.15cqw solid #e7dec3}
+nav button,header,.card button{border:2px solid #efdbae;background:linear-gradient(#192846,#091327);box-shadow:inset 0 0 0 2px #0b1225}
+nav button:hover,.card button:hover{color:#fff4bd;border-color:#ffdf88;box-shadow:0 0 10px #eb9422,inset 0 0 12px #a56022}
+header{margin-bottom:.32em}
+#badge{display:inline-block;vertical-align:middle;width:2.35em;aspect-ratio:1;border:2px solid #ffdb94;border-radius:20%;margin-right:.55em}
+@media(max-height:730px){body{font-size:clamp(9px,1.9vh,14px)}nav,footer,header{padding:.25em}main{width:min(99vw,123vh)}}
+
+#roomBar{background:#101c33;padding:.45em;border:1px solid #f5daad;border-radius:.5em;gap:.45em}
+#roomList{background:#182d48;color:#fff2be;border:1px solid #f9c975;padding:.5em;font:inherit;border-radius:.4em}
+#roomOpen,#roomBar .done{background:linear-gradient(#308873,#145451);color:#fff7d2}
+body:has(#roomBar:not([hidden])) main{width:min(98vw,119vh,1440px)}
+body:has(#roomBar:not([hidden])) footer{visibility:hidden}
+.picture .menuSpace{background:linear-gradient(90deg,#0b1020,#101427 68%,#101322);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 98%,transparent);border-radius:1cqw}
+.picture .menuSpace:after{content:'✦';display:grid;place-items:center;width:72%;color:#f9d18d;font-size:1.3cqw;background:linear-gradient(90deg,transparent,#d8ad6b 38%,transparent 45% 55%,#d8ad6b 62%,transparent) center/100% .1cqw no-repeat}
+.picture .slotShade{background:#030a1d77}
+.picture .slotFrame{background:linear-gradient(155deg,#172847fa,#091226fb);border:.23cqw solid #fff0bf;box-shadow:0 0 0 .33cqw #080f21,0 0 0 .4cqw #d7a65d,0 2cqw 5cqw #0009;border-radius:1.3cqw}
+.picture .slotHeading{font:bold 3cqw Georgia;color:#fff0c8}
+.picture .slotSub{color:#a1deea;font-size:1.25cqw}
+.picture .saveRow{background:#101c35;border:.12cqw solid #c8b693;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-left:6.5cqw;gap:.34cqw;font-size:1.52cqw}
+.picture .saveRow small{color:#9ddadd;font-size:1.16cqw}
+.picture .saveRow b{position:absolute;right:1.4cqw;color:#a4efaf}
+.picture .saveRow.vacant{border-style:dashed;border-color:#667e9a;color:#abbcd5;padding-left:1.6cqw}
+.picture .saveRow.vacant small:empty{display:none}
+.picture .slotFace{pointer-events:none;z-index:4;border:.13cqw solid #f9d998}
+.picture .slotDelete{color:#ffb9ab;background:#412432;border:.1cqw solid #d8897e;font-size:1.2cqw}
+
+.picture .comic{background-repeat:no-repeat;box-shadow:0 0 0 .18cqw #ffeaba,0 1cqw 3cqw #0008;animation:arrive .48s ease-out}
+@keyframes arrive{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.picture .comic{animation:none}}
+.picture .storyTag{font-size:1.29cqw;color:#ffe2ad;letter-spacing:.12cqw}
+.picture .speaker,.picture .storyLine{justify-items:start;text-align:left}
+.picture .speaker{font:700 1.4cqw monospace;letter-spacing:.13cqw;color:#7cefe4}
+.picture .storyLine{font:500 1.86cqw/1.32 Georgia;color:#fff4d7}
+.picture .readScene{background:#ffc965}
+.picture .unreadScene{background:#426080}
+</style>
+<main><header><strong>✦ COMET GARDEN</strong><span id=clock></span><span id=vitals></span></header>
+<header><span id=goal></span><span id=bag></span></header>
+<section><canvas width=1200 height=680 id=c></canvas><aside id=panel hidden></aside></section>
+<nav id=gameBar><button id=roomOpen hidden onclick="editRoom(true)">H · Decorate</button><button onclick="if(panel.hidden)atlas()">J · Journal</button><button onclick="act()">E · Interact</button><button onclick="craft()">C · Inventory &amp; Craft</button><button onclick="eat()">F · Eat</button><button onclick="scan()">Q · P.I.P.</button><button onclick="pauseGame()">Esc · Pause</button><button onclick="if(panel.hidden)upgrades()">U · Workshop</button></nav>
+<nav id=roomBar hidden><select aria-label="Furniture" id=roomList onchange="selection=Number(this.value);redrawControls();this.blur()"></select>
+<button id=roomPaint onclick="roomCommand('paint')"></button>
+<button onclick="roomCommand('flip')">Flip</button>
+<button id=roomPack onclick="roomCommand('pack')"></button>
+<button id=roomUndo onclick="roomCommand('undo')">Undo</button>
+<button onclick="roomCommand('reset')">Reset layout</button>
+<button class="done" onclick="editRoom(false)">Done</button></nav><div id=tip></div><footer>WASD · Move　 Shift · Sprint　 E · Interact<span id=saveLabel>Local autosave</span></footer></main>
+<script>const images={"crash":"data:image/png;base64,{{crash}}","debris":"data:image/png;base64,{{debris}}","home":"data:image/png;base64,{{home}}","furniture":"data:image/png;base64,{{furniture}}","menu": "data:image/png;base64,{{menu}}", "props": "data:image/png;base64,{{props}}", "sprites": "data:image/png;base64,{{sprites}}", "journal": "data:image/png;base64,{{journal}}", "terrain": "data:image/png;base64,{{terrain}}", "craft": "data:image/png;base64,{{craft}}", "gait": "data:image/png;base64,{{gait}}", "sky": "data:image/png;base64,{{sky}}", "tree": "data:image/png;base64,{{tree}}", "locker": "data:image/png;base64,{{locker}}"};
+{{scripts}}</script>
