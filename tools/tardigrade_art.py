@@ -474,6 +474,39 @@ def area_sheet():
     print('const areaSheet=' + str(boxes).replace("'", '').replace(' ', ''))
 
 
+
+
+def hud_icons():
+    """HUD icons: seedling, water, scrap, crystal and sun cropped from the workshop art (tree.png), plus a moon and a snowflake."""
+    src = Image.open('assets/tree.png').convert('RGBA')
+    out = Image.new('RGBA', (40 * 7, 38))
+    for k, x in enumerate((1046, 1157, 1266, 1367, 1501)):
+        c = src.crop((x, 12, x + 40, 50))
+        px = c.load()
+        for yy in range(38):
+            for xx in range(40):
+                r, g_, b, a = px[xx, yy]
+                if abs(r - 5) + abs(g_ - 18) + abs(b - 42) < 46 or (yy > 33 and r > 150 and b > 120):
+                    px[xx, yy] = (0, 0, 0, 0)
+        out.paste(c, (k * 40, 0))
+    moon = Image.new('RGBA', (13, 13)); d = moon.load()
+    for y in range(13):
+        for x in range(13):
+            if (x - 6) ** 2 + (y - 6) ** 2 <= 30 and (x - 9) ** 2 + (y - 4) ** 2 > 20:
+                edge = (x - 6) ** 2 + (y - 6) ** 2 > 20 or (x - 9) ** 2 + (y - 4) ** 2 <= 28
+                d[x, y] = (196, 160, 70, 255) if edge else (255, 236, 160, 255)
+    out.paste(moon.resize((39, 39), Image.NEAREST).crop((0, 0, 39, 38)), (5 * 40, 0))
+    flake = Image.new('RGBA', (13, 13)); d = flake.load()
+    for t in range(-5, 6):
+        for x, y in ((6 + t, 6), (6, 6 + t), (6 + t, 6 + t), (6 + t, 6 - t)):
+            if abs(t) < 5 or x in (6,) or y in (6,):
+                d[x, y] = (214, 244, 255, 255)
+    d[6, 6] = (255, 255, 255, 255)
+    out.paste(flake.resize((39, 39), Image.NEAREST).crop((0, 0, 39, 38)), (6 * 40, 0))
+    out.save('assets/hud.png')
+
+
 if __name__ == '__main__':
     tardigrade_sheet()
     area_sheet()
+    hud_icons()

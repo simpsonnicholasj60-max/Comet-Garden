@@ -8,7 +8,7 @@ const plans=[
 function upgrades(note='Select an available upgrade.'){if(teaching())return lessonBoard();
  screenArt('tree',1672,941)
  s.built??={};if(s.Sprinkler)s.built[3]=true
- ;['Base','Garden','Workshop','Explore','Log','Options'].forEach((n,i)=>hit(10,134+i*56,194,56,n,[pauseGame,closeView,()=>workshop(3),expedition,atlas,()=>settings(false)][i]))
+ ;['Base','Garden','Workshop','Explore','Log','Options'].forEach((n,i)=>hit(10,134+i*56,194,56,n,[pauseGame,closeView,()=>craftScreen(3),expedition,atlas,()=>settings(false)][i]))
  ;[s.Seed,s.Water,s.Scrap,s.Crystal,1+Math.floor(s.t/150)].forEach((n,i)=>box([1088,1198,1309,1408,1613][i],17,[64,62,51,46,42][i],31,n,null,'note').style.fontSize='1.55cqw')
  let info=box(510,886,679,32,note.toUpperCase(),null,'note')
  hit(1536,877,124,48,'Back',back)

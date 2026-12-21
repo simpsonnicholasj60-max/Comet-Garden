@@ -215,7 +215,7 @@ function homeDraw(){
  if(station)label(s.x,s.y-58,'E · '+(station==='Airlock'?'Exit to Cryvora':station==='Terrarium'?'Grow shelves':station))
  tip.textContent=tm<until?msg:guideActive()?guideHint():'H · Decorate    E · Use furniture    Exit at the striped doorway'
  }
- clock.textContent='CRYVORA / SOL '+(1+Math.floor(s.t/150))
+ clock.textContent='CRYVORA / HABITAT'
  vitals.textContent='O2 100%   FOOD '+Math.ceil(s.food)+'%'
  if(teaching()&&!editing)goal.textContent='Greenhouse · '+requirements()+' · Exit below to gather'
  else if(!editing)goal.textContent=goalLine()
@@ -244,7 +244,7 @@ function homeAction(){
  case 'Storage':return chest()
  case 'Bed':return openBox('Sleeping nook','Sleep until the next morning. Watered crops keep growing while you rest.',[['Sleep',()=>{s.t=(Math.floor(s.t/150)+1)*150;s.air=100;say('Good morning, gardener!')}],['Stay up']])
  case 'Kitchen':return openBox('Galley','Free soup restores food up to 65%. Cook one Frostberry for a full meal.',[['Soup',()=>{s.food=Math.max(s.food,65);say('Warm soup · '+Math.ceil(s.food)+'% food')}],...(s.Berry?[['Cook a Frostberry',()=>{s.Berry--;s.food=100;say('Food fully restored')}]]:[]),['Back']])
- case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/150)),[['Equipment',()=>equipment()],['Field journal',atlas],['Upgrades',()=>upgrades()],['Inventory & crafting',craft],['Back']])
+ case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/150)),[['Inventory',inv],['Crafting',craft],['Field journal',atlas],['Upgrades',()=>upgrades()],['Back']])
  case 'Terrarium':{
  let crops=Object.values(s.plots)
  return openBox('Frostberry monitor','Greenhouse beds<br>Ready to harvest · '+crops.filter(v=>v>=0&&v<=s.t).length+'<br>Growing · '+crops.filter(v=>v>s.t).length+'<br>Need water · '+crops.filter(v=>v===-1).length,[['Field journal',atlas],['Back']])}

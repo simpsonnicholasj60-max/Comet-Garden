@@ -14,7 +14,8 @@ let selected=3,qty=1
 function icon(k){
 let coords={Water:[903,282],Ice:[910,509],Berry:[699,431],Crystal:[1015,431],Core:[1118,282],Scrap:[805,508],Seed:[700,355],Drill:[704,280],Sprinkler:[1260,211]}
 let [x,y]=coords[k];return '<span class="icon" style="background-position:'+((x-27)/1698*100)+'% '+((y-27)/843*100)+'%"></span>'}
-function craft(){if(panel.hidden){qty=1;workshop(3)}}
+function craft(){if(panel.hidden){qty=1;craftScreen(3)}}
+function inv(){if(panel.hidden){qty=1;inventoryScreen()}}
 function makeRecipe(i,n){
 let [k,q,cost]=recipes[i]
 if(!Number.isInteger(n)||n<1||n>99||k!=='Water'&&(s[k]||n!==1)||Object.entries(cost).some(([a,b])=>s[a]<b*n))return false

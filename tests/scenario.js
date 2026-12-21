@@ -70,7 +70,7 @@ check(s.guide===0||s.guide===undefined||true,'guide');tick(.01)
 check(s.guide===3&&panel.hidden,'guide to watering '+s.guide)
 s.plots[2]=s.t;tick(.01);check(s.guide===5,'guide harvest '+s.guide);s.plots[2]=-1
 key('f');tick(.01);check(s.guide===6,'guide eat');key('c');closeView();tick(.01);check(s.guide===7&&!panel.hidden,'guide inventory');click('Got it')
-check(s.tower===0,'tower damaged');key('g');check(panel.className==='sheet gear','equipment');repairTower(false);check(!s.tower,'tower cost')
+check(s.tower===0,'tower damaged');key('g');check(view==='inventory'&&!panel.hidden,'equipment');repairTower(false);check(!s.tower,'tower cost')
 s.Scrap=2;s.Crystal=1;repairTower(false);check(s.tower===1&&s.Scrap===0,'tower repaired');closeView()
 tick(.01);check(s.guide===8&&!panel.hidden,'guide tower');click('Got it');check(visibleNode(labNode)&&!s.lab,'lab site')
 s.Scrap=4;s.Crystal=2;approach(labNode);click('Build laboratory');click('Got it');check(s.lab&&s.Scrap===0,'lab built')
@@ -105,6 +105,10 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
 
 
 
+ closeView();s.Berry=1;s.food=50;s.hot=0;key('1');check(s.Berry===0&&s.food>50,'hotbar eat')
+ s.Ice=1;s.Water=0;key('4');check(s.hot===3&&s.Ice===1,'hotbar select');key('4');check(s.Ice===0&&s.Water===2,'hotbar melt')
+ key('i');check(view==='inventory'&&!panel.hidden,'inventory');key('i');check(panel.hidden,'inventory toggle')
+ key('c');check(view==='crafting','crafting');click('Craft');key('c');check(panel.hidden,'crafting toggle');hud()
  draw();report('PASS '+logs.join(' '))
  }catch(e){report(logs.join(' ')+' ERROR '+e.stack)}
 },200)

@@ -6,7 +6,7 @@ const read = (path, encoding) => readFileSync(new URL(path, import.meta.url), en
 const order = [
   'engine', 'tutorial', 'saves', 'resources', 'habitat', 'greenhouse', 'guide', 'gear', 'lab', 'zones', 'tardigrades', 'interactions',
   'world', 'pause', 'movement', 'crafting', 'render', 'character',
-  'upgrades', 'inventory', 'input'
+  'upgrades', 'inventory', 'hud', 'input'
 ]
 const code = order.map(name => read('src/' + name + '.js', 'utf8')).join('')
 const template = read('src/game.html', 'utf8')

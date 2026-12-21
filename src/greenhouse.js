@@ -231,7 +231,7 @@ function greenDraw(){
  if(ghMark!==null&&tm<ghMarkUntil){let p=ghPlots().find(o=>o.id===ghMark);if(p&&p!==target)label(p.x,p.top-24+Math.sin(tm*4)*2,'▼ '+ghVerb(p))}
  if(target&&typeof target!=='object')label(s.x,s.y-58,'E · '+(target==='Exit'?'Exit to Cryvora':target==='Tank'?'Meltwater tank':target==='Console'?'Grow monitor':ghVerb(target)))
  ghHotbar(target)
- clock.textContent='CRYVORA / SOL '+(1+Math.floor(s.t/150))+' · GREENHOUSE'
+ clock.textContent='CRYVORA / GREENHOUSE'
  vitals.textContent='O₂ 100%   FOOD '+Math.ceil(s.food)+'%'
  goal.textContent=goalLine()
  bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')

@@ -151,7 +151,7 @@ function labDraw(){
  D(0,0,600,340,'rgba(19,18,92,'+night*.15+')')
  if(target)label(s.x,s.y-58,'E · '+(target==='Exit'?'Exit to Cryvora':target==='Research'?'Research station':'Materials analyzer'))
  label(112,128,'RESEARCH');label(482,120,'ANALYZER')
- clock.textContent='CRYVORA / SOL '+(1+Math.floor(s.t/150))+' · LABORATORY'
+ clock.textContent='CRYVORA / LABORATORY'
  vitals.textContent='O₂ 100%   FOOD '+Math.ceil(s.food)+'%'
  goal.textContent=goalLine()
  bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')

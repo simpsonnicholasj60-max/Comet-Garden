@@ -13,7 +13,7 @@ const premise=[
 ]
 const controls=[
  ['W A S D','Move'],['Shift','Run or walk'],['E','Interact · build · enter'],['Q','Ask P.I.P. where to go'],
- ['C','Inventory &amp; crafting'],['G','Equipment · T.O.W.E.R.'],['F','Eat a Frostberry'],['U','Workshop upgrades'],
+ ['I','Inventory &amp; equipment'],['C','Crafting'],['1-8','Hotbar · press twice to use'],['F','Eat a Frostberry'],['U','Workshop upgrades'],
  ['J','Field journal'],['H','Decorate (inside the habitat)'],['Esc','Pause · field manual']
 ]
 const guideSteps=[
@@ -23,9 +23,9 @@ const guideSteps=[
  {name:'Water the bed',hint:'Back in the greenhouse, melt ice at the meltwater tank, then press E at the bed to water it.',done:()=>Object.values(s.plots).some(v=>v>=0),find:()=>nodes[2]},
  {name:'Harvest Frostberries',hint:'Frostberries ripen in about 16 seconds. Press E at the ripe bed to harvest berries and new seeds.',done:()=>s.Berry>0||s.seen?.eat,find:()=>nodes[2]},
  {name:'Eat to stay alive',hint:'Press F to eat a Frostberry. Each one restores 45 food.',done:()=>s.seen?.eat},
- {name:'Open your inventory',hint:'Press C to open your inventory and crafting bench. Ice melts into water there too.',done:()=>s.seen?.craft},
+ {name:'Open your inventory',hint:'Press I for your inventory and equipment, or C for the crafting bench. Ice melts into water there.',done:()=>s.seen?.craft},
  {name:'Repair T.O.W.E.R.',hint:()=>(hasTowerCost()?'Press G (or Equipment in the inventory) and repair T.O.W.E.R. in the wrist slot.':'Gather '+costLeft()+' (Q to locate), then press G to repair T.O.W.E.R.'),done:()=>s.tower>=1,find:()=>{let m=Object.keys(towerCost).find(k=>s[k]<towerCost[k]);return m&&closestOf(m)},
-  intro:['Your translator','P.I.P. · “That wrist gadget from the cargo hold is <b>T.O.W.E.R.</b>, the Translingual Operative Word Engine &amp; Recognition. The crash cracked it.”<br><br>Gear lives in the <b>Equipment</b> part of your inventory. Press G, or C then Equipment. Repair T.O.W.E.R. for 2 scrap + 1 crystal so it can start recording the inhabitants’ language.']},
+  intro:['Your translator','P.I.P. · “That wrist gadget from the cargo hold is <b>T.O.W.E.R.</b>, the Translingual Operative Word Engine &amp; Recognition. The crash cracked it.”<br><br>Gear lives on the <b>Equipment</b> side of your inventory. Press I (or G). Repair T.O.W.E.R. for 2 scrap + 1 crystal so it can start recording the inhabitants’ language.']},
  {name:'Build the laboratory',hint:()=>(labCostOk()?'Follow the marker to the lab site and press E to build.':'Gather '+costLeft(labCost)+' (Q to locate), then build at the lab site.'),done:()=>s.lab,find:()=>{let m=Object.keys(labCost).find(k=>s[k]<labCost[k]);return m?closestOf(m):labNode},
   intro:['A place to learn','P.I.P. · “To leave Cryvora we need to understand it. A laboratory lets us study what this planet is made of.”<br><br>Build it at the marked site, south-east of camp. Cost · 4 scrap + 2 crystals.']}
 ]

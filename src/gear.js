@@ -15,18 +15,10 @@ function gearSlots(){
  ['Pack',r.tank?'O₂ reserve tank':'Empty',r.tank?'Oxygen drains half as fast outdoors':'Research at the laboratory',r.tank?'on':'empty']
  ]
 }
-function equipment(fromInv=false){
- guideSeen('gear')
- let cost=Object.entries(towerCost).map(([k,n])=>n+' '+k+' ('+s[k]+')').join(' + ')
- page('gear','<div class="card"><small>INVENTORY · EQUIPMENT</small><h2>Equipment</h2><p class="lead">Gear attached to your suit</p><div class="slots">'
- +gearSlots().map(([slot,name,body,state])=>'<div class="slot '+state+'"><i>'+slot+'</i><b>'+name+'</b><span>'+body+'</span>'
-  +(slot==='Wrist'&&state==='broken'?'<button '+(hasTowerCost()?'class="sel" ':'')+'onclick="repairTower('+fromInv+')">Repair · '+cost+'</button>':'')+'</div>').join('')
- +'</div><p id=gnote>'+(s.tower?(lexicon()||'Talk to the inhabitants to record their words.'):'Repair T.O.W.E.R. to begin learning the inhabitants’ language.')+'</p>'
- +(fromInv?'<button onclick="workshop(3)">‹ Inventory</button>':'<button onclick="back()">‹ Back</button>')+'</div>')
-}
+function equipment(){guideSeen('gear');qty=1;inventoryScreen('Wrist')}
 function repairTower(fromInv){
  if(s.tower!==0)return
- if(!hasTowerCost()){let n=document.getElementById?.('gnote');if(n)n.textContent='Gather '+costLeft()+' first · Q to locate';return}
+ if(!hasTowerCost())return inventoryScreen('Wrist','Gather '+costLeft()+' first · Q to locate')
  for(let k in towerCost)s[k]-=towerCost[k]
- s.tower=1;save();equipment(fromInv)
+ s.tower=1;save();inventoryScreen('Wrist','T.O.W.E.R. repaired')
 }

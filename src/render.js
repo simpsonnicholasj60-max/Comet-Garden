@@ -20,10 +20,10 @@ if(storm())D(0,0,600,340,'#eaf6ff55')
 for(let i=0;i<(pref.snow?(storm()?440:64):0);i++)D((i*131+tm*(storm()?240:9))%600,(i*79+tm*33)%340,storm()?6:1,1,W)
 if(n&&dist(n)<reach(n))label(s.x-X,s.y-Y-59,'E · '+lessonName(n))
 if(teaching())beacon(lessonTarget());else if(guideActive()&&!mark&&guideStep().find?.())beacon(routed(guideStep().find()));else if(mark){let m=routed(mark);if(m)label(Math.max(40,Math.min(560,m.x-X)),Math.max(20,Math.min(319,m.y-Y-37)),'▼ '+(m===mark?(m.k==='Tardi'?m.name:m.k):lessonName(m)))}
-if(pref.map){D(502,9,88,64,'#101b39d9')
-for(let o of nodes)if(ready(o))D(505+o.x/16,12+o.y/16,o.i<3?5:3,3,zoneMapColor(o)||({Hab:W,Greenhouse:'#79e075',Ice:T,Crystal:'#dd92ff',Scrap:O,Hopper:'#ffd353',Bed:'#79e075',Ruin:'#c58bff',Lab:'#9fe8ff'})[o.k])
-D(504+s.x/16,11+s.y/16,5,5,'#ff4662')}
-clock.textContent='CRYVORA / '+(s.zone?zones[s.zone].name.toUpperCase()+' / ':'')+'SOL '+(1+Math.floor(s.t/150))+' · '+(storm()?'BLIZZARD':night>.1?'NIGHT':'DAY')
+if(pref.map){D(502,32,88,64,'#101b39d9')
+for(let o of nodes)if(ready(o))D(505+o.x/16,35+o.y/16,o.i<3?5:3,3,zoneMapColor(o)||({Hab:W,Greenhouse:'#79e075',Ice:T,Crystal:'#dd92ff',Scrap:O,Hopper:'#ffd353',Bed:'#79e075',Ruin:'#c58bff',Lab:'#9fe8ff'})[o.k])
+D(504+s.x/16,34+s.y/16,5,5,'#ff4662')}
+clock.textContent='CRYVORA / '+(s.zone?zones[s.zone].name:'Camp').toUpperCase()
 vitals.textContent='O₂ '+Math.ceil(s.air)+'%   FOOD '+Math.ceil(s.food)+'%'
 goal.textContent=goalLine()
 bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')
@@ -34,6 +34,6 @@ if(teaching()){s.air=s.food=100;return}
 s.air=Math.min(100,s.air+d*(airHere()?24:(storm()?-2:-.85)*(s.res?.tank?.5:1)));s.food-=d*(s.built?.[1]?.27:.54)
 if(Math.min(s.air,s.food)<=0){Object.assign(s,{air:100,food:65,x:624,y:378,Scrap:Math.max(0,s.Scrap-1)});delete s.zone;walk=null;say('P.I.P. rescued you • lost up to 1 scrap')}
 }
-let last=performance.now();function frame(t){if(reel>=0&&autoStory&&reel<5&&!document.hidden&&t>=nextPanel)advanceScene();if(!panel.hidden){last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();requestAnimationFrame(frame)}
+let last=performance.now();function frame(t){if(reel>=0&&autoStory&&reel<5&&!document.hidden&&t>=nextPanel)advanceScene();if(!panel.hidden){last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
 
 function goalLine(){return guideActive()?guideGoal():teaching()?('PIP  /  '+tasks[s.lesson].name+'  ·  '+(requirements()||'Recover the seed case')):s.won?'✓ Free gardening':(s.Core?'✓ Core':'Build core · 5 scrap + 2 crystals')+'  /  '+Math.min(2,s.Berry)+'/2 berries → Hopper'}

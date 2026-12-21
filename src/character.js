@@ -21,7 +21,7 @@ function dress(){
 }
 function screenArt(k,w,h){
  openBox('','',[]);panel.innerHTML='';panel.className='picture';view=k;sw=w;sh=h
- panel.style.setProperty('--ratio',w+'/'+h);panel.style.setProperty('--limit',100*w/h+'vh')
+ panel.style.setProperty('--ratio',w+'/'+h);panel.style.setProperty('--fs','');panel.style.setProperty('--limit',100*w/h+'vh')
  panel.style.backgroundPosition='center';panel.style.backgroundSize='100% 100%';panel.style.backgroundImage='url('+images[k]+')'
 }
 function box(x,y,w,h,t='',fn=null,cls='',label=t){
@@ -60,6 +60,6 @@ function locker(){
 }
 function atlas(){
  screenArt('journal',1536,1024)
- ;['Garden','Field Journal','Expeditions','Upgrade','Inventory','Settings'].forEach((n,i)=>hit(10,394+48*i,216,47,n,[closeView,back,expedition,upgrades,()=>workshop(3),()=>settings(false)][i]))
+ ;['Garden','Field Journal','Expeditions','Upgrade','Inventory','Settings'].forEach((n,i)=>hit(10,394+48*i,216,47,n,[closeView,back,expedition,upgrades,()=>inventoryScreen(),()=>settings(false)][i]))
 }
 function expedition(){if(teaching())return lessonBoard();closeView();if(s.inside)crossDoor(false);mark=nodes[1];say(s.won?'Mycelis route plotted.':'Hopper marked · Bring 2 Frostberries and 1 core.')}
