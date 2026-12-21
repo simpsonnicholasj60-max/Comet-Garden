@@ -35,7 +35,7 @@ function strike(){
  for(let f of alive()){
  let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,l=Math.hypot(dx,dy)
  if(l>(f.kind==='hive'?84:50)||(dx*ux+dy*uy)/(l||1)<-.25&&l>20)continue
- f.hp-=f.kind==='hive'?15:12;f.hit=.25;hits++
+ f.hp-=(f.kind==='hive'?15:12)*(s.res?.blade?2:1);f.hit=.25;hits++
  if(f.kind==='shard'){f.kx=dx/(l||1)*140;f.ky=dy/(l||1)*140;f.cool=Math.max(f.cool,.6)}
  if(f.hp<=0)killFoe(f)
  }

@@ -203,6 +203,56 @@ body:has(#roomBar:not([hidden])) #hotbar,body:has(#roomBar:not([hidden])) #tip{d
 /* Menus and briefings fill the whole window, and their main button stays in view. */
 #panel.sheet:not(.pause){width:100vw;height:100vh;aspect-ratio:auto;top:0;left:0;transform:none;background-size:cover}
 .brief .card>button,.research .card>button,.gear .card>button{position:sticky;bottom:0;z-index:1}
+
+/* Menus hide the HUD hotbar, so it never shows twice behind the inventory or lab screens. */
+section:has(#panel:not([hidden])) #hotbar{display:none}
+/* Laboratory: analyzer and research tree float over the running lab. */
+#panel.picture .labframe{background:linear-gradient(160deg,#0b1733e0,#050b1ce8);border:.16cqw solid #f3e3b8;border-radius:1cqw;box-shadow:0 0 0 .25cqw #10152d,0 0 0 .37cqw #c6a575,0 1cqw 3cqw #000b}
+#panel.picture .labtitle{justify-items:start;font-size:2cqw;letter-spacing:.12cqw;color:#ffe3a3;text-shadow:0 0 .8cqw #ffb62e88}
+#panel.picture .labsub{font-size:1.05cqw;font-weight:normal;color:#9bf4e8}
+.picture .scard{display:block;background:linear-gradient(160deg,#16264a,#0b1430);border:.14cqw solid #4b5c84;border-radius:.8cqw}
+.picture .scard.open{border-color:#ffd777;box-shadow:0 0 1cqw #ffb62e55}
+.picture .scard.busy{border-color:#c58bff;box-shadow:0 0 1.2cqw #c58bff88;animation:scanpulse 1.4s ease-in-out infinite}
+.picture .scard.done{border-color:#79e075;box-shadow:0 0 .8cqw #79e07555}
+.picture .scard.locked{opacity:.75}
+@keyframes scanpulse{50%{box-shadow:0 0 2cqw #c58bffcc}}
+.picture .spic{background-color:#070d22;border:.12cqw solid #3a4a70;border-radius:.6cqw;image-rendering:pixelated}
+#panel.picture .sname{justify-items:start;align-items:end;text-align:left;font-size:1.25cqw;line-height:1.15;color:#ffe3a3}
+#panel.picture .sstate{justify-items:start;align-items:start;text-align:left;font-size:.95cqw;font-weight:normal;color:#cfd8f0}
+#panel.picture .sfind{justify-items:start;align-items:start;text-align:left;font-size:.92cqw;font-weight:normal;line-height:1.35;color:#e8ddc0}
+.picture .sbar{display:block;background:#070d22;border:.12cqw solid #c58bff;border-radius:2cqw;overflow:hidden}
+.picture .sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7b4bd6,#e3c8ff);box-shadow:0 0 1cqw #c58bff}
+#panel.picture .stime{font-size:1.5cqw;color:#e3c8ff}
+#panel.picture .scanbtn{font-size:1.15cqw;color:#2a1600;background:linear-gradient(#ffd777,#d8952f);border:.14cqw solid #fff0b8;box-shadow:0 0 1cqw #ffb62e88}
+#panel.picture .scanbtn:hover{filter:brightness(1.15)}
+#panel.picture .scanbtn.dim{filter:grayscale(.7) brightness(.8)}
+.picture .treelines{pointer-events:none;background:none;border-radius:0}
+.picture .treelines svg{filter:drop-shadow(0 0 .35cqw #ffffff55)}
+#panel.picture .bname{font-size:.95cqw;letter-spacing:.14cqw;text-transform:uppercase;text-shadow:0 0 .6cqw currentColor;pointer-events:none}
+#panel.picture .rnode{border-radius:50%;font-size:2cqw;color:var(--c);background:radial-gradient(circle,#1c2a4c,#070d22 70%);border:.22cqw solid var(--c);box-shadow:0 0 1.2cqw var(--c),inset 0 0 1cqw color-mix(in srgb,var(--c) 45%,transparent);transition:transform .15s}
+#panel.picture .rnode:hover{transform:scale(1.12)}
+#panel.picture .rnode.done{background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 40%,#000) 100%);color:#0b1229}
+#panel.picture .rnode.open{animation:nodeglow 1.6s ease-in-out infinite}
+#panel.picture .rnode.locked,#panel.picture .rnode.later{border-color:#55607a;box-shadow:none;color:#7d879f;filter:saturate(.3)}
+#panel.picture .rnode.locked::after,#panel.picture .rnode.later::after{content:'🔒';position:absolute;right:-.3cqw;bottom:-.3cqw;font-size:1cqw;background:#0b1229;border:.1cqw solid #55607a;border-radius:50%;width:1.9cqw;height:1.9cqw;display:grid;place-items:center}
+.picture .rdetail .rbig{position:relative}.picture .rdetail .rbig i{position:absolute;font-size:1.6cqw;font-style:normal;margin-left:-1cqw;bottom:0}
+#panel.picture .rnode.later{border-style:dashed}
+#panel.picture .rnode.sel{outline:.25cqw solid #fff;outline-offset:.35cqw}
+@keyframes nodeglow{50%{box-shadow:0 0 2.4cqw var(--c),inset 0 0 1.4cqw var(--c)}}
+.picture .rdetail{display:block;padding:1.4cqw;text-align:center;background:linear-gradient(160deg,#0f1c3ce8,#050b1cf0);border:.16cqw solid var(--c);border-radius:1cqw;box-shadow:0 0 1.4cqw color-mix(in srgb,var(--c) 50%,transparent)}
+.picture .rdetail small{color:var(--c);letter-spacing:.14cqw;font-size:1cqw}
+.picture .rdetail .rbig{font-size:5cqw;color:var(--c);text-shadow:0 0 1.5cqw var(--c);margin:1cqw 0}
+.picture .rdetail h3{margin:0 0 .8cqw;font:bold 2cqw Georgia,serif;color:#fff1c9}
+.picture .rdetail p{margin:0 0 1cqw;font-weight:normal;font-size:1.05cqw;line-height:1.4;color:#e8ddc0}
+.picture .rdetail .rstate{color:var(--c);font-weight:bold;letter-spacing:.12cqw}
+.picture .rdetail .rreq{text-align:left;font-size:1cqw;font-weight:normal;line-height:1.7;color:#cfd8f0}
+.picture .rdetail .rreq b{color:#ffe3a3}
+.picture .rdetail #rnote{color:#ff9a8a}
+
+/* Comic-book intro: the page is drawn on a canvas; the text line under it is for screen readers. */
+.picture .comicpage{display:block;border-radius:0;overflow:hidden}
+.picture .comicpage canvas{display:block;width:100%;height:100%}
+.picture .comicalt{opacity:0;pointer-events:none}
 </style>
 <main><header><strong>✦ COMET GARDEN</strong><span id=clock></span><span id=vitals></span></header>
 <header><span id=goal></span><span id=bag></span></header>

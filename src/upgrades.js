@@ -31,6 +31,6 @@ function upgrades(note='Select an available upgrade.'){if(teaching())return less
  b.onfocus=b.onmouseenter=()=>info.textContent=hint
  })
 }
-function growth(){return s.built?.[5]?8:s.built?.[0]?16:24}
+function growth(){return (s.built?.[5]?8:s.built?.[0]?16:24)*(s.res?.growth?.6:1)}
 function irrigate(){for(let i in s.plots)if(s.plots[i]===-1)s.plots[i]=s.t+growth()}
 

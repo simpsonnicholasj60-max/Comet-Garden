@@ -30,9 +30,9 @@ goal.textContent=goalLine()
 bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')
 tip.textContent=tm<until?msg:teaching()?lessonHint():(s.hp??100)<30?'P.I.P. • Health low! Eat, use a healing salve or get away from the shardbacks.':s.zone==='village'&&s.raid==='on'?'Shardbacks are raiding Mossburrow! Space strikes with the spear · '+s.raidLeft+' left':s.air<35?'P.I.P. • Low oxygen! Return to the Hab door.':s.food<30?'P.I.P. • Eat or use the Hab!':guideActive()?guideHint():s.zone?zones[s.zone].tip:s.won?'Mycelis route ready.':s.Sprinkler&&s.Berry<2?'Sprinkler online • plant and harvest when ready.':s.Berry>=2?'Orange crates hold scrap. Mine purple crystals and craft a core.':'Blue ice → C to make water → plant and water beds in the greenhouse → harvest.'}
 function tick(d){if(!panel.hidden)return;tm+=d;if(editing)return;
-s.t+=d;move(d);guideTick();if(s.inside&&!teaching())s.air=Math.min(100,s.air+d*8);if(!panel.hidden||s.inside)return;tardiTick(d);
+s.t+=d;move(d);guideTick();if(s.inside&&!teaching())s.air=Math.min(100,s.air+d*(s.res?.heater?24:8));if(!panel.hidden||s.inside)return;tardiTick(d);
 if(teaching()){s.air=s.food=s.hp=100;return}
-s.air=Math.max(0,Math.min(100,s.air+d*(airHere()?24:(storm()&&s.zone!=='cave'?-2:-.85)*(s.res?.tank?.5:1))));s.food=Math.max(0,s.food-d*(s.built?.[1]?.27:.54));s.hp??=100
+s.air=Math.max(0,Math.min(100,s.air+d*(airHere()?24:(storm()&&s.zone!=='cave'&&!s.res?.thermal?-2:-.85)*(s.res?.tank?.5:1))));s.food=Math.max(0,s.food-d*(s.built?.[1]?.15:.3)*(s.res?.rations?.7:1));s.hp??=100
 // Health drains while out of air or food, and slowly comes back when you're fed, breathing and out of a fight.
 if(!s.air||!s.food)s.hp-=d*6;else if(tm-hurtAt>5&&s.air>20&&s.food>20)s.hp=Math.min(100,s.hp+d*1.5)
 foeTick(d)
@@ -41,7 +41,7 @@ if(s.hp<=0)knockedOut()
 // A frame that throws must not stop the loop (that froze the game): log it, show it, and keep going.
 let frameErrors=0
 function frame(t){try{step(t)}catch(e){console.error(e);if(frameErrors++<3)say('P.I.P. • Glitch: '+e.message);last=t;requestAnimationFrame(frame)}}
-let last=performance.now();function step(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<5&&!document.hidden&&t>=nextPanel)advanceScene();if(!panel.hidden){if(panel.className==='picture live'&&!s.inside&&reel<0){backdropTick(Math.min(.05,(t-last)/1000));draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
+let last=performance.now();function step(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<story.length-1&&!document.hidden&&t>=nextPanel)advanceScene();if(panel.className!=='sheet pause'&&reel<0&&started)scanTick(Math.min(.05,(t-last)/1000));if(!panel.hidden){if(panel.className==='picture live'&&reel<0){if(!s.inside)backdropTick(Math.min(.05,(t-last)/1000));else tm+=Math.min(.05,(t-last)/1000);draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
 
 function goalLine(){return guideActive()?guideGoal():teaching()?('PIP  /  '+tasks[s.lesson].name+'  ·  '+(requirements()||'Recover the seed case')):s.won?'✓ Free gardening':(s.Core?'✓ Core':'Build core · 5 scrap + 2 crystals')+'  /  '+Math.min(2,s.Berry)+'/2 berries → Hopper'}
 

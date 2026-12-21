@@ -43,7 +43,7 @@ function activate(i,data,raw,isNew){
  fromTitle=fromPause=editing=false;historyHome=[];selection=filter=0;item='Berry';qty=1
  prints=[];px=s.x+22;py=s.y;mark=walk=null;path=[];moving=side=up=false;face=1;stride=0;keys={}
  roomBar.hidden=true;gameBar.hidden=false;dress();closeView()
- if(Number.isInteger(s.scene)&&s.scene>=0&&s.scene<6){autoStory=true;return showScene(s.scene)}
+ if(Number.isInteger(s.scene)&&s.scene>=0&&s.scene<story.length){autoStory=true;return showScene(s.scene)}
  say(isNew?'Journey '+(i+1)+' · WASD to move · E to interact':'Welcome back · Journey '+(i+1))
  draw()
 }

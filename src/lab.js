@@ -3,15 +3,36 @@
 nodes.push({i:nodes.length,k:'Lab',x:28*32+16,y:17*32+16})
 const labNode=nodes[nodes.length-1],labTiles=[27,28,29].flatMap(a=>[15,16].map(b=>a+40*b)),labDoor=[300,314],labCost={Scrap:4,Crystal:2}
 const samples=[
- ['Ice','Blue ice','Ancient meltwater with air trapped from long before us. It holds its shape at temperatures that should shatter it.','Ice cleats'],
- ['Scrap','Hull scrap','Our pod’s alloy, fatigued by the impact. Mapping the stress lines shows how to patch the Hopper’s hull.','Hopper hull study'],
- ['Crystal','Violet crystal','Stores heat and charge, and releases oxygen when warmed. Perfect for a reserve tank.','O₂ reserve tank'],
- ['Berry','Frostberry','Dense nutrients and antifreeze sugars. Grows faster than anything from Urath.','Field rations (coming soon)']
+ ['Ice','Blue ice','Ancient meltwater with air trapped from long before us. It holds its shape at temperatures that should shatter it.','Ice cleats',20],
+ ['Scrap','Hull scrap','Our pod’s alloy, fatigued by the impact. Mapping the stress lines shows how to patch the Hopper’s hull.','Hopper hull study',30],
+ ['Crystal','Violet crystal','Stores heat and charge, and releases oxygen when warmed. Perfect for a reserve tank.','O₂ reserve tank',40],
+ ['Berry','Frostberry','Dense nutrients and antifreeze sugars. Grows faster than anything from Urath.','Field rations',25],
+ ['Shard','Shardback shard','Grown, not mined. Harder than our drill bits and sharp along every edge.','Shard-edged spear',45]
 ]
-const studies=[
- ['cleats','Ice cleats','Ice','Boots slot · full speed through blizzards',{Scrap:2,Ice:2}],
- ['tank','O₂ reserve tank','Crystal','Pack slot · oxygen drains half as fast outdoors',{Scrap:3,Crystal:2}],
- ['hull','Hopper hull study','Scrap','Patch plans for the Hopper · needed to repair it',{Scrap:3,Crystal:1}]
+// The research tree: [id, name, branch, parent, analyzed sample needed, cost, effect, icon, x, y] (x, y in the 1600x900 screen).
+// Effects are read from s.res elsewhere: cleats (gear), tank (gear/air), hull (Hopper), rations (food), growth (greenhouse),
+// thermal (storm air), heater (indoor air), bit (drill), blade (spear). Nodes with no cost are placeholders for later systems.
+const branches={botany:['Botany','#ffd353'],survival:['Survival','#79e075'],oxygen:['Oxygen','#50f5ed'],hopper:['Leaving Cryvora','#ff9a3c'],mining:['Mining & arms','#ff6b6b'],language:['T.O.W.E.R.','#c58bff']}
+const researchTree=[
+ ['lab','Field laboratory','root',null,null,{},'Where every discovery on Cryvora starts.','⚗',560,790],
+ ['rations','Field rations','botany','lab','Berry',{Berry:2,Ice:1},'Food drains 30% slower','✿',400,770],
+ ['growth','Rapid growth','botany','rations','Berry',{Berry:2,Water:2,Crystal:1},'Greenhouse crops ripen 40% faster','❀',250,720],
+ ['orchard','Frost orchard','botany','growth',null,null,'Outdoor crops that survive the cold · coming later','♣',110,640],
+ ['cleats','Ice cleats','survival','lab','Ice',{Scrap:2,Ice:2},'Boots slot · full speed through blizzards','❄',380,610],
+ ['thermal','Thermal lining','survival','cleats','Ice',{Scrap:3,Ice:3,Crystal:1},'Blizzards no longer drain extra oxygen','☀',240,500],
+ ['skiff','Snow skiff','survival','thermal',null,null,'Fast travel across the ice fields · coming later','⛷',140,370],
+ ['tank','O₂ reserve tank','oxygen','lab','Crystal',{Scrap:3,Crystal:2},'Pack slot · oxygen drains half as fast outdoors','◍',470,500],
+ ['heater','Crystal heater','oxygen','tank','Crystal',{Crystal:3,Scrap:2},'Buildings refill your oxygen three times faster','♨',400,360],
+ ['deepsuit','Deep-dive suit','oxygen','heater',null,null,'Explore the frozen depths · coming later','◉',350,220],
+ ['hull','Hopper hull study','hopper','lab','Scrap',{Scrap:3,Crystal:1},'Patch plans for the Hopper · needed to repair it','✈',580,560],
+ ['charts','Star charts','hopper','hull',null,null,'Plot a course to the next planet · coming later','✶',590,380],
+ ['drive','Jump drive','hopper','charts',null,null,'Reach planets beyond Cryvora · coming later','☄',600,200],
+ ['bit','Crystal drill bit','mining','lab','Crystal',{Crystal:2,Scrap:3},'The drill gathers one extra item every time','⛏',700,600],
+ ['blade','Shard-edged spear','mining','bit','Shard',{Shard:2,Scrap:2},'Your spear hits twice as hard','⚔',820,480],
+ ['armor','Shard armor','mining','blade',null,null,'Take less damage from shardbacks · coming later','⛨',900,340],
+ ['sampler','Voice sampler','language','lab',null,null,'Record the inhabitants’ voices · coming later','♪',740,760],
+ ['lexicon','Glyph lexicon','language','sampler',null,null,'Decode ruins and ancient texts · coming later','✎',900,700],
+ ['translator','Translator','language','lexicon',null,null,'Talk with the inhabitants · coming later','☊',1000,600]
 ]
 function labVisible(){return !teaching()&&(s.lab||!guideActive()||s.guide>=labStep)}
 function labCostOk(){return Object.entries(labCost).every(([k,n])=>s[k]>=n)}
@@ -45,41 +66,95 @@ function labActionInside(){
  if(o==='Analyzer')return analyzer()
  say('Move beside the analyzer or the research station.')
 }
+// Analyzer: one sample at a time, timed in seconds of play (s.scan = {k, left}). It floats over the running lab.
+function scanItems(){return samples.filter(([k])=>k!=='Shard'||s.Shard||s.analyzed?.Shard)}
 function analyzer(){
  guideSeen('analyzer')
- page('research','<div class="card"><small>LABORATORY · MATERIALS ANALYZER</small><h2>Analyzer</h2><p class="lead">Each scan uses one sample and unlocks new research</p><div class="tree">'
- +samples.map(([k,name,finding,unlock])=>{
-  let done=s.analyzed?.[k]
-  return '<div class="node '+(done?'done':s[k]?'open':'locked')+'"><b>'+name+'</b><span>'+(done?finding+'<br>Unlocks · '+unlock:'Have '+s[k]+' · '+(s[k]?'Ready to scan':'Gather a sample first'))+'</span>'+(!done&&s[k]?'<button class="sel" onclick="analyze(\''+k+'\')">Scan 1 '+name.toLowerCase()+'</button>':'')+'</div>'}).join('')
- +(s.glyphs?'<div class="node locked"><b>Glyph fragment</b><span>Not a material. A message. T.O.W.E.R. needs more ruin texts and voices to read it.</span></div>':'')
- +'</div><button onclick="back()">‹ Back</button></div>')
+ liveScreen(1600,900);view='analyzer'
+ let f=box(250,70,1100,770,'',null,'labframe')
+ box(275,88,600,60,'⚗  MATERIALS ANALYZER',null,'labtitle')
+ box(1200,90,130,48,'× BACK',back,'close')
+ box(290,150,1020,40,s.scan?'Scanning… the analyzer works while you play.':'Each scan uses one sample and unlocks new research.',null,'labsub')
+ scanItems().forEach(([k,name,finding,unlock,secs],i)=>{
+  let x=290+(i%3)*345,y=200+Math.floor(i/3)*320,done=s.analyzed?.[k],busy=s.scan?.k===k
+  let c=box(x,y,325,300,'',null,'scard '+(done?'done':busy?'busy':s[k]?'open':'locked'))
+  let pic=box(x+18,y+18,96,96,'',null,'spic');itemArt(pic,k);if(!done&&!busy&&!s[k])pic.style.filter='grayscale(1) brightness(.6)'
+  box(x+128,y+18,185,56,name,null,'sname')
+  box(x+128,y+76,185,40,done?'Analyzed':busy?'Scanning…':'Have '+s[k]+' · scan takes '+secs+'s',null,'sstate')
+  if(done)box(x+18,y+126,290,160,finding+' Unlocks · '+unlock,null,'sfind')
+  else if(busy){box(x+18,y+140,290,26,'',null,'sbar').innerHTML='<i id=scanbar></i>';box(x+18,y+176,290,40,'',null,'stime').id='scantime';box(x+18,y+226,290,54,'Unlocks · '+unlock,null,'sfind');scanShow()}
+  else {box(x+18,y+132,290,60,'Unlocks · '+unlock,null,'sfind');if(s[k]&&!s.scan)box(x+18,y+222,290,58,'Scan 1 '+name.toLowerCase(),()=>analyze(k),'scanbtn')}
+ })
+ if(s.glyphs)box(290,780,1020,44,'Glyph fragment · not a material. A message. T.O.W.E.R. needs more voices and ruin texts to read it.',null,'labsub')
 }
 function analyze(k){
- if(s.analyzed?.[k]||!s[k])return
- s[k]--;s.analyzed??={};s.analyzed[k]=true;save();analyzer()
+ if(s.analyzed?.[k]||!s[k]||s.scan)return
+ s[k]--;s.scan={k,left:samples.find(o=>o[0]===k)[4]};save();say('Analyzer · scanning '+k.toLowerCase());analyzer()
+}
+function scanShow(){
+ let sc=s.scan,b=document.getElementById?.('scanbar'),l=document.getElementById?.('scantime')
+ if(!sc||!b||!l)return
+ let total=samples.find(o=>o[0]===sc.k)[4]
+ b.style.width=(100*(1-sc.left/total))+'%';l.textContent=Math.ceil(sc.left)+'s left'
+}
+// Runs every frame unless the game is paused, so a scan carries on while you explore.
+function scanTick(d){
+ if(!s.scan)return
+ s.scan.left-=d
+ if(view==='analyzer'&&!panel.hidden)scanShow()
+ if(s.scan.left>0)return
+ let k=s.scan.k;delete s.scan;s.analyzed??={};s.analyzed[k]=true;save()
+ say('Analyzer · '+samples.find(o=>o[0]===k)[1]+' analyzed! New research is open.')
+ if(view==='analyzer'&&!panel.hidden)analyzer()
+}
+// Research tree: nodes join their parent; a node opens once its parent is researched and its sample is analyzed.
+let treeSel='lab'
+function nodeState(n){
+ let [id,,,parent,need,cost]=n,r=s.res||{}
+ if(id==='lab'||r[id])return 'done'
+ if(!cost)return 'later'
+ if(parent!=='lab'&&!r[parent])return 'locked'
+ if(need&&!s.analyzed?.[need])return 'locked'
+ return 'open'
+}
+function nodeNeeds(n){
+ let [,,,parent,need,cost]=n,out=[]
+ if(!cost)return ['Arrives in a later update']
+ if(parent!=='lab'){let p=researchTree.find(o=>o[0]===parent);out.push([(s.res?.[parent]?'✓ ':'✗ ')+'Research '+p[1]])}
+ if(need)out.push([(s.analyzed?.[need]?'✓ ':'✗ ')+'Analyze '+samples.find(o=>o[0]===need)[1].toLowerCase()])
+ Object.entries(cost).forEach(([k,v])=>out.push([(s[k]>=v?'✓ ':'✗ ')+v+' '+k+'  (have '+(s[k]||0)+')']))
+ return out
 }
 function labResearch(){
  guideSeen('research')
- let r=s.res||{},a=s.analyzed||{}
- let node=(name,state,body,btn='')=>'<div class="node '+state+'"><b>'+name+'</b><span>'+body+'</span>'+btn+'</div>'
- let study=([id,name,need,effect,cost])=>{
-  let c=Object.entries(cost).map(([k,n])=>n+' '+k+' ('+s[k]+')').join(' + '),ok=Object.entries(cost).every(([k,n])=>s[k]>=n)
-  if(r[id])return node(name,'done',effect)
-  if(!a[need])return node(name,'locked','Analyze '+need.toLowerCase()+' first · '+effect)
-  return node(name,'open',effect+' · '+c,'<button '+(ok?'class="sel" ':'')+'onclick="study(\''+id+'\')">Research</button>')
- }
- page('research','<div class="card"><small>LABORATORY · RESEARCH STATION</small><h2>Research tree</h2><p class="lead">Analyze materials to unlock new research</p>'
- +'<h3>Equipment</h3><div class="row">'+study(studies[0])+study(studies[1])+'</div>'
- +'<h3>Leaving Cryvora</h3><div class="row">'+study(studies[2])+node('Star charts','locked','Plot a course to the next planet · coming later')+'</div>'
- +'<h3>T.O.W.E.R. modules</h3><div class="row">'+node('Voice sampler','locked',(s.tower?'':'Repair T.O.W.E.R. first · ')+'Record the inhabitants · words heard '+Object.keys(s.words||{}).length)+node('Glyph lexicon','locked','Decode ruins and ancient texts · fragments '+(s.glyphs||0))+'</div>'
- +'<p id=rnote>'+(Object.keys(a).length?'Materials analyzed · '+Object.keys(a).length+' / '+samples.length:'Scan a sample at the analyzer to unlock research.')+'</p><button onclick="back()">‹ Back</button></div>')
+ liveScreen(1600,900);view='research'
+ box(20,60,1080,800,'',null,'labframe')
+ box(40,74,520,56,'✦  RESEARCH TREE',null,'labtitle')
+ box(1440,22,130,48,'× BACK',back,'close')
+ let lines=researchTree.filter(n=>n[3]).map(n=>{let p=researchTree.find(o=>o[0]===n[3]),c=branches[n[2]][1],st=nodeState(n)
+  return '<line x1="'+p[8]+'" y1="'+p[9]+'" x2="'+n[8]+'" y2="'+n[9]+'" stroke="'+(st==='done'||st==='open'?c:'#55607a')+'" stroke-width="'+(st==='done'?7:4)+'" stroke-opacity="'+(st==='done'?1:st==='open'?.75:.45)+'"'+(st==='later'?' stroke-dasharray="10 9"':'')+'/>'}).join('')
+ let svg=box(0,0,1600,900,'',null,'treelines');svg.innerHTML='<svg viewBox="0 0 1600 900" preserveAspectRatio="none" width="100%" height="100%">'+lines+'</svg>'
+ Object.entries(branches).forEach(([b,[name,c]])=>{let last=researchTree.filter(n=>n[2]===b).pop(),below=b==='botany'||b==='language';let e=box(last[8]-110,last[9]+(below?50:-82),220,30,name,null,'bname');e.style.color=c})
+ researchTree.forEach(n=>{
+  let [id,name,branch,,,,,icon,x,y]=n,st=nodeState(n),c=branch==='root'?'#ffe1a3':branches[branch][1],r=id==='lab'?56:40
+  let e=box(x-r,y-r,2*r,2*r,icon,()=>{treeSel=id;labResearch()},'rnode '+st+(treeSel===id?' sel':''),name)
+  e.style.setProperty('--c',c)
+ })
+ let n=researchTree.find(o=>o[0]===treeSel)||researchTree[0],st=nodeState(n),c=n[2]==='root'?'#ffe1a3':branches[n[2]][1]
+ let d=box(1120,90,460,770,'',null,'rdetail');d.style.setProperty('--c',c)
+ let done=Object.keys(s.res||{}).length
+ d.innerHTML='<small>'+(n[2]==='root'?'LABORATORY':branches[n[2]][0].toUpperCase())+'</small><div class="rbig">'+n[7]+(st==='locked'||st==='later'?'<i>🔒</i>':'')+'</div><h3>'+n[1]+'</h3><p>'+n[6]+'</p>'
+  +(n[0]==='lab'?'<p class="rreq">Pick a glowing node to research it. Analyze samples at the analyzer to open new branches.<br><br>Researched · '+done+' / '+researchTree.filter(o=>o[5]&&o[0]!=='lab').length+'<br>Analyzed · '+Object.keys(s.analyzed||{}).length+' / '+samples.length+'</p>'
+  :'<p class="rstate">'+{done:'✓ RESEARCHED',open:'READY TO RESEARCH',locked:'LOCKED',later:'COMING LATER'}[st]+'</p><div class="rreq">'+(st==='done'?'':'<b>Requirements</b>'+nodeNeeds(n).map(l=>'<div>'+l+'</div>').join(''))+'</div>')
+  +'<p id=rnote></p>'
+ if(st==='open'){let ok=Object.entries(n[5]).every(([k,v])=>s[k]>=v);box(1150,770,400,64,'Research',()=>study(n[0]),'scanbtn'+(ok?'':' dim'))}
 }
 function study(id){
- let st=studies.find(o=>o[0]===id),cost=st[4]
- if(s.res?.[id]||!s.analyzed?.[st[2]])return
+ let st=researchTree.find(o=>o[0]===id),cost=st?.[5]
+ if(!st||nodeState(st)!=='open')return
  if(!Object.entries(cost).every(([k,n])=>s[k]>=n)){let n=document.getElementById?.('rnote');if(n)n.textContent='Gather '+costLeft(cost)+' first';return}
  for(let k in cost)s[k]-=cost[k]
- s.res??={};s.res[id]=true;save();labResearch()
+ s.res??={};s.res[id]=true;save();say('Research complete · '+st[1]);labResearch()
 }
 function labScan(){say(s.analyzed&&Object.keys(s.analyzed).length?'P.I.P. • Turn findings into gear at the research station.':'P.I.P. • Bring a sample to the analyzer on the right.')}
 
