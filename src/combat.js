@@ -1,0 +1,108 @@
+// Shardbacks: crystal-spined burrowers from Shardback Hollow (the cave north of Mossburrow), and their hive.
+// Sprites in assets/foes.png (tools/tardigrade_art.py): three walk frames facing right (56x40), then the hive (104x96).
+// Foes live only while their area is shown: resetFoes() rebuilds them from the save (s.raid, s.raidLeft, s.hive).
+// The player fights with the Shell spear (s.Spear), lent by the village guard when the raid starts. Space strikes.
+let foes=[],swing=0,swingDir=[0,1],hurtAt=-99,foeArea=null
+const hive={x:656,y:212}
+function shardback(x,y){return {kind:'shard',x,y,hx:x,hy:y,hp:30,max:30,face:-1,step:0,cool:1,hit:0,kx:0,ky:0}}
+function resetFoes(){
+ foes=[];foeArea=s.zone||''
+ if(s.zone==='village'&&s.raid==='on')for(let j=0;j<(s.raidLeft??4);j++)foes.push(shardback(880+j%2*90,170+Math.floor(j/2)*70))
+ if(s.zone==='cave'&&s.hive!=='done'){
+ foes.push({kind:'hive',x:hive.x,y:hive.y,hp:150,max:150,spawn:8,hit:0})
+ for(let [a,b] of [[14,13],[11,15],[27,13],[30,15],[17,7],[24,7]])foes.push(shardback(a*32+16,b*32+16))
+ }
+}
+const alive=()=>foes.filter(f=>f.hp>0)
+function foeBlocked(x,y){return blocked(x,y)||Math.hypot((x-hive.x)/56,(y-hive.y)/22)<1&&s.zone==='cave'&&s.hive!=='done'}
+// Keep the explorer out of the hive's body.
+function foeBlock(x,y){return s.zone==='cave'&&s.hive!=='done'&&Math.hypot((x-hive.x)/56,(y-hive.y+4)/24)<1}
+function startRaid(){
+ s.raid='on';s.raidLeft=4;s.Spear=Math.max(1,s.Spear||0);s.lent=true;onHotbar('Spear')
+ if(s.zone==='village')resetFoes()
+ openBox('Shardbacks!','A screech rattles down the north trail. Four violet crawlers burst out of the dark, crystal spines clacking, and the little ones dive for their burrows.<br><br>The shell guard thrusts its spear into your gloves. <span class="glyphs">⋔△ ⋔△</span> “Vak! Vak!”<br><br>P.I.P. · “I think it wants us to fight. <b>Space</b> strikes with the spear, or pick it on your hotbar. Watch your health bar!”',[['Take the spear']])
+}
+function raidOver(){
+ s.raid='done';s.quests??={};s.quests.hollow??='on'
+ openBox('The raid is over','The last shardback crumbles into glittering shards. One by one the villagers peek out of their burrows and hum.<br><br>The shell guard taps the spear you’re holding, then points it up the north trail. <span class="glyphs">△⊥△ ⌂⊔</span><br><br>P.I.P. · “They come from a hollow past that trail. Their hive is in there. I’ve marked it on the quest stone · Clear the Hollow.”',[['Into the hollow, then']])
+}
+function strike(){
+ if(!panel.hidden||s.inside||teaching())return
+ if(!s.Spear)return say(alive().length?'You have no weapon! The shell guard in Mossburrow has spears.':'No weapon equipped.')
+ if(swing>0)return
+ swing=.3;swingDir=side?[face,0]:up?[0,-1]:[0,1]
+ let [ux,uy]=swingDir,hits=0
+ for(let f of alive()){
+ let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,l=Math.hypot(dx,dy)
+ if(l>(f.kind==='hive'?84:50)||(dx*ux+dy*uy)/(l||1)<-.25&&l>20)continue
+ f.hp-=f.kind==='hive'?15:12;f.hit=.25;hits++
+ if(f.kind==='shard'){f.kx=dx/(l||1)*140;f.ky=dy/(l||1)*140;f.cool=Math.max(f.cool,.6)}
+ if(f.hp<=0)killFoe(f)
+ }
+ if(!hits&&alive().length)say('Missed · face the shardback and strike (Space)')
+}
+function killFoe(f){
+ f.hp=0;f.dead=.5
+ if(f.kind==='hive'){
+ s.hive='done';s.Shard=(s.Shard||0)+4
+ for(let o of foes)if(o.hp>0){o.hp=0;o.dead=.5}
+ openBox('The hive cracks open','The hive shudders, splits along its glowing seam and goes dark. The remaining shardbacks scatter into the rock.<br><br>+4 hive shards.<br><br>P.I.P. · “That’s it. Mossburrow is safe. Let’s tell the quest stone.”',[['Back to the village']])
+ }else{
+ s.Shard=(s.Shard||0)+1;say('Shardback down · +1 hive shard')
+ if(s.zone==='village'&&s.raid==='on'&&(s.raidLeft=Math.max(0,(s.raidLeft??4)-1))===0)raidOver()
+ }
+}
+function foeTick(d){
+ if(foeArea!==(s.zone||''))resetFoes()
+ swing=Math.max(0,swing-d)
+ for(let f of foes){
+ if(f.hp<=0){f.dead-=d;continue}
+ f.hit=Math.max(0,f.hit-d)
+ if(f.kind==='hive'){f.spawn-=d;if(f.spawn<=0){f.spawn=9;if(alive().length<5)foes.push(shardback(f.x+(R()-.5)*80,f.y+44))}continue}
+ if(f.kx||f.ky){let x=f.x+f.kx*d,y=f.y+f.ky*d;if(!foeBlocked(x,y)){f.x=x;f.y=y}f.kx*=.82;f.ky*=.82;if(Math.hypot(f.kx,f.ky)<8)f.kx=f.ky=0;continue}
+ let dx=s.x-f.x,dy=s.y-f.y,l=Math.hypot(dx,dy),chase=l<(s.zone==='village'?400:190)
+ let [tx,ty]=chase?[dx,dy]:[f.hx-f.x,f.hy-f.y],tl=Math.hypot(tx,ty)
+ f.cool-=d
+ if(chase&&l<24){if(f.cool<=0){f.cool=1.2;hurt(9,f)}continue}
+ if(tl<4)continue
+ let v=(chase?58:30)*d,x=f.x+tx/tl*v,y=f.y+ty/tl*v
+ if(!foeBlocked(x,f.y))f.x=x;if(!foeBlocked(f.x,y))f.y=y
+ f.step+=v;if(Math.abs(tx)>1)f.face=Math.sign(tx)
+ }
+ foes=foes.filter(f=>f.hp>0||f.dead>0)
+}
+function hurt(n,from){
+ s.hp=Math.max(0,(s.hp??100)-n);hurtAt=tm
+ let dx=s.x-from.x,dy=s.y-from.y,l=Math.hypot(dx,dy)||1,x=s.x+dx/l*14,y=s.y+dy/l*14
+ if(!blockedOutside(x,s.y))s.x=x;if(!blockedOutside(s.x,y))s.y=y
+}
+// Out of health: the tardigrades (or P.I.P.) drag the explorer to safety.
+function knockedOut(){
+ walk=null;path=[]
+ if(s.zone==='village'||s.zone==='cave'){
+ s.zone='village';s.x=spring.x;s.y=spring.y+56;resetFoes()
+ Object.assign(s,{hp:60,air:100,food:Math.max(s.food,40)})
+ openBox('Knocked out','You wake up beside the warm spring, wrapped in moss. A tardigrade is humming over you.<br><br>P.I.P. · “They carried you all the way back. Health restored to 60.”',[['Get up']])
+ }else{Object.assign(s,{hp:60,air:100,food:65,x:624,y:378,Scrap:Math.max(0,s.Scrap-1)});delete s.zone;resetFoes();say('P.I.P. rescued you • lost up to 1 scrap')}
+}
+function drawFoe(f){
+ let a=f.dead>0?f.dead*2:1
+ g.save();g.globalAlpha=a;g.imageSmoothingEnabled=false
+ if(f.kind==='hive'){
+ let p=1+Math.sin(tm*3)*.03;oval(f.x,f.y+4,60,12,'#0d0a1888')
+ g.translate(Math.round(f.x),Math.round(f.y)+6);g.scale(p,1/p);g.drawImage(A.foes,168,0,104,96,-52,-96,104,96)
+ }else{
+ oval(f.x,f.y+1,22,5,'#120e2077')
+ g.translate(Math.round(f.x),Math.round(f.y)+2);g.scale(f.face,1);g.drawImage(A.foes,(Math.floor(f.step/7)%3)*56,0,56,40,-28,-38,56,40)
+ }
+ g.restore()
+ if(f.hit>0&&f.hp>0){g.globalAlpha=f.hit*3;oval(f.x,f.y-(f.kind==='hive'?44:16),f.kind==='hive'?44:22,f.kind==='hive'?36:12,'#ffffffaa');g.globalAlpha=1}
+ if(f.hp>0&&f.hp<f.max){let w=f.kind==='hive'?64:30,y=f.y-(f.kind==='hive'?104:44);D(f.x-w/2-1,y-1,w+2,5,'#120e20');D(f.x-w/2,y,w*f.hp/f.max,3,'#ff5a7a')}
+}
+// The spear thrust, drawn over the explorer while a strike lasts.
+function drawSwing(){
+ if(!(swing>0))return
+ let [ux,uy]=swingDir,t=1-swing/.3,reach=8+Math.sin(t*3.1416)*24,x=s.x+ux*reach,y=s.y-18+uy*reach
+ g.save();g.translate(Math.round(x),Math.round(y));g.rotate(Math.atan2(uy,ux)+.785);g.imageSmoothingEnabled=false;g.drawImage(A.items,0,0,40,40,-20,-20,40,40);g.restore()
+ g.globalAlpha=Math.sin(t*3.1416)*.8;g.strokeStyle='#e9f6ff';g.lineWidth=2;g.beginPath();let c=Math.atan2(uy,ux);g.arc(s.x,s.y-16,36,c-.7,c+.7);g.stroke();g.globalAlpha=1
+}

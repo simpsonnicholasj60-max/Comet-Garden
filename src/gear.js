@@ -11,6 +11,7 @@ function gearSlots(){
  ['Suit','Thermal suit','Standard issue · keeps the cold out','on'],
  s.tower===undefined?['Wrist','Empty','T.O.W.E.R. is still in the ship’s cargo hold at Wreck Ridge','empty']:['Wrist',t?'T.O.W.E.R.':'T.O.W.E.R. · damaged',t?'Translingual Operative Word Engine & Recognition · online, logging voices and glyphs':'Cracked in the crash. Repair it to start recording the inhabitants’ language.',t?'on':'broken'],
  ['Tool',s.Drill?'Drill':'Empty',s.Drill?'Doubles what you gather':'Craft a drill at the bench (C)',s.Drill?'on':'empty'],
+ ['Weapon',s.Spear?'Shell spear':'Empty',s.Spear?(s.lent?'Lent by Mossburrow’s shell guard · Space strikes':'A gift from Mossburrow · Space strikes'):'Nothing to fight with yet',s.Spear?'on':'empty'],
  ['Boots',r.cleats?'Ice cleats':'Empty',r.cleats?'Full speed through blizzards':'Research at the laboratory',r.cleats?'on':'empty'],
  ['Pack',r.tank?'O₂ reserve tank':'Empty',r.tank?'Oxygen drains half as fast outdoors':'Research at the laboratory',r.tank?'on':'empty']
  ]

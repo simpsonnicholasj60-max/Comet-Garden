@@ -111,6 +111,7 @@ body:has(#roomBar:not([hidden])) footer{visibility:hidden}
 .research .open{border-color:#ffd777;box-shadow:0 0 10px #ffb62e55}.research .done{border-color:#7dffb0}.research .done b::after{content:'  ✓';color:#7dffb0}
 .research .locked{opacity:.6;border-style:dashed}.research .locked b::after{content:'  🔒'}
 .research #rnote{text-align:center;color:#9bf4e8;margin:0}
+.qg{color:#c58bff;letter-spacing:.15em;text-shadow:0 0 6px #c58bffaa}
 .glyphs{display:block;text-align:center;font-size:1.6em;letter-spacing:.3em;color:#c58bff;text-shadow:0 0 8px #c58bffaa;margin:.3em 0}
 .sheet.gear{background:linear-gradient(90deg,#060e22d0,#09132fb0),var(--sky) center/cover}
 .gear .card{width:66%;margin:0 auto;text-align:left;font-size:1.35cqw;gap:.8cqw;max-height:96%;overflow:auto}.gear .card h2{font-size:2.6cqw;text-align:center}.gear .card>small,.gear .lead,.gear #gnote{text-align:center;margin:0}.gear .lead,.gear #gnote{color:#9bf4e8}
@@ -124,8 +125,20 @@ section{container-type:inline-size}#bag{display:none}
 #hud{position:absolute;top:.8cqw;right:.8cqw;display:flex;gap:.7cqw;pointer-events:none}
 .pill{display:flex;align-items:center;gap:.45cqw;height:3.4cqw;padding:0 1cqw;background:#06132a;border:.22cqw solid #f3e3b8;box-shadow:inset 0 0 0 .2cqw #06132a,inset 0 0 0 .3cqw #9c8558;clip-path:polygon(.45cqw 0,calc(100% - .45cqw) 0,100% .45cqw,100% calc(100% - .45cqw),calc(100% - .45cqw) 100%,.45cqw 100%,0 calc(100% - .45cqw),0 .45cqw);font:bold 1.45cqw monospace;color:#fff3d6}
 .pill b{color:#fff3d6;min-width:2.4cqw;margin-right:.5cqw}.pill b:last-child{margin-right:0}
-.pill .hi,.equipTitle .hi{display:inline-block;width:2.2cqw;height:2.1cqw;background:var(--hud) 0 0/700% 100% no-repeat;image-rendering:pixelated}
+.pill .hi,.equipTitle .hi{display:inline-block;width:2.2cqw;height:2.1cqw;background:var(--hud) 0 0/1000% 100% no-repeat;image-rendering:pixelated}
 .pill.day b{margin-right:.2cqw}.pill.day small{font-size:1.1cqw;color:#9bf4e8}
+#vitals{display:none}
+#vitbar{position:absolute;top:.8cqw;left:.8cqw;display:grid;gap:.35cqw;padding:.5cqw .7cqw;background:#06132add;border:.22cqw solid #f3e3b8;border-radius:.5cqw;box-shadow:inset 0 0 0 .2cqw #06132a,inset 0 0 0 .3cqw #9c8558;pointer-events:none}
+.vit{display:flex;align-items:center;gap:.45cqw;font:bold 1.05cqw monospace;color:#fff3d6}
+.vit .hi{display:inline-block;width:1.9cqw;height:1.8cqw;background:var(--hud) 0 0/1000% 100% no-repeat;image-rendering:pixelated}
+.vit .track{position:relative;width:9cqw;height:1.05cqw;background:#1b2340;border:.14cqw solid #9c8558;border-radius:.3cqw;overflow:hidden}
+.vit .fill{position:absolute;inset:0 auto 0 0;transition:width .2s}
+.vit.air .fill{background:linear-gradient(#9ff4ff,#3fb5e0)}.vit.food .fill{background:linear-gradient(#ffd07a,#e8873a)}.vit.hp .fill{background:linear-gradient(#ff8c9c,#d8354f)}
+.vit b{min-width:4.4cqw}.vit.low b{color:#ff8c8c;animation:blink 1s steps(2) infinite}.vit.hit .track{box-shadow:0 0 .8cqw #ff3b5c}
+@keyframes blink{50%{opacity:.35}}
+.picture .icell{background:linear-gradient(145deg,#1c2a48,#0c1430);border:.16cqw solid #b9a57c;border-radius:.6cqw}
+.picture .icell.dim{opacity:.35}.picture .moving{outline:.2cqw dashed #9fe8ff;outline-offset:-.2cqw}
+.picture .tiny{font-size:.85cqw;color:#a1deea;justify-items:start}
 #hotbar{position:absolute;bottom:.8cqw;left:50%;transform:translateX(-50%);display:flex;gap:.45cqw;padding:.45cqw;background:#0b1530e8;border:.22cqw solid #f3e3b8;border-radius:.7cqw;box-shadow:inset 0 0 0 .2cqw #0b1530,inset 0 0 0 .3cqw #9c8558}
 #hotbar button{position:relative;width:4.4cqw;height:4.4cqw;padding:0;margin:0;border:.16cqw solid #9f8f72;border-radius:.55cqw;background:linear-gradient(145deg,#22334e,#10162c);box-shadow:none}
 #hotbar button:hover{border-color:#ffdf88;background:linear-gradient(145deg,#2c4064,#141c36)}
@@ -148,7 +161,7 @@ section{container-type:inline-size}#bag{display:none}
 </style>
 <main><header><strong>✦ COMET GARDEN</strong><span id=clock></span><span id=vitals></span></header>
 <header><span id=goal></span><span id=bag></span></header>
-<section><canvas width=1200 height=680 id=c></canvas><div id=hud></div><div id=hotbar></div><aside id=panel hidden></aside></section>
+<section><canvas width=1200 height=680 id=c></canvas><div id=hud></div><div id=vitbar></div><div id=hotbar></div><aside id=panel hidden></aside></section>
 <nav id=gameBar><button id=roomOpen hidden onclick="editRoom(true)">H · Decorate</button><button onclick="if(panel.hidden)atlas()">J · Journal</button><button onclick="act()">E · Interact</button><button onclick="inv()">I · Inventory</button><button onclick="craft()">C · Crafting</button><button onclick="eat()">F · Eat</button><button onclick="scan()">Q · P.I.P.</button><button onclick="pauseGame()">Esc · Pause</button><button onclick="if(panel.hidden)upgrades()">U · Workshop</button></nav>
 <nav id=roomBar hidden><select aria-label="Furniture" id=roomList onchange="selection=Number(this.value);redrawControls();this.blur()"></select>
 <button id=roomPaint onclick="roomCommand('paint')"></button>
@@ -157,5 +170,5 @@ section{container-type:inline-size}#bag{display:none}
 <button id=roomUndo onclick="roomCommand('undo')">Undo</button>
 <button onclick="roomCommand('reset')">Reset layout</button>
 <button class="done" onclick="editRoom(false)">Done</button></nav><div id=tip></div><footer>WASD · Move　 Shift · Sprint　 E · Interact　 Q · P.I.P.　 Esc · Pause &amp; field manual<span id=saveLabel>Local autosave</span></footer></main>
-<script>const images={"crash":"data:image/png;base64,{{crash}}","debris":"data:image/png;base64,{{debris}}","home":"data:image/png;base64,{{home}}","furniture":"data:image/png;base64,{{furniture}}","menu": "data:image/png;base64,{{menu}}", "props": "data:image/png;base64,{{props}}", "sprites": "data:image/png;base64,{{sprites}}", "journal": "data:image/png;base64,{{journal}}", "terrain": "data:image/png;base64,{{terrain}}", "craft": "data:image/png;base64,{{craft}}", "gait": "data:image/png;base64,{{gait}}", "sky": "data:image/png;base64,{{sky}}", "tree": "data:image/png;base64,{{tree}}", "tardigrade": "data:image/png;base64,{{tardigrade}}", "areas": "data:image/png;base64,{{areas}}", "locker": "data:image/png;base64,{{locker}}", "hud": "data:image/png;base64,{{hud}}"};
+<script>const images={"crash":"data:image/png;base64,{{crash}}","debris":"data:image/png;base64,{{debris}}","home":"data:image/png;base64,{{home}}","furniture":"data:image/png;base64,{{furniture}}","menu": "data:image/png;base64,{{menu}}", "props": "data:image/png;base64,{{props}}", "sprites": "data:image/png;base64,{{sprites}}", "journal": "data:image/png;base64,{{journal}}", "terrain": "data:image/png;base64,{{terrain}}", "craft": "data:image/png;base64,{{craft}}", "gait": "data:image/png;base64,{{gait}}", "sky": "data:image/png;base64,{{sky}}", "tree": "data:image/png;base64,{{tree}}", "tardigrade": "data:image/png;base64,{{tardigrade}}", "areas": "data:image/png;base64,{{areas}}", "locker": "data:image/png;base64,{{locker}}", "hud": "data:image/png;base64,{{hud}}", "items": "data:image/png;base64,{{items}}", "foes": "data:image/png;base64,{{foes}}"};
 {{scripts}}</script>

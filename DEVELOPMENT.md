@@ -25,8 +25,11 @@ Use a separate branch or worktree for each task. Keep the generated HTML out of 
 | Resources and survival | src/resources.js, src/interactions.js |
 | Inventory, crafting and upgrades | src/inventory.js, src/crafting.js, src/upgrades.js |
 | Pause and settings | src/pause.js |
-| Areas beyond camp (glacier, wreck, village) | src/zones.js |
+| Areas beyond camp (glacier, wreck, village, cave) | src/zones.js |
 | Tardigrade inhabitants and talking | src/tardigrades.js |
+| Mossburrow market and quest stone | src/quests.js |
+| Shardbacks, the raid, the spear, health and knock-outs | src/combat.js |
+| HUD bars, vitals and hotbar | src/hud.js |
 | Original game artwork | assets/ |
 | Tardigrade and area pixel art generator | tools/tardigrade_art.py (`python3 tools/tardigrade_art.py` rebuilds assets/tardigrade.png and assets/areas.png) |
 

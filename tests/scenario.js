@@ -110,6 +110,26 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  s.Ice=1;s.Water=0;key('4');check(s.hot===3&&s.Ice===1,'hotbar select');key('4');check(s.Ice===0&&s.Water===2,'hotbar melt')
  key('i');check(view==='inventory'&&!panel.hidden,'inventory');key('i');check(panel.hidden,'inventory toggle')
  key('c');check(view==='crafting','crafting');click('Craft');key('c');check(panel.hidden,'crafting toggle');hud()
+ // Mossburrow: quest stone, raid, borrowed spear, the hollow, market, health and the bag
+ for(let o of tardis)o.x=o.y=5000
+ Object.assign(s,{tower:1,Ice:3,zone:'village',x:board.x,y:board.y});resetFoes()
+ action(board);click('Accept · Ice for the spring');click('Complete · Ice for the spring');check(s.quests.spring==='done'&&s.Salve===1&&s.words['hhsu-ka'],'quest done')
+ click('…what was that?');check(s.raid==='on'&&s.Spear===1&&hotbar().includes('Spear')&&foes.length===4,'raid');click('Take the spear')
+ for(let f of [...foes])for(let n=0;n<4&&f.hp>0;n++){f.x=s.x;f.y=s.y+30;swing=0;side=up=false;key(' ')}
+ check(s.raid==='done'&&!panel.hidden&&s.Shard===4&&s.quests.hollow==='on','raid over');click('Into the hollow, then')
+ for(let o of tardis)o.x=o.y=5000
+ check(visibleNode(trailTo('cave')),'cave trail');approach(trailTo('cave'));check(s.zone==='cave'&&foes.some(f=>f.kind==='hive'),'cave')
+ mark=board;check(routed(mark)===trailTo('village'),'route out of cave');mark=null
+ let hv=foes.find(f=>f.kind==='hive');for(let n=0;n<14&&hv.hp>0;n++){s.x=hv.x;s.y=hv.y+40;up=true;side=false;swing=0;key(' ')}
+ check(s.hive==='done'&&s.Shard===8,'hive');click('Back to the village')
+ s.hp=100;hurt(30,{x:s.x,y:s.y+5});check(s.hp===70,'hurt');s.hp=0;tick(.01);check(s.zone==='village'&&s.hp===60&&!panel.hidden,'knocked out');click('Get up')
+ action(board);click('Complete · Clear the Hollow');check(s.quests.hollow==='done'&&!s.lent&&s.words.grak,'hollow quest');click('Back to the stone')
+ check(!panel.querySelectorAll('button').some(b=>b.textContent.includes('lost little')),'lost quest locked');click('Back')
+ s.Scrap=2;action(market);click('2 scrap → 1 Frostberry seed');check(s.traded===1&&s.Scrap===0,'trade');click('Leave the stall')
+ s.hot=0;hotbar()[0]='Salve';s.hp=40;key('1');check(s.hp===90&&s.Salve===0,'salve')
+ s.words={a:1,b:2,c:3,d:4,e:5,f:6};s.quests.lost='on';approach(trailTo(''));approach(trailTo('glacier'));let kid=tardis.find(o=>o.name==='Lost little one');check(visibleNode(kid),'lost kid');action(kid);check(s.found,'found');closeView()
+ key('i');let bag=bagLayout(),k0=bag[0];cellClick(0);check(item===k0,'select cell');moveFrom=0;cellClick(24);check(bagLayout()[24]===k0&&!bagLayout()[0],'move item')
+ hotbar()[2]=null;setHotbar(2,k0);check(hotbar()[2]===k0,'hotbar add');setHotbar(2,k0);check(hotbar()[2]===null,'hotbar remove');closeView();s.hot=2;key('3');hud()
  draw();report('PASS '+logs.join(' '))
  }catch(e){report(logs.join(' ')+' ERROR '+e.stack)}
 },200)

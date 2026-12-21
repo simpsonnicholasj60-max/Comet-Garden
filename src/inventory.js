@@ -1,16 +1,37 @@
 const slots={Drill:0,Water:2,Core:4,Seed:5,Berry:10,Crystal:13,Scrap:16,Ice:17,Sprinkler:3}
-const details={Drill:'Doubles resource yield',Water:'Waters a planted bed',Core:'Powers the Hopper',Seed:'Plant in an empty bed',Berry:'F restores 45 food',Crystal:'Used in power systems',Scrap:'Build equipment',Ice:'Melt into water',Sprinkler:'Waters every bed'}
-function crop(x,y,w,h,sx,sy,ew,eh){
- let e=box(x,y,w,h,'',null,'crop')
- e.style.backgroundImage='url('+images.craft+')'
- e.style.backgroundSize=1752/ew*100+'% '+897/eh*100+'%'
- e.style.backgroundPosition=sx/(1752-ew)*100+'% '+sy/(897-eh)*100+'%'
- return e
+// Items from Mossburrow have their own icons in assets/items.png (40px each).
+const extraItems={Spear:0,MossCake:1,Salve:2,Shard:3}
+const itemNames={MossCake:'Moss cake',Salve:'Healing salve',Shard:'Hive shard',Spear:'Shell spear'}
+const details={Drill:'Doubles resource yield',Water:'Waters a planted bed',Core:'Powers the Hopper',Seed:'Plant in an empty bed',Berry:'F restores 45 food',Crystal:'Used in power systems',Scrap:'Build equipment',Ice:'Melt into water',Sprinkler:'Waters every bed',Spear:'Weapon · Space strikes',MossCake:'Eat · restores 35 food',Salve:'Use · restores 50 health',Shard:'Trade at the Mossburrow market'}
+const allItems=[...Object.keys(slots).sort((a,b)=>slots[a]-slots[b]),...Object.keys(extraItems)]
+function itemArt(el,k){
+ if(k in extraItems)return Object.assign(el.style,{backgroundImage:'url('+images.items+')',backgroundRepeat:'no-repeat',backgroundSize:'400% 100%',backgroundPosition:extraItems[k]*100/3+'% 0',imageRendering:'pixelated'})
+ let j=slots[k],[sx,sy,ew,eh]=k==='Sprinkler'?[1302,309,223,178]:[661+(j%5)*104,252+Math.floor(j/5)*77,78,j<5?62:49]
+ Object.assign(el.style,{backgroundImage:'url('+images.craft+')',backgroundRepeat:'no-repeat',backgroundSize:1752/ew*100+'% '+897/eh*100+'%',backgroundPosition:sx/(1752-ew)*100+'% '+sy/(897-eh)*100+'%',imageRendering:''})
 }
 function tileArt(k,x,y,w,h){
- let j=slots[k]
- if(k==='Sprinkler')return crop(x,y,w,h,1302,309,223,178)
- return crop(x,y,w,h,661+(j%5)*104,252+Math.floor(j/5)*77,78,j<5?62:49)
+ if(k in extraItems){let m=Math.min(w,h);x+=(w-m)/2;y+=(h-m)/2;w=h=m}
+ let e=box(x,y,w,h,'',null,'crop');itemArt(e,k);e.style.pointerEvents='none';return e
+}
+// The bag: 25 cells in s.bag holding item names. Items you run out of leave the bag; new ones take the first free cell.
+function bagLayout(){
+ let b=s.bag=Array.isArray(s.bag)&&s.bag.length===25?s.bag:Array(25).fill(null)
+ for(let j=0;j<25;j++)if(b[j]&&!(s[b[j]]>0))b[j]=null
+ for(let k of allItems)if(s[k]>0&&!b.includes(k)){let j=b.indexOf(null);if(j>=0)b[j]=k}
+ return b
+}
+let moveFrom=null,dragFrom=null
+function moveItem(from,to){let b=bagLayout();if(from==null||from===to)return;[b[from],b[to]]=[b[to],b[from]];item=b[to]||item}
+function cellClick(j){
+ let b=bagLayout()
+ if(moveFrom!=null){let k=b[moveFrom];moveItem(moveFrom,j);moveFrom=null;return inventoryScreen(equipSel,(itemNames[k]||k)+' moved')}
+ if(b[j]){item=b[j];inventoryScreen()}
+}
+function setHotbar(n,k){
+ let h=hotbar(),was=h.indexOf(k)
+ if(h[n]===k){h[n]=null;return inventoryScreen(equipSel,(itemNames[k]||k)+' taken off the hotbar')}
+ if(was>=0)h[was]=h[n]
+ h[n]=k;inventoryScreen(equipSel,(itemNames[k]||k)+' → hotbar slot '+(n+1))
 }
 // Inventory (I, G): the character's equipment on the left, items on the right. Crafting (C) is its own screen.
 // Both are cut from assets/craft.png: inventory shows its left two panels, crafting its right panel.
@@ -23,21 +44,25 @@ function inventoryScreen(slot=equipSel,notice=''){
  box(830,21,200,48,'⚒ CRAFTING (C)',()=>craftScreen(3),'close')
  equipPanel()
  let o=600,groups=['All','Seeds','Tools','Minerals','Food','Machines','Owned']
- let allowed=[Object.keys(slots),['Seed'],['Drill','Water'],['Ice','Scrap','Crystal'],['Berry'],['Core','Sprinkler'],Object.keys(slots).filter(k=>s[k])][filter]
+ let allowed=[allItems,['Seed'],['Drill','Water','Spear'],['Ice','Scrap','Crystal','Shard'],['Berry','MossCake','Salve'],['Core','Sprinkler'],allItems][filter]
  groups.forEach((n,j)=>hit(o+51+j*74,185,73,49,n,()=>{filter=j;inventoryScreen()},filter===j&&j?'active':''))
- if(!allowed.includes(item))item=allowed[0]
+ let bag=bagLayout()
+ if(!bag.includes(item))item=bag.find(k=>k&&allowed.includes(k))
  for(let j=0;j<25;j++){
- let k=Object.keys(slots).find(a=>slots[a]===j),x=o+54+j%5*104.3,y=247+Math.floor(j/5)*77.1
- if(!allowed.includes(k)){box(x,y,96,71,'',null,'ink').style.borderColor='#837e79';continue}
- if(k==='Sprinkler')tileArt(k,x+3,y+3,90,65)
- box(x+54,y+44,39,25,s[k],null,'num')
- hit(x,y,96,71,"Inspect "+k,()=>{item=k;inventoryScreen()},item===k?'active':'')
+ let k=bag[j],x=o+54+j%5*104.3,y=247+Math.floor(j/5)*77.1,dim=k&&!allowed.includes(k)
+ box(x,y,96,71,'',null,'icell'+(dim?' dim':''))
+ if(k){tileArt(k,x+9,y+3,78,62);if(!dim)box(x+54,y+44,39,25,k==='Drill'||k==='Spear'?'✓':s[k],null,'num')}
+ let el=hit(x,y,96,71,k?'Inspect '+k:'Empty cell '+(j+1),()=>cellClick(j),(k&&item===k?'active':'')+(moveFrom===j?' moving':''))
+ el.draggable=!!k;el.ondragstart=()=>{dragFrom=j};el.ondragover=e=>e.preventDefault()
+ el.ondrop=e=>{e.preventDefault();if(dragFrom!=null){let f=dragFrom;dragFrom=moveFrom=null;moveItem(f,j);inventoryScreen()}}
  }
- if(item!=='Berry'){
  box(o+60,669,490,159,'',null,'cover')
- if(item){tileArt(item,o+73,690,126,100);box(o+215,692,335,44,item.toUpperCase()+' × '+s[item]);box(o+215,743,335,60,details[item],null,'ink')}
- else box(o+84,703,442,81,'No matching items')
- }else box(o+480,674,70,31,'×'+s.Berry,null,'cover')
+ if(item){
+ tileArt(item,o+73,694,126,80);box(o+215,680,335,40,(itemNames[item]||item).toUpperCase()+' × '+s[item]);box(o+215,724,335,46,details[item],null,'ink')
+ box(o+73,792,126,30,moveFrom!=null?'Pick a cell':'⇄ Move',()=>{moveFrom=moveFrom==null?bag.indexOf(item):null;inventoryScreen()},'ink'+(moveFrom!=null?' active':''),'Move '+item)
+ box(o+215,776,335,14,'HOTBAR SLOT',null,'tiny')
+ hotbar().forEach((k,n)=>box(o+215+n*42,792,38,30,String(n+1),()=>setHotbar(n,item),k===item?'lit':'ink','Hotbar slot '+(n+1)))
+ }else box(o+84,703,442,81,allowed.length&&bag.some(Boolean)?'No matching items':'Your pack is empty')
  if(notice)box(300,70,580,40,notice,null,'ink')
 }
 // The explorer and their gear slots, drawn over the art's left panel.
@@ -47,14 +72,14 @@ function equipPanel(){
  box(222,470,176,34,'',null,'pedestal')
  let fig=box(210,186,200,300,'',null,'figure')
  try{fig.style.backgroundImage='url('+A.gait.toDataURL()+')'}catch{}
- let slotsAt={Helmet:[28,196],Suit:[28,316],Pack:[28,436],Wrist:[422,196],Tool:[422,316],Boots:[422,436]}
+ let slotsAt={Helmet:[28,184],Suit:[28,280],Pack:[28,376],Boots:[28,472],Wrist:[422,184],Tool:[422,280],Weapon:[422,376]}
  let list=gearSlots()
  for(let [slot,name,body,state] of list){
- let [x,y]=slotsAt[slot],el=hit(x,y,170,104,slot+' · '+name,()=>inventoryScreen(slot),'eslot '+state+(slot===equipSel?' active':''))
+ let [x,y]=slotsAt[slot],el=hit(x,y,170,88,slot+' · '+name,()=>inventoryScreen(slot),'eslot '+state+(slot===equipSel?' active':''))
  el.innerHTML='<i>'+slot+'</i><b>'+name+'</b>'
  }
  let [slot,name,body,state]=list.find(r=>r[0]===equipSel)||list[2]
- let info=box(28,560,564,286,'',null,'einfo')
+ let info=box(28,574,564,272,'',null,'einfo')
  info.innerHTML='<i>'+slot+'</i><b>'+name+'</b><span>'+body+'</span>'+(slot==='Wrist'&&s.tower?'<small>'+(lexicon()||'Talk to the inhabitants to record their words.')+'</small>':'')
  if(slot==='Wrist'&&state==='broken')box(150,770,320,54,'Repair · '+Object.entries(towerCost).map(([k,n])=>n+' '+k.toLowerCase()).join(' + '),()=>repairTower(true),hasTowerCost()?'lit':'ink')
 }

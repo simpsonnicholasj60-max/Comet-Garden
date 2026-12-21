@@ -85,6 +85,7 @@ def render(prims, w, hgt, wrinkle=True):
 
 
 def put(img, x, y, c, a=255):
+    x, y = int(x), int(y)
     if 0 <= y < img.shape[0] and 0 <= x < img.shape[1]:
         img[y, x, :3] = c; img[y, x, 3] = a
 
@@ -457,7 +458,7 @@ def crater():
 def area_sheet():
     parts = {'hut': hut(192, 140, 86, windows=((-46, -34), (42, -38))), 'small': hut(140, 104, 62, windows=((32, -26),)),
              'lamp': lamp(), 'totem': totem(), 'spring': spring(), 'moss0': moss_patch(1), 'moss1': moss_patch(2),
-             'lake': frozen_lake(), 'spire': ice_spire(), 'crater': crater()}
+             'lake': frozen_lake(), 'spire': ice_spire(), 'crater': crater(), 'stall': stall(), 'board': board(), 'cave': cave_mouth()}
     W = 1024
     x = y = rowh = 0
     boxes = {}
@@ -506,7 +507,257 @@ def hud_icons():
     out.save('assets/hud.png')
 
 
+
+VIOLET = hexes('#160c22', '#2e1a46', '#4a2a6b', '#6a3d8f', '#8c58b0', '#b386d4')
+SHARD = hexes('#1a3a5a', '#2f7fb0', '#55c8e8', '#9cf2ff', '#e6feff', '#ffffff')
+PINK = hexes('#3a0f2a', '#8a1f5c', '#d23c8a', '#ff7ab8', '#ffc0dd', '#ffffff')
+WOOD = hexes('#2a1810', '#4e2f1e', '#6b4a3a', '#8a5d44', '#b98563', '#e0b48a')
+
+
+def shard_tri(img, x, y, h_, w, ramp):
+    for yy in range(h_):
+        half = w * yy / h_ / 2
+        for xx in range(int(-half), int(half) + 1):
+            c = ramp[4] if xx < 0 else ramp[2]
+            if yy < 2:
+                c = ramp[5]
+            put(img, x + xx, y - h_ + yy, c)
+
+
+def shardback(frame):
+    W, H = 56, 40
+    up = 2 if frame == 2 else 0
+    img = np.zeros((H, W, 4), np.uint8)
+    # legs behind the body
+    for j, lx in enumerate((14, 24, 34)):
+        ph = (frame + j) % 2
+        for side, shade in ((1, VIOLET[0]), (-1, VIOLET[1])):
+            fx = lx + (3 if ph else -3) * side
+            for t in range(9):
+                put(img, int(lx + (fx - lx) * t / 8), 26 + t, shade)
+    prims = [dict(cx=26, cy=25 - up, rx=19, ry=10, depth=9, z=0, ramp=VIOLET, wrinkle=False),
+             dict(cx=44, cy=27 - up * 1.5, rx=8, ry=7, depth=7, z=2, ramp=VIOLET, wrinkle=False)]
+    body, win = render(prims, W, H)
+    m = body[:, :, 3] > 0
+    img[m] = body[m]
+    for (x, y, hh, w, r) in ((16, 19, 9, 6, SHARD), (24, 17, 13, 7, PINK), (32, 18, 10, 6, SHARD), (10, 22, 6, 5, PINK)):
+        shard_tri(img, x, y - up, hh, w, r)
+    for ex, ey in ((47, 25), (50, 27)):
+        put(img, ex, ey - up * 1.5, (255, 70, 70)); put(img, ex + 1, ey - up * 1.5, (255, 200, 120))
+    # mandibles
+    my = int(30 - up * 1.5)
+    for k in range(4):
+        put(img, 51 + k, my + (k // 2 if frame == 2 else 0), VIOLET[0]); put(img, 51 + k, my + 3 - (k // 2 if frame == 2 else 0), VIOLET[0])
+    return img
+
+
+def hive():
+    W, H = 104, 96
+    prims = [dict(cx=52, cy=78, rx=46, ry=22, depth=16, z=0, ramp=VIOLET, wrinkle=False, clump=True),
+             dict(cx=52, cy=56, rx=30, ry=32, depth=22, z=4, ramp=VIOLET, wrinkle=False, clump=True)]
+    img, _ = render(prims, W, H)
+    for (x, y, hh, w, r) in ((30, 50, 26, 10, SHARD), (52, 30, 30, 12, PINK), (72, 48, 24, 10, SHARD), (20, 74, 14, 8, PINK), (86, 76, 14, 8, SHARD), (62, 40, 18, 8, SHARD)):
+        shard_tri(img, x, y, hh, w, r)
+    # the glowing mouth of the hive
+    for y in range(-9, 10):
+        for x in range(-12, 13):
+            d = (x / 12) ** 2 + (y / 9) ** 2
+            if d < 1:
+                put(img, 52 + x, 70 + y, PINK[0] if d > .75 else PINK[1] if d > .45 else PINK[2] if d > .2 else PINK[3])
+    return img
+
+
+def foes_sheet():
+    parts = [shardback(0), shardback(1), shardback(2)]
+    sheet = np.zeros((96, 56 * 3 + 104, 4), np.uint8)
+    for k, p in enumerate(parts):
+        sheet[0:40, k * 56:(k + 1) * 56] = p
+    sheet[0:96, 168:272] = hive()
+    Image.fromarray(sheet).save('assets/foes.png')
+
+
+def icon_spear():
+    img = np.zeros((40, 40, 4), np.uint8)
+    for t in range(30):
+        x, y = 6 + t, 34 - t
+        put(img, x, y, WOOD[3]); put(img, x + 1, y, WOOD[4]); put(img, x, y + 1, WOOD[1])
+    for t in range(9):  # shell blade
+        for w in range(-(3 - abs(t - 4) // 2), 4 - abs(t - 4) // 2):
+            put(img, 31 + t // 2 + w, 9 - t + w // 2, PINK[3] if w < 0 else PINK[4])
+    for x, y in ((14, 26), (15, 25), (16, 24)):
+        put(img, x, y, MOSS[4]); put(img, x + 1, y + 1, MOSS[2])
+    outline(img, (24, 14, 20))
+    return img
+
+
+def icon_cake():
+    img = np.zeros((40, 40, 4), np.uint8)
+    for y in range(14, 32):
+        for x in range(6, 34):
+            u = (x - 20) / 14; v = (y - 23) / 9
+            if u * u + v * v < 1:
+                put(img, x, y, MOSS[4] if v < -.3 else MOSS[3] if v < .3 else MOSS[2])
+    for x, y in ((12, 18), (20, 16), (27, 19), (16, 22), (24, 23)):
+        put(img, x, y, (224, 95, 140)); put(img, x + 1, y, (255, 200, 220))
+    outline(img, MOSS[0])
+    return img
+
+
+def icon_salve():
+    img = np.zeros((40, 40, 4), np.uint8)
+    for y in range(12, 34):
+        for x in range(10, 30):
+            if y < 15 and not (13 <= x <= 26):
+                continue
+            c = WOOD[4] if y < 15 else CYAN[3] if x < 16 else CYAN[2]
+            put(img, x, y, c)
+    for y in range(6, 12):
+        for x in range(15, 25):
+            put(img, x, y, WOOD[3])
+    put(img, 13, 20, CYAN[5]); put(img, 13, 21, CYAN[5])
+    outline(img, (20, 24, 40))
+    return img
+
+
+def icon_shard():
+    img = np.zeros((40, 40, 4), np.uint8)
+    shard_tri(img, 16, 34, 26, 12, PINK)
+    shard_tri(img, 26, 34, 18, 10, SHARD)
+    outline(img, (30, 10, 40))
+    return img
+
+
+def items_sheet():
+    sheet = np.zeros((40, 160, 4), np.uint8)
+    for k, f in enumerate((icon_spear, icon_cake, icon_salve, icon_shard)):
+        sheet[:, k * 40:(k + 1) * 40] = f()
+    Image.fromarray(sheet).save('assets/items.png')
+
+
+def stall():
+    W, H = 124, 100
+    img = np.zeros((H, W, 4), np.uint8)
+    for x in (10, 112):
+        for y in range(30, 96):
+            put(img, x, y, WOOD[2]); put(img, x + 1, y, WOOD[3]); put(img, x + 2, y, WOOD[1])
+    for y in range(64, 92):  # counter
+        for x in range(4, 120):
+            c = WOOD[3] if y < 68 else WOOD[2] if (x // 10) % 2 else WOOD[1]
+            put(img, x, y, c)
+    for y in range(10, 34):  # striped moss-cloth awning, scalloped edge
+        for x in range(0, 124):
+            if y > 28 and (x % 12 - 6) ** 2 + (y - 28) ** 2 * 4 > 40:
+                continue
+            put(img, x, y, MOSS[3] if (x // 12) % 2 else (234, 220, 180))
+    for x in range(0, 124):
+        put(img, x, 9, MOSS[1])
+    goods = [(20, CYAN), (36, PINK), (52, MOSS), (70, GLOW), (88, CYAN), (102, PINK)]
+    for gx, r in goods:
+        for y in range(56, 64):
+            for x in range(gx - 5, gx + 6):
+                if (x - gx) ** 2 + (y - 60) ** 2 * 2 < 30:
+                    put(img, x, y, r[3] if x < gx else r[2])
+        put(img, gx - 2, 57, r[5])
+    outline(img, (24, 14, 20))
+    return img
+
+
+def board():
+    W, H = 70, 80
+    prims = [dict(cx=35, cy=44, rx=26, ry=32, depth=10, z=0, ramp=STONE),
+             dict(cx=35, cy=74, rx=32, ry=6, depth=4, z=2, ramp=STONE, wrinkle=False)]
+    img, win = render(prims, W, H)
+    for k, (x, y) in enumerate(((22, 28), (40, 26), (24, 46), (42, 44))):
+        for yy in range(y, y + 12):
+            for xx in range(x, x + 10):
+                put(img, xx, yy, WOOD[4] if yy == y else WOOD[3])
+        for j in range(3):
+            put(img, x + 2 + j * 3, y + 4, (197, 139, 255)); put(img, x + 2 + j * 3, y + 7, (197, 139, 255))
+    for y in range(12, 20):
+        for x in range(14, 56):
+            if win[y, x] == 0 and img[y, x, 3]:
+                img[y, x, :3] = SNOW[4]
+    return img
+
+
+def cave_mouth():
+    W, H = 160, 104
+    prims = [dict(cx=80, cy=96, rx=78, ry=70, depth=30, z=0, ramp=STONE, clump=True, wrinkle=False)]
+    img, _ = render(prims, W, H)
+    for y in range(H):
+        for x in range(W):
+            u = (x - 80) / 34; v = (y - 98) / 50
+            if u * u + v * v < 1 and img[y, x, 3]:
+                d = u * u + v * v
+                img[y, x, :3] = (8, 6, 18) if d < .55 else (22, 16, 40) if d < .8 else (40, 30, 60)
+    for y in range(26, 40):
+        for x in range(30, 130):
+            if img[y, x, 3] and h(x // 3, y // 2, 6) > .35 and (x - 80) ** 2 / 2500 + (y - 96) ** 2 / 4900 > .55:
+                img[y, x, :3] = SNOW[4]
+    for (x, y, hh, w, r) in ((44, 96, 14, 7, PINK), (118, 98, 12, 6, SHARD), (34, 90, 8, 5, SHARD)):
+        shard_tri(img, x, y, hh, w, r)
+    return img
+
+
+def vital_icons():
+    """O2 bubble, food (frostberry) and heart, 13x13 pixel icons scaled like the HUD art."""
+    out = []
+    o2 = Image.new('RGBA', (13, 13)); d = o2.load()
+    for y in range(13):
+        for x in range(13):
+            r = (x - 6) ** 2 + (y - 6) ** 2
+            if r <= 36:
+                d[x, y] = (30, 90, 160, 255) if r > 26 else (90, 200, 255, 255) if (x < 6 and y < 6) else (60, 160, 230, 255)
+    for x, y in ((4, 4), (5, 3), (4, 5)):
+        d[x, y] = (230, 250, 255, 255)
+    for x, y in ((5, 6), (6, 5), (7, 6), (6, 7), (5, 7), (7, 7), (5, 5), (7, 5)):
+        pass
+    out.append(o2)
+    food = Image.new('RGBA', (13, 13)); d = food.load()
+    for cx, cy in ((4, 8), (8, 8), (6, 5)):
+        for y in range(13):
+            for x in range(13):
+                rr = (x - cx) ** 2 + (y - cy) ** 2
+                if rr <= 8:
+                    d[x, y] = (40, 70, 160, 255) if rr > 5 else (90, 140, 240, 255)
+    for x, y in ((3, 7), (7, 7), (5, 4)):
+        d[x, y] = (220, 235, 255, 255)
+    for x, y in ((6, 1), (7, 1), (5, 2), (8, 2)):
+        d[x, y] = (110, 200, 90, 255)
+    out.append(food)
+    heart = Image.new('RGBA', (13, 13)); d = heart.load()
+    for y in range(13):
+        for x in range(13):
+            a = ((x - 4) ** 2 + (y - 4) ** 2 <= 9) or ((x - 8) ** 2 + (y - 4) ** 2 <= 9) or (y >= 4 and abs(x - 6) <= 11 - y and y <= 11)
+            if a and 1 <= x <= 11:
+                d[x, y] = (230, 60, 80, 255)
+    for x, y in ((3, 3), (4, 3), (3, 4)):
+        d[x, y] = (255, 190, 200, 255)
+    out.append(heart)
+    return out
+
+
+def hud_more():
+    base = Image.open('assets/hud.png')
+    out = Image.new('RGBA', (40 * 10, 38))
+    out.paste(base, (0, 0))
+    for k, ic in enumerate(vital_icons()):
+        # dark outline
+        big = ic.resize((39, 39), Image.NEAREST).crop((0, 0, 39, 38))
+        arr = np.array(big); m = arr[:, :, 3] > 0
+        ol = np.zeros_like(arr)
+        for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)):
+            sh = np.roll(np.roll(m, dy, 0), dx, 1)
+            ol[sh & ~m] = (12, 16, 34, 255)
+        ol[m] = arr[m]
+        out.paste(Image.fromarray(ol), ((7 + k) * 40, 0))
+    out.save('assets/hud.png')
+
+
 if __name__ == '__main__':
     tardigrade_sheet()
     area_sheet()
     hud_icons()
+    hud_more()
+    foes_sheet()
+    items_sheet()

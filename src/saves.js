@@ -1,4 +1,4 @@
-let fresh=()=>({x:624,y:432,t:0,air:100,food:100,Ice:0,Scrap:0,Crystal:0,Water:0,Berry:0,Seed:4,Core:0,Sprinkler:0,Drill:0,plots:{},resp:{},won:false}),s=fresh()
+let fresh=()=>({x:624,y:432,t:0,air:100,food:100,hp:100,Ice:0,Scrap:0,Crystal:0,Water:0,Berry:0,Seed:4,Core:0,Sprinkler:0,Drill:0,Spear:0,MossCake:0,Salve:0,Shard:0,plots:{},resp:{},won:false}),s=fresh()
 const slotKeys=Array.from({length:5},(_,i)=>i?key+'-slot-'+(i+1):key)
 let activeSlot=-1,activeRaw=null,requestedSlot=-1,pickingReplacement=false
 function readSlot(i){
@@ -39,7 +39,7 @@ function activate(i,data,raw,isNew){
  if(s.inside==='lab'){if(!labStand(s.x,s.y)){s.x=labDoor[0];s.y=labDoor[1]}}
  else if(s.inside==='greenhouse'){if(!canStand(s.x,s.y)){s.x=ghDoor[0];s.y=ghDoor[1]}}
  else if(s.inside&&(!s.room||!canStand(s.x,s.y))){s.x=300;s.y=293}
- fixZone()
+ fixZone();foeArea=null;moveFrom=null
  fromTitle=fromPause=editing=false;historyHome=[];selection=filter=0;item='Berry';qty=1
  prints=[];px=s.x+22;py=s.y;mark=walk=null;path=[];moving=side=up=false;face=1;stride=0;keys={}
  roomBar.hidden=true;gameBar.hidden=false;dress();closeView()
