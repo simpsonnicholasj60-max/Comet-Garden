@@ -52,7 +52,7 @@ function hud(){
 function hotKey(j){
  if(!panel.hidden)return
  let k=hotbar()[j]
- if((s.hot||0)!==j){s.hot=j;return say(k?(itemNames[k]||k)+' · '+details[k]+' · press '+(j+1)+' again to use':'Empty slot · add items from the inventory (I)')}
+ if((s.hot||0)!==j){s.hot=j;if(holdable.includes(k)&&s[k]>0){s.off??={};delete s.off[k];if(wearSlot[k]==='Weapon')s.wield=k}return say(k?(itemNames[k]||k)+' · '+details[k]+' · press '+(j+1)+' again to use':'Empty slot · add items from the inventory (I)')}
  if(k)useHot(k)
 }
 function useHot(k){

@@ -3,9 +3,11 @@ function hero(x,y){
 if(!s.inside&&pref.tracks)for(let p of prints){g.globalAlpha=Math.max(0,.37-(tm-p.t)*.09);oval(p.x,p.y,2,1.5,'#445880')}g.globalAlpha=1
 oval(px,py,14,4,'#292b5855');oval(x,y,14,4,'#292b5866')
 g.save();g.translate(px,py);g.scale(face,1);sprite('sprites',up?5:side?4:3,0,5+Math.sin(tm*4),36,36);g.restore()
+drawHeld(x,y,true)
 g.save();g.translate(x,y);g.scale(side?face:1,1)
 let a=A.gait,u=a.width/4,v=a.height/3,f=moving?Math.floor(stride/8)%4:1
 g.drawImage(a,u*f,(up?2:side?1:0)*v,u,v,-28,-51+(moving?0:Math.sin(tm*3)*.6),56,56);g.restore()
+drawHeld(x,y,false)
 }
 // Stamina (s.sta, 0-100): running and attacks spend it; it refills after a short rest, slower when hungry.
 // Run dry and you can't run again until it is back to 30.

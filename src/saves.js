@@ -8,7 +8,7 @@ function readSlot(i){
  try{
  let data=JSON.parse(raw)
  if(!data||![data.x,data.y,data.t,data.air,data.food].every(Number.isFinite)||!data.plots||!data.resp)throw Error()
- if(data.look&&(!Array.isArray(data.look)||data.look.length<5||data.look.length>6||!data.look.every(Number.isInteger)))throw Error()
+ if(data.look&&(!Array.isArray(data.look)||data.look.length<5||data.look.length>11||!data.look.every(Number.isInteger)))throw Error()
  if(data.room&&(!Array.isArray(data.room)||data.room.length!==16||data.room.some((o,j)=>o?.id!==j||!Number.isFinite(o.x)||!Number.isFinite(o.y))))throw Error()
  return {data,raw}
  }catch{return {broken:true,raw}}
@@ -102,9 +102,8 @@ function slotPicker(replace=false){
  let detail=d?(d.inside==='greenhouse'?'Greenhouse':d.inside==='lab'?'Laboratory':d.inside==='shop'?'Workshop':d.inside?'Habitat':'Outdoors')+'   ·   '+(Number.isFinite(d.lastSaved)?new Date(d.lastSaved).toLocaleString():'Original save'):''
  b.innerHTML='<span>'+caption+'</span><small>'+detail+'</small><b>'+(f.empty?'+ New':replace?'Replace':d?'Play ›':'')+'</b>'
  if(d){
- let p=d.look?.[0]||0
  let portrait=box(344,y+10,78,78,'',null,'slotFace')
- portrait.style.background='url('+images.locker+') '+(46+143*(p%3))/1404*100+'% '+(207+149*Math.floor(p/3))/892*100+'% / 1163.64% 775.76%'
+ portrait.style.background='url('+faceURL(d.look)+') center/cover,#1a2444'
  }
  if(!replace&&!f.empty&&!f.blocked)box(1214,y+15,130,68,'Delete',()=>confirmSlot(i,f,true),'slotDelete')
  })

@@ -13,7 +13,7 @@ const premise=[
 ]
 const controls=[
  ['W A S D','Move'],['Shift','Run or walk'],['E','Interact · build · enter'],['Q','Ask P.I.P. where to go'],
- ['I','Inventory &amp; equipment'],['C','Crafting'],['1-8','Hotbar · press twice to use'],['Space','Strike with a weapon'],['F','Eat a Frostberry'],['U','Workshop upgrades'],
+ ['I','Inventory &amp; equipment'],['C','Crafting'],['1-8','Hotbar · press twice to use'],['Space','Strike with a weapon'],['Left click','Use the held tool or weapon toward the mouse (fire, strike, drill)'],['F','Eat a Frostberry'],['U','Workshop upgrades'],
  ['J','Field journal'],['H','Decorate (inside the habitat)'],['Esc','Pause · field manual']
 ]
 const guideSteps=[
