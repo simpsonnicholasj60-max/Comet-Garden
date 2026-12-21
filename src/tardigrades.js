@@ -29,7 +29,7 @@ tardi('wreck','Scrap sniffer','stone',13,17,{roam:70,word:['krrt','sky-metal'],
  say:'It is sniffing our hull plates. It taps one, then looks up at the sky.'})
 function tardiTick(d){
  for(let o of tardis){
- if(!inZone(o))continue
+ if(!inZone(o)){o.talk=false;continue}
  let near=dist(o)<70
  o.talk=near
  if(near||o.roam===0){o.walking=false;if(near&&Math.abs(s.x-o.x)>8)o.face=Math.sign(s.x-o.x);continue}

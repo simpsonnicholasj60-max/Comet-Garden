@@ -1,6 +1,7 @@
 """Pixel-art generator for Cryvora's tardigrades and their village.
 
-Run `python3 tools/tardigrade_art.py` to rebuild assets/tardigrade.png and assets/village.png.
+Run `python3 tools/tardigrade_art.py` to rebuild assets/tardigrade.png and assets/areas.png
+(it prints the areaSheet boxes to paste into src/zones.js).
 Shapes are built from shaded ellipsoids, then quantized to small colour ramps with dark
 outlines and crease lines, to sit beside the game's chunky outlined pixel art.
 """
