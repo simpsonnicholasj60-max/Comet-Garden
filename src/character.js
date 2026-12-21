@@ -2,53 +2,53 @@ let baseGait,draft,sw,sh,view='',filter=0,item='Berry'
 const defaults=[0,0,0,0,0],colors=['#efc698','#d66c29','#606c45','#353544','#9671b7','#59668e']
 const badge=document.createElement('span')
 badge.id='badge';document.querySelector('#vitbar').prepend(badge)
-// Suit colours, from Nick's approved character sheets (concept-art/characters/in-game-style, made by recolor.py):
-// the cream panels, the orange accents (stripes, ear pads, gloves, boots), the teal scarf and the pack are each
-// recoloured in place, keeping their light and shade. A look is [portrait, suit, accent, scarf, pack].
+// Suit colours, from Nick's approved character sheets (concept-art/characters). A look is [portrait, suit, accent, scarf, pack].
 const suitColors=[['Cream','#D8C8AA'],['White','#E8E8EE'],['Olive','#77864A'],['Charcoal','#4C4F5C'],['Lavender','#A694CC'],['Slate','#5D78A6']]
 const accentColors=[['Orange','#DD6422'],['Teal','#1FB2AC'],['Gold','#D9A43E'],['Red','#C8303A'],['Lime','#7DC24A'],['Violet','#8A56D0']]
 const scarfColors=[['Teal','#1FA8A2'],['Orange','#E0662A'],['Lavender','#9A72D6'],['Crimson','#C23A44'],['Forest','#3F8A44'],['Gold','#E2AE3A'],['Sky','#5A9CE0'],['Rose','#E07AA8']]
 const packColors=[['Cream','#DCCDB0'],['Charcoal','#4A4C58'],['Olive','#6C7A3A'],['Orange','#D9692A'],['Navy','#2F4A7A'],['Plum','#7A4A86']]
 const hex=c=>c.slice(1).match(/../g).map(x=>parseInt(x,16))
-// Each frame of the walk sheet is 362px square. Rows: 0 front, 1 side, 2 back. The pack sits in these boxes.
-const packBox={1:[98,150,158,238],2:[141,160,230,234]}
-function recolor(img,look){
- let [,suit=0,accent=0,scarf=0,pack=0]=look,c=document.createElement('canvas'),w=c.width=img.width,h=c.height=img.height,b=c.getContext('2d')
- b.drawImage(img,0,0)
- if(!suit&&!accent&&!scarf&&!pack)return c
- let f=b.getImageData(0,0,w,h),d=f.data,fw=w/4,fh=h/3
- for(let row=0;row<3;row++)for(let col=0;col<4;col++){
-  let x0=Math.round(col*fw),y0=Math.round(row*fh),x1=Math.round((col+1)*fw),y1=Math.round((row+1)*fh),cls=[],L={cream:[],orange:[],teal:[]}
-  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
-   let i=(y*w+x)*4;if(!d[i+3])continue
-   let r=d[i]/255,g=d[i+1]/255,bl=d[i+2]/255,mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),dd=mx-mn+1e-9
-   let hu=(mx===r?((g-bl)/dd+6)%6:mx===g?(bl-r)/dd+2:(r-g)/dd+4)*60,sa=mx>0?dd/mx:0,v=mx
-   let k=hu>=4&&hu<=40&&sa>.52&&v>.42?'orange':hu>=160&&hu<=215&&sa>.25&&v>.15&&v<.95?'teal':hu>=10&&hu<=60&&sa<=.52&&v>.5?'cream':null
-   if(!k)continue
-   let lum=d[i]*.3+d[i+1]*.59+d[i+2]*.11,pb=packBox[row]
-   if(k==='cream'&&pb&&x-x0>=pb[0]&&x-x0<pb[2]&&y-y0>=pb[1]&&y-y0<pb[3])k='pack'
-   cls.push([i,k,lum]);if(L[k])L[k].push(lum);else if(k==='pack')L.cream.push(lum)
-  }
-  let med=a=>{if(!a.length)return 1;a.sort((p,q)=>p-q);return a[a.length>>1]},ref={cream:med(L.cream),orange:med(L.orange),teal:med(L.teal)*1.12};ref.pack=ref.cream
-  let target={cream:suit&&hex(suitColors[suit][1]),pack:pack&&hex(packColors[pack][1]),orange:accent&&hex(accentColors[accent][1]),teal:scarf&&hex(scarfColors[scarf][1])}
-  for(let [i,k,lum] of cls){
-   let t=target[k];if(!t)continue
-   let ratio=lum/ref[k]
-   for(let j=0;j<3;j++)d[i+j]=ratio<=1?t[j]*ratio:t[j]+(255-t[j])*Math.min(.55,Math.max(0,(ratio-1)*1.2))
-  }
+// The explorer is stacked from the approved layer art (tools/astronaut_layers.py builds the four sheets, laid out
+// like the 4x3 walk sheet): fixed parts, then the suit fabric, the accents, the pack and the scarf. Each colour
+// layer holds shading codes (0 = not here, else 1 + 254*t) that are painted with the chosen colour's ramp.
+const rampStops=[0,.22,.5,.78,1]
+function rampLut(c){
+ let b=hex(c),r=[b.map((v,j)=>v*.22+[14,8,18][j]),b.map(v=>v*.55),b,b.map(v=>v+(255-v)*.3),b.map(v=>v+(255-v)*.62)],lut=new Uint8ClampedArray(256*3)
+ for(let n=1;n<256;n++){let t=(n-1)/254,k=t<=.22?0:t<=.5?1:t<=.78?2:3,f=(t-rampStops[k])/(rampStops[k+1]-rampStops[k]);for(let j=0;j<3;j++)lut[n*3+j]=r[k][j]+(r[k+1][j]-r[k][j])*f}
+ return lut
+}
+let astroData=null
+function astroLayers(){
+ if(astroData)return astroData
+ let read=k=>{let im=A[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;let b=c.getContext('2d');b.drawImage(im,0,0);return b.getImageData(0,0,c.width,c.height)}
+ return astroData={w:A.astro_fixed.width,h:A.astro_fixed.height,fixed:read('astro_fixed'),pack:read('astro_pack'),t1:read('astro_t1').data,t2:read('astro_t2').data}
+}
+function astronaut(look){
+ let [,suit=0,accent=0,scarf=0,pack=0]=look,L=astroLayers(),c=document.createElement('canvas');c.width=L.w;c.height=L.h
+ let b=c.getContext('2d'),out=b.getImageData(0,0,L.w,L.h),d=out.data,pk=L.pack.data,t1=L.t1,t2=L.t2
+ if(!d.length)return c
+ d.set(L.fixed.data)
+ let ls=rampLut(suitColors[suit][1]),la=rampLut(accentColors[accent][1]),lc=rampLut(scarfColors[scarf][1]),lp=rampLut(packColors[pack][1])
+ const put=(i,lut,n)=>{d[i]=lut[n*3];d[i+1]=lut[n*3+1];d[i+2]=lut[n*3+2];d[i+3]=255}
+ for(let i=0;i<d.length;i+=4){
+  if(t1[i])put(i,ls,t1[i])
+  if(t1[i+1])put(i,la,t1[i+1])
+  if(pk[i+3]){d[i]=pk[i];d[i+1]=pk[i+1];d[i+2]=pk[i+2];d[i+3]=255}
+  if(t2[i])put(i,lp,t2[i])
+  if(t1[i+2])put(i,lc,t1[i+2])
  }
- b.putImageData(f,0,0);return c
+ b.putImageData(out,0,0);return c
 }
 const portraitAt=p=>'url('+images.locker+') '+(46+143*(p%3))/1404*100+'% '+(207+149*Math.floor(p/3))/892*100+'% / 1163.64% 775.76%'
 function lookOf(l){l=Array.isArray(l)?l:defaults;return [l[0]||0,l[1]%6||0,l[2]%6||0,l[3]%8||0,l[4]%6||0]}
 function dress(){
  let look=lookOf(s.look)
  badge.style.background=portraitAt(look[0])
- A.gait=look.slice(1).some(Boolean)?recolor(baseGait,look):baseGait
+ A.gait=astronaut(look)
 }
 // Suit locker preview: the in-game explorer with the draft colours, cached per combination.
 let lookArt={},flipView=0
-function draftArt(){let k=lookOf(draft).slice(1).join();return lookArt[k]??=recolor(baseGait,lookOf(draft))}
+function draftArt(){let k=lookOf(draft).slice(1).join();return lookArt[k]??=astronaut(lookOf(draft))}
 function drawFigure(cv,view,frame=3){
  let a=draftArt(),fw=a.width/4,fh=a.height/3,b=cv.getContext('2d')
  b.clearRect(0,0,cv.width,cv.height);b.imageSmoothingEnabled=false
