@@ -3,7 +3,7 @@
 // Nodes with z belong to that area. Trail nodes walk between camp and an area. The tardigrades live in tardigrades.js.
 const zones={
  glacier:{name:'Glimmer Glacier',flip:[0,1],gate:[20,3],exit:[20,24],tip:'Glimmer Glacier · blue ice and crystal grow thick here. Mind your O₂.'},
- wreck:{name:'Wreck Ridge',flip:[1,1],gate:[19,24],exit:[20,3],tip:'Wreck Ridge · our ship’s hull came down here. Plenty of scrap to salvage.'},
+ wreck:{name:'Wreck Ridge',flip:[1,1],gate:[19,24],exit:[20,3],tip:'Wreck Ridge · our ship’s crash site. Plenty of scrap to salvage.'},
  village:{name:'Mossburrow',flip:[1,0],gate:[36,19],exit:[3,14],tip:'Mossburrow · talk to the tardigrades (E). The warm spring refills O₂.'}
 }
 const zoneBlocks={},zoneArt={},zoneProps={glacier:[],wreck:[],village:[]}
@@ -32,7 +32,7 @@ function routed(o){
  return trailTo(here?'':there)
 }
 function inZone(o){return (o.z||'')===(s.zone||'')}
-function zoneName(){return s.zone?zones[s.zone].name:'Crash site'}
+function zoneName(){return s.zone?zones[s.zone].name:'Camp'}
 function zoneBase(z){
  let [fx,fy]=zones[z].flip,set=new Set
  for(let i=0;i<1120;i++){
@@ -104,7 +104,7 @@ function trailSign(o){
  oval(x,y+1,6,2,'#29305c66');D(x-2,y-24,4,25,'#6b4a3a');D(x-1,y-24,1,25,'#9a6e52')
  D(x-15,y-26,30,10,'#8a5d44');D(x-15,y-26,30,2,'#b98563');D(x-15,y-17,30,1,'#4a3026')
  g.fillStyle=W;g.font='bold 8px monospace';g.textAlign='center';g.fillText(dx>0?'→':dx<0?'←':dy<0?'↑':'↓',x,y-18)
- label(x,y-31,(o.to?zones[o.to].name:'Crash site').toUpperCase())
+ label(x,y-31,(o.to?zones[o.to].name:'Camp').toUpperCase())
 }
 function travel(o){
  let to=o.to||undefined,from=s.zone
@@ -114,7 +114,7 @@ function travel(o){
  s.x=back.x+(a<6?32:a>33?-32:0);s.y=back.y+(b<6?32:b>23?-32:0)
  px=s.x;py=s.y;prints=[];walk=null;path=[];moving=false
  if(mark===o)mark=null
- say(to?'Entering '+zones[to].name:'Back at the crash site')
+ say(to?'Entering '+zones[to].name:'Back at camp')
  if(to==='village'&&!s.seen?.village)arriveVillage()
  save()
 }
@@ -122,7 +122,7 @@ function airHere(){return s.zone==='village'?Math.hypot((s.x-spring.x)/1.9,s.y-s
 function zoneLights(){return s.zone==='village'?[...huts.map(([k,x,y])=>[x,y-12]),...villageLamps.map(([x,y])=>[x,y-36])]:[]}
 function zoneMapColor(o){return ({Trail:W,Tardi:'#ffb08a',Cache:O})[o.k]}
 function openCache(){
- if(s.seen?.cache)return say('Empty cargo locker.')
- openBox('Cargo locker','A sealed locker from the ship’s hold, thrown clear in the crash.<br><br>Inside · 4 scrap, 2 crystals, 2 Frostberry seeds and a dented thermos.',[['Take it all',()=>{guideSeen('cache');s.Scrap+=4;s.Crystal+=2;s.Seed+=2;s.food=Math.min(100,s.food+20);say('+4 scrap +2 crystals +2 seeds · the thermos still has soup')}]])
+ if(s.seen?.cache)return say('The cargo hold is empty now.')
+ openBox('Ship’s cargo hold','The hold door is buckled, but the straps held. Inside · the seed case (4 Frostberry seeds), your T.O.W.E.R. translator, a mining drill and a dented thermos of soup.<br><br>P.I.P. · “Everything from home that matters. Let’s get it back to the greenhouse.”',[['Take it all',()=>{guideSeen('cache');s.Seed+=4;s.Drill=Math.max(1,s.Drill||0);if(s.tower===undefined)s.tower=0;s.food=Math.min(100,s.food+20);say('Seeds, T.O.W.E.R. and drill recovered · the soup is still warm')}]])
 }
 function fixZone(){if(s.zone&&!zones[s.zone])delete s.zone;if(!s.inside&&s.zone&&zoneBlocks[s.zone]?.has(tile(s.x,s.y))){let t=nodes.find(o=>o.k==='Trail'&&o.z===s.zone);s.x=t.x;s.y=t.y}}

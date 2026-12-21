@@ -1,7 +1,7 @@
 const story=[
  ['EXPLORER’S LOG  /  URATH','I left Urath with a greenhouse full of seedlings and one passenger. PIP insisted he was the crew.'],
  ['PIP  /  COLLISION ALERT','“Comet on our port side! I’ve lost steering. Hold on!”'],
- ['EXPLORER’S LOG  /  IMPACT','The comet tore through the hull. I grabbed the seed case. Four little packets. All I could carry from home.'],
+ ['EXPLORER’S LOG  /  IMPACT','The comet tore through the hull. The seed case, my tools, everything from home was strapped down in the cargo hold. There was no time to reach it.'],
  ['PIP  /  EMERGENCY EJECTION','“Both of us are in the pod. Releasing now!” Behind us, the ship broke apart over the ice.'],
  ['CRYVORA  /  OUTER ORBIT','We hit the snow on Cryvora, the farthest planet from Urath’s sun. The pod slid until the ice finally caught us.'],
  ['PIP  /  SIGNAL RESTORED','“You’re breathing. I’m beeping. I’d call that two survivors.” We found our damaged escape pod half buried in the snow.']
@@ -80,7 +80,7 @@ function visibleNode(o){
  return true
 }
 function lessonName(o){
- if(!teaching())return o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'the crash site'):o.k==='Tardi'?o.name:o.k==='Cache'?'Cargo locker':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k
+ if(!teaching())return o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'camp'):o.k==='Tardi'?o.name:o.k==='Cache'?'Ship’s cargo hold':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k
  if(o.i===1)return 'Escape pod'
  if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+' site'
  return o.k==='Scrap'?'Hull scrap':o.k
@@ -108,8 +108,8 @@ function lessonHint(){
  return 'PIP · WASD to move   ·   E to gather '+(s.lesson==='habitat'?'orange hull scrap and violet crystals':'hull scrap and blue ice')+'   ·   Q to locate'
 }
 function inspectPod(){
- openBox('The escape pod','PIP · “The engine is gone, but the seed case is sealed. We can use the hull for walls and Cryvora’s violet crystals to power the heater. Your T.O.W.E.R. translator took a knock too. We’ll fix it once we have shelter.”<br><br>Recover 4 seed packets and strap on T.O.W.E.R. Gather 3 scrap and 2 crystals, then build a habitat at the beacon.',[['Recover seeds and T.O.W.E.R.',()=>{
- s.Seed=4;s.tower=0;s.lesson='habitat';say('PIP · Seed case secured. Follow the gold marker for materials.');save()
+ openBox('The escape pod','PIP · “The pod is empty. Our seeds, tools and your T.O.W.E.R. translator were all in the ship’s cargo hold, and the ship came down somewhere south of here.”<br><br>“Shelter first. We can use the pod’s hull for walls and Cryvora’s violet crystals to power a heater.” Gather 3 scrap and 2 crystals, then build a habitat at the beacon.',[['Start salvaging',()=>{
+ s.lesson='habitat';say('PIP · Follow the gold marker for materials.');save()
  }],['Back']])
 }
 function buildLesson(){
@@ -128,7 +128,7 @@ function buildLesson(){
  s.x=720;s.y=396
  }
  mark=null;px=s.x+20;py=s.y;save();draw()
- openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>From here on the camp is live: oxygen and food start to drain. Follow the tutorial line at the top of the screen.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():guideHint())]])
+ openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A greenhouse, and nothing to plant in it. Our seed case is in the ship’s cargo hold. I’ve tracked the ship’s beacon to Wreck Ridge, just south of camp.”<br><br>Take the trail at the south edge of camp and open the cargo hold to recover the seeds, your tools and T.O.W.E.R.<br><br>From here on Cryvora is live. <b>O₂</b> drains outdoors (faster in a blizzard) and refills at the habitat door or inside any building. <b>FOOD</b> drains everywhere. If either runs out I’ll drag you home, minus some scrap.',[[hab?'Find greenhouse materials':'Head for the wreck',()=>say(hab?lessonHint():guideHint())]])
  }],['Back']])
 }
 function lessonInteract(o){

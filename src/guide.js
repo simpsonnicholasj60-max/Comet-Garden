@@ -17,26 +17,18 @@ const controls=[
  ['J','Field journal'],['H','Decorate (inside the habitat)'],['Esc','Pause · field manual']
 ]
 const guideSteps=[
+ {name:'Salvage the ship',hint:'Take the trail at the south edge of camp to Wreck Ridge and press E at the ship’s cargo hold. Q marks the way.',done:()=>s.seen?.cache,find:()=>cache},
  {name:'Enter the greenhouse',hint:'Walk to the greenhouse door and press E to step inside.',done:()=>s.inside==='greenhouse',find:()=>nodes[2]},
  {name:'Plant a seed',hint:'Stand beside a raised bed and press E to plant a Frostberry seed.',done:()=>Object.keys(s.plots).length>0},
- {name:'Gather blue ice',hint:'Head outside (striped doorway). Press Q and P.I.P. marks the nearest blue ice. E to collect.',done:()=>s.Ice>0||s.Water>0||Object.values(s.plots).some(v=>v>=0),find:()=>closestOf('Ice'),
-  intro:['Survival 101','P.I.P. · “The greenhouse is warm, but Cryvora isn’t. Watch the meters at the bottom of the screen.”<br><br><b>O₂</b> drains while you are outdoors, faster in a blizzard. It refills beside the habitat door or inside any building.<br><b>FOOD</b> drains everywhere. Press F to eat a Frostberry, or get soup in the habitat galley.<br><br>If either reaches zero I’ll drag you home, but you’ll drop some scrap on the way.']},
+ {name:'Gather blue ice',hint:'Head outside (striped doorway). Press Q and P.I.P. marks the nearest blue ice. E to collect.',done:()=>s.Ice>0||s.Water>0||Object.values(s.plots).some(v=>v>=0),find:()=>closestOf('Ice')},
  {name:'Water the bed',hint:'Back in the greenhouse, melt ice at the meltwater tank, then press E at the bed to water it.',done:()=>Object.values(s.plots).some(v=>v>=0),find:()=>nodes[2]},
  {name:'Harvest Frostberries',hint:'Frostberries ripen in about 16 seconds. Press E at the ripe bed to harvest berries and new seeds.',done:()=>s.Berry>0||s.seen?.eat,find:()=>nodes[2]},
  {name:'Eat to stay alive',hint:'Press F to eat a Frostberry. Each one restores 45 food.',done:()=>s.seen?.eat},
  {name:'Open your inventory',hint:'Press C to open your inventory and crafting bench. Ice melts into water there too.',done:()=>s.seen?.craft},
  {name:'Repair T.O.W.E.R.',hint:()=>(hasTowerCost()?'Press G (or Equipment in the inventory) and repair T.O.W.E.R. in the wrist slot.':'Gather '+costLeft()+' (Q to locate), then press G to repair T.O.W.E.R.'),done:()=>s.tower>=1,find:()=>{let m=Object.keys(towerCost).find(k=>s[k]<towerCost[k]);return m&&closestOf(m)},
-  intro:['Your translator','P.I.P. · “Remember the gadget on your wrist? That’s <b>T.O.W.E.R.</b>, the Translingual Operative Word Engine &amp; Recognition. The crash cracked it.”<br><br>Gear lives in the <b>Equipment</b> part of your inventory. Press G, or C then Equipment. Repair T.O.W.E.R. for 2 scrap + 1 crystal so it can start recording the inhabitants’ language.']},
+  intro:['Your translator','P.I.P. · “That wrist gadget from the cargo hold is <b>T.O.W.E.R.</b>, the Translingual Operative Word Engine &amp; Recognition. The crash cracked it.”<br><br>Gear lives in the <b>Equipment</b> part of your inventory. Press G, or C then Equipment. Repair T.O.W.E.R. for 2 scrap + 1 crystal so it can start recording the inhabitants’ language.']},
  {name:'Build the laboratory',hint:()=>(labCostOk()?'Follow the marker to the lab site and press E to build.':'Gather '+costLeft(labCost)+' (Q to locate), then build at the lab site.'),done:()=>s.lab,find:()=>{let m=Object.keys(labCost).find(k=>s[k]<labCost[k]);return m?closestOf(m):labNode},
-  intro:['A place to learn','P.I.P. · “To leave Cryvora we need to understand it. A laboratory lets us study what this planet is made of.”<br><br>Build it at the marked site, south-east of camp. Cost · 4 scrap + 2 crystals.']},
- {name:'Analyze a material',hint:'Enter the lab, stand by the analyzer on the right and press E to scan a sample.',done:()=>Object.keys(s.analyzed||{}).length>0,find:()=>labNode},
- {name:'Use the research station',hint:'Press E at the research station on the left. Analyzed materials unlock new gear and Hopper repairs.',done:()=>s.seen?.research,find:()=>labNode},
- {name:'Investigate the signal',hint:'Follow the gold marker east to the strange signal. Press Q if you lose it. The mini-map shows it in violet.',done:()=>s.glyphs>=1,find:()=>ruin,
-  intro:['A strange signal','P.I.P. · “T.O.W.E.R. is already picking something up. A repeating pattern, east of camp, past the crystal fields.”<br><br>Explore Cryvora to find it. Keep an eye on your O₂ out there.']},
- {name:'Follow the tracks',hint:'Take the trail at the east edge of camp and follow the claw prints. Q marks the way.',done:()=>s.seen?.village,find:()=>trailTo('village')||nodes.find(o=>o.k==='Trail'&&o.to==='village'),
-  intro:['Fresh tracks','P.I.P. · “Eight stubby legs, tiny hooked claws, and they lead east, off the edge of our map.”<br><br>Follow the trail at the east edge of camp to see who made them. New areas lie north and south of camp too: a glacier and the ridge where our ship came down.']},
- {name:'Repair the Hopper',hint:()=>(s.res?.hull?'Craft a core (C · 5 scrap + 2 crystals) and bring it with 2 Frostberries to the Hopper by the pod.':'Analyze hull scrap and research the Hopper hull study at the lab, then craft a core and bring 2 Frostberries to the Hopper.'),done:()=>s.won,find:()=>!s.res?.hull?(s.analyzed?.Scrap&&s.Scrap>=3?labNode:closestOf('Scrap')):s.Core?nodes[1]:closestOf(s.Scrap<5?'Scrap':'Crystal'),
-  intro:['The way home','P.I.P. · “Urath is a long way off. The Hopper can carry us one planet at a time, if we repair it.”<br><br>It needs three things: patch plans from the lab’s <b>Hopper hull study</b>, a power core (C · 5 scrap + 2 crystals) and two Frostberries for the trip.']}
+  intro:['A place to learn','P.I.P. · “To leave Cryvora we need to understand it. A laboratory lets us study what this planet is made of.”<br><br>Build it at the marked site, south-east of camp. Cost · 4 scrap + 2 crystals.']}
 ]
 function guideActive(){return Number.isInteger(s.guide)&&s.guide<guideSteps.length}
 function guideStep(){return guideSteps[s.guide]}
@@ -56,7 +48,7 @@ function guideTick(){
  // A step can be finished early; still show the first briefing the player skipped past.
  let missed=guideSteps.slice(from+1,s.guide+1).find(st=>st.intro)
  if(missed&&guideActive())return openBox(missed.intro[0],missed.intro[1],[['Got it',()=>guideActive()&&say(guideHint())]])
- if(!guideActive())return openBox('Tutorial complete','P.I.P. · “Hopper online. We survived Cryvora, and we know we aren’t alone.”<br><br>From here, keep exploring. Find more ruins, meet the inhabitants and teach T.O.W.E.R. their words. Keep analyzing at the lab to unlock more gear. Press Esc for the field manual at any time.',[['Keep exploring']])
+ if(!guideActive())return openBox('Tutorial complete','P.I.P. · “Shelter, food, a working translator and a lab. We’re not just surviving any more.”<br><br>Now it’s up to you. Explore Cryvora, analyze what you find at the lab and research new gear. Our ship is wrecked, but the Hopper can carry us off this planet once it’s rebuilt: it needs the lab’s hull study, a power core and Frostberries for the trip.<br><br>T.O.W.E.R. keeps picking up a strange signal east of camp, and something has been leaving tracks. Press Esc for the field manual at any time.',[['Explore Cryvora']])
  let st=guideStep()
  say('✓ Done · Next: '+st.name)
 }
@@ -65,7 +57,7 @@ function guideScan(){
  let o=guideStep().find?.()
  if(!o)return false
  mark=o
- say('P.I.P. · '+(o===ruin?'Signal':o===labNode?'Laboratory':o.i===2?'Greenhouse':o.i===1?'Hopper':o.k==='Trail'?'Trail':o.k)+' marked. Follow the gold marker.')
+ say('P.I.P. · '+(o===ruin?'Signal':o===labNode?'Laboratory':o.i===2?'Greenhouse':o.i===1?'Hopper':o.k==='Trail'?'Trail':o===cache?'Cargo hold':o.k)+' marked. Follow the gold marker.')
  return true
 }
 function skipGuide(){s.guide=guideSteps.length;save();manual()}
@@ -85,7 +77,7 @@ function manual(){
 
 // The ancient ruin: a glowing monolith east of camp, watched by one of Cryvora's inhabitants.
 const ruinStep=guideSteps.findIndex(st=>st.name==='Investigate the signal'),labStep=guideSteps.findIndex(st=>st.name==='Build the laboratory')
-function ruinVisible(){return !teaching()&&(!guideActive()||s.guide>=ruinStep)}
+function ruinVisible(){return !teaching()&&!guideActive()}
 const ruinTexts={
  1:['Ancient ruin','⊓◇∴ ⊥⋔△ ⌂⊔◇ ∴⋈⊥','P.I.P. · “These shapes repeat, like words in a sentence. Someone was writing here long before we crashed.”'],
  2:['Ancient ruin','⋔△⊓ ◎ ∴⊥◇ ⌂⋈','P.I.P. · “Half-buried in glacier ice, and the same hand as the stone at camp. This one has a new sign: a circle with eight short lines. Eight legs?”'],

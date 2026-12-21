@@ -9,7 +9,7 @@ function gearSlots(){
  return [
  ['Helmet','Explorer helmet','Standard issue · lamp and comms','on'],
  ['Suit','Thermal suit','Standard issue · keeps the cold out','on'],
- ['Wrist',t?'T.O.W.E.R.':'T.O.W.E.R. · damaged',t?'Translingual Operative Word Engine & Recognition · online, logging voices and glyphs':'Cracked in the crash. Repair it to start recording the inhabitants’ language.',t?'on':'broken'],
+ s.tower===undefined?['Wrist','Empty','T.O.W.E.R. is still in the ship’s cargo hold at Wreck Ridge','empty']:['Wrist',t?'T.O.W.E.R.':'T.O.W.E.R. · damaged',t?'Translingual Operative Word Engine & Recognition · online, logging voices and glyphs':'Cracked in the crash. Repair it to start recording the inhabitants’ language.',t?'on':'broken'],
  ['Tool',s.Drill?'Drill':'Empty',s.Drill?'Doubles what you gather':'Craft a drill at the bench (C)',s.Drill?'on':'empty'],
  ['Boots',r.cleats?'Ice cleats':'Empty',r.cleats?'Full speed through blizzards':'Research at the laboratory',r.cleats?'on':'empty'],
  ['Pack',r.tank?'O₂ reserve tank':'Empty',r.tank?'Oxygen drains half as fast outdoors':'Research at the laboratory',r.tank?'on':'empty']
@@ -25,7 +25,7 @@ function equipment(fromInv=false){
  +(fromInv?'<button onclick="workshop(3)">‹ Inventory</button>':'<button onclick="back()">‹ Back</button>')+'</div>')
 }
 function repairTower(fromInv){
- if(s.tower)return
+ if(s.tower!==0)return
  if(!hasTowerCost()){let n=document.getElementById?.('gnote');if(n)n.textContent='Gather '+costLeft()+' first · Q to locate';return}
  for(let k in towerCost)s[k]-=towerCost[k]
  s.tower=1;save();equipment(fromInv)
