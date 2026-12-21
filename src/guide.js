@@ -17,7 +17,6 @@ const controls=[
  ['J','Field journal'],['H','Decorate (inside the habitat)'],['Esc','Pause · field manual']
 ]
 const guideSteps=[
- {name:'Salvage the ship',hint:'Take the trail at the south edge of camp to Wreck Ridge and press E at the ship’s cargo hold. Q marks the way.',done:()=>s.seen?.cache,find:()=>cache},
  {name:'Enter the greenhouse',hint:'Walk to the greenhouse door and press E to step inside.',done:()=>s.inside==='greenhouse',find:()=>nodes[2]},
  {name:'Plant a seed',hint:'Stand beside a raised bed and press E to plant a Frostberry seed.',done:()=>Object.keys(s.plots).length>0},
  {name:'Gather blue ice',hint:'Head outside (striped doorway). Press Q and P.I.P. marks the nearest blue ice. E to collect.',done:()=>s.Ice>0||s.Water>0||Object.values(s.plots).some(v=>v>=0),find:()=>closestOf('Ice')},

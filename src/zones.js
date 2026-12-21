@@ -17,6 +17,7 @@ for(let [a,b] of [[11,14],[18,11],[29,13],[25,16],[12,22],[9,4]])zoneNode('glaci
 for(let [a,b] of [[10,7],[14,11],[26,5],[28,15],[17,17],[23,20],[12,14],[31,21]])zoneNode('wreck','Scrap',a,b)
 for(let [a,b] of [[33,17],[24,13],[7,5]])zoneNode('wreck','Crystal',a,b)
 const cache=zoneNode('wreck','Cache',15,8),spring={x:656,y:464}
+tasks.pod.site=cache.i
 zoneNode('glacier','Ruin',33,5,{id:2});zoneNode('village','Ruin',25,17,{id:3})
 // village features: [sprite box, centre x, bottom y, blocked tiles a0,a1,b0,b1]
 // Boxes in assets/areas.png, printed by tools/tardigrade_art.py

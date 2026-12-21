@@ -2,9 +2,9 @@ const story=[
  ['EXPLORER’S LOG  /  URATH','I left Urath with a greenhouse full of seedlings and one passenger. PIP insisted he was the crew.'],
  ['PIP  /  COLLISION ALERT','“Comet on our port side! I’ve lost steering. Hold on!”'],
  ['EXPLORER’S LOG  /  IMPACT','The comet tore through the hull. The seed case, my tools, everything from home was strapped down in the cargo hold. There was no time to reach it.'],
- ['PIP  /  EMERGENCY EJECTION','“Both of us are in the pod. Releasing now!” Behind us, the ship broke apart over the ice.'],
- ['CRYVORA  /  OUTER ORBIT','We hit the snow on Cryvora, the farthest planet from Urath’s sun. The pod slid until the ice finally caught us.'],
- ['PIP  /  SIGNAL RESTORED','“You’re breathing. I’m beeping. I’d call that two survivors.” We found our damaged escape pod half buried in the snow.']
+ ['PIP  /  CRASH LANDING','“Brace! I’m bringing her down on the ice!” The ship tore open as it skidded across the ridge.'],
+ ['CRYVORA  /  OUTER ORBIT','We hit the snow on Cryvora, the farthest planet from Urath’s sun. The ship slid until the ice finally caught it.'],
+ ['PIP  /  SIGNAL RESTORED','“You’re breathing. I’m beeping. I’d call that two survivors.” The ship is wrecked, but the cargo hold looks intact.']
 ]
 let reel=-1,autoStory=true,nextPanel=0,storyReplay=false
 function showScene(i,replay=false){
@@ -49,7 +49,7 @@ function introKey(k,e){
 const supplies=[['Scrap',16,15],['Scrap',17,12],['Scrap',22,15],['Scrap',17,18],['Crystal',19,15],['Ice',23,16]]
 for(let [k,a,b] of supplies)nodes.push({i:nodes.length,k,x:a*32+16,y:b*32+16,lesson:true})
 const tasks={
- pod:{name:'Escape pod',site:1,cost:{}},
+ pod:{name:'Ship’s cargo hold',site:1,cost:{}},
  habitat:{name:'Habitat',site:0,cost:{Scrap:3,Crystal:2}},
  greenhouse:{name:'Greenhouse',site:2,cost:{Scrap:3,Ice:2}}
 }
@@ -71,7 +71,7 @@ function pipDirection(){
 function visibleNode(o){
  if(o.k==='Bed')return false
  if(!inZone(o)||o.show&&!o.show())return false
- if(o.k==='Trail'||o.z)return !teaching()
+ if(o.k==='Trail'||o.z)return !teaching()||(s.lesson==='pod'?o===cache:o.k==='Trail'&&o.z==='wreck')
  if(o.k==='Ruin')return ruinVisible()
  if(o.k==='Lab')return labVisible()
  if(!teaching())return !o.lesson
@@ -82,7 +82,8 @@ function visibleNode(o){
 function lessonName(o){
  if(!teaching())return o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'camp'):o.k==='Tardi'?o.name:o.k==='Cache'?'Ship’s cargo hold':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k
  if(o.i===1)return 'Escape pod'
- if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+' site'
+ if(o.k==='Trail')return 'Trail to camp'
+ if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+(s.lesson==='pod'?'':' site')
  return o.k==='Scrap'?'Hull scrap':o.k
 }
 function requirements(){
@@ -90,6 +91,7 @@ function requirements(){
 }
 function missingMaterials(){return Object.entries(tasks[s.lesson].cost).filter(([k,n])=>s[k]<n)}
 function lessonTarget(){
+ if(s.zone)return s.lesson==='pod'?cache:nodes.find(o=>o.k==='Trail'&&o.z===s.zone)
  let missing=missingMaterials()
  if(!missing.length)return nodes[tasks[s.lesson].site]
  return nodes.filter(o=>ready(o)&&missing.some(([k])=>o.k===k)).sort((a,b)=>dist(a)-dist(b))[0]
@@ -103,13 +105,14 @@ function closestNode(){
 }
 function lessonHint(){
  if(s.inside)return 'PIP · Exit at the striped doorway to continue construction.'
- if(s.lesson==='pod')return 'PIP · Move with WASD. Press E at the damaged pod to recover the seed case.'
+ if(s.lesson==='pod')return 'PIP · Move with WASD. Press E at the ship’s cargo hold to recover the seeds and tools.'
+ if(s.zone)return 'PIP · Follow the gold marker to the trail north. Camp is just past the ridge.'
  if(!missingMaterials().length)return 'PIP · Follow the beacon to the '+tasks[s.lesson].name.toLowerCase()+' site and press E to build.'
  return 'PIP · WASD to move   ·   E to gather '+(s.lesson==='habitat'?'orange hull scrap and violet crystals':'hull scrap and blue ice')+'   ·   Q to locate'
 }
 function inspectPod(){
- openBox('The escape pod','PIP · “The pod is empty. Our seeds, tools and your T.O.W.E.R. translator were all in the ship’s cargo hold, and the ship came down somewhere south of here.”<br><br>“Shelter first. We can use the pod’s hull for walls and Cryvora’s violet crystals to power a heater.” Gather 3 scrap and 2 crystals, then build a habitat at the beacon.',[['Start salvaging',()=>{
- s.lesson='habitat';say('PIP · Follow the gold marker for materials.');save()
+ openBox('The ship’s cargo hold','PIP · “The hold door is buckled, but the straps held. The seed case is here, four packets from home, plus your T.O.W.E.R. translator and the mining drill.”<br><br>“T.O.W.E.R. took a knock in the crash. We’ll fix it once we have shelter. The escape pod broke loose in the crash and landed on flat ground north of the ridge. That’s where we build camp.”',[['Recover seeds and tools',()=>{
+ s.Seed+=4;s.tower=0;s.Drill=Math.max(1,s.Drill||0);guideSeen('cache');s.lesson='habitat';say('PIP · Seeds, T.O.W.E.R. and drill recovered. Follow the gold marker north to camp.');save()
  }],['Back']])
 }
 function buildLesson(){
@@ -128,13 +131,13 @@ function buildLesson(){
  s.x=720;s.y=396
  }
  mark=null;px=s.x+20;py=s.y;save();draw()
- openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A greenhouse, and nothing to plant in it. Our seed case is in the ship’s cargo hold. I’ve tracked the ship’s beacon to Wreck Ridge, just south of camp.”<br><br>Take the trail at the south edge of camp and open the cargo hold to recover the seeds, your tools and T.O.W.E.R.<br><br>From here on Cryvora is live. <b>O₂</b> drains outdoors (faster in a blizzard) and refills at the habitat door or inside any building. <b>FOOD</b> drains everywhere. If either runs out I’ll drag you home, minus some scrap.',[[hab?'Find greenhouse materials':'Head for the wreck',()=>say(hab?lessonHint():guideHint())]])
+ openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>From here on Cryvora is live. <b>O₂</b> drains outdoors (faster in a blizzard) and refills at the habitat door or inside any building. <b>FOOD</b> drains everywhere. If either runs out I’ll drag you home, minus some scrap.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():guideHint())]])
  }],['Back']])
 }
 function lessonInteract(o){
  if(o.i===tasks[s.lesson].site){buildLesson();return true}
  if(s.lesson==='pod'){say(lessonHint());return true}
- if(o.i===1){say('PIP · We’ll repair the escape pod after the greenhouse.');return true}
+ if(o.i===1&&!o.z){say('PIP · We’ll repair the escape pod after the greenhouse.');return true}
  return false
 }
 function lessonBoard(){

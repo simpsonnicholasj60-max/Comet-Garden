@@ -110,7 +110,7 @@ function slotPicker(replace=false){
  box(333,797,1010,58,replace?'‹ Back to Suit Locker':'‹ Back to title',replace?locker:titleScreen,'ink')
 }
 function createSlot(i,previous){
- let data={...fresh(),x:432,y:426,Seed:0,scene:0,lesson:"pod",look:draft.slice()}
+ let data={...fresh(),x:528,y:336,zone:"wreck",Seed:0,scene:0,lesson:"pod",look:draft.slice()}
  let raw=storeSlot(i,previous,data)
  if(!raw)return openBox('Journey could not be saved','Check available browser storage and close other copies of the game. Existing journeys were left intact.',[['Back to Suit Locker',locker],['Title',titleScreen]])
  activate(i,data,raw,true)
