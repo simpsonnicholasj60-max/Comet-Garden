@@ -32,7 +32,7 @@ function insideFoot(x,y,o,pad=0){
  let [l,r,t,b]=bounds(o)
  return x>l-pad&&x<r+pad&&y>t-pad&&y<b+pad
 }
-function canStand(x,y){return s.inside==='greenhouse'?greenStand(x,y):!solids().some(o=>insideFoot(x,y,o,6))}
+function canStand(x,y){return s.inside==='lab'?labStand(x,y):s.inside==='greenhouse'?greenStand(x,y):!solids().some(o=>insideFoot(x,y,o,6))}
 function nearestPart(x,y,o){
  let [l,r,t,b]=bounds(o)
  return Math.hypot(Math.max(l-x,x-r,0),Math.max(t-y,y-b,0))
@@ -213,16 +213,17 @@ function homeDraw(){
  tip.textContent=tm<hintTime?hintHome:o.packed?'Select Place to return this item to the cabin.':'Drag a piece or nudge it with arrow keys · Z undo · H done'
  }else{
  if(station)label(s.x,s.y-58,'E · '+(station==='Airlock'?'Exit to Cryvora':station==='Terrarium'?'Grow shelves':station))
- tip.textContent=tm<until?msg:'H · Decorate    E · Use furniture    Exit at the striped doorway'
+ tip.textContent=tm<until?msg:guideActive()?guideHint():'H · Decorate    E · Use furniture    Exit at the striped doorway'
  }
  clock.textContent='CRYVORA / SOL '+(1+Math.floor(s.t/150))
  vitals.textContent='O2 100%   FOOD '+Math.ceil(s.food)+'%'
  if(teaching()&&!editing)goal.textContent='Greenhouse · '+requirements()+' · Exit below to gather'
+ else if(!editing)goal.textContent=goalLine()
  bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')
 }
 
 function crossDoor(inside){
- Object.assign(s,inside?{inside:true,x:300,y:293,air:100}:s.inside==='greenhouse'?{inside:false,x:720,y:396}:{inside:false,x:624,y:396})
+ Object.assign(s,inside?{inside:true,x:300,y:293,air:100}:s.inside==='greenhouse'?{inside:false,x:720,y:396}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:{inside:false,x:624,y:396})
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=inside;mark=walk=null;path=[]
  say(inside?'Welcome home · H to decorate · E to interact':'Back on Cryvora.')
  save();draw()
@@ -243,7 +244,7 @@ function homeAction(){
  case 'Storage':return chest()
  case 'Bed':return openBox('Sleeping nook','Sleep until the next morning. Watered crops keep growing while you rest.',[['Sleep',()=>{s.t=(Math.floor(s.t/150)+1)*150;s.air=100;say('Good morning, gardener!')}],['Stay up']])
  case 'Kitchen':return openBox('Galley','Free soup restores food up to 65%. Cook one Frostberry for a full meal.',[['Soup',()=>{s.food=Math.max(s.food,65);say('Warm soup · '+Math.ceil(s.food)+'% food')}],...(s.Berry?[['Cook a Frostberry',()=>{s.Berry--;s.food=100;say('Food fully restored')}]]:[]),['Back']])
- case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/150)),[['Field journal',atlas],['Upgrades',()=>upgrades()],['Inventory & crafting',craft],['Back']])
+ case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/150)),[['Equipment',()=>equipment()],['Field journal',atlas],['Upgrades',()=>upgrades()],['Inventory & crafting',craft],['Back']])
  case 'Terrarium':{
  let crops=Object.values(s.plots)
  return openBox('Frostberry monitor','Greenhouse beds<br>Ready to harvest · '+crops.filter(v=>v>=0&&v<=s.t).length+'<br>Growing · '+crops.filter(v=>v>s.t).length+'<br>Need water · '+crops.filter(v=>v===-1).length,[['Field journal',atlas],['Back']])}

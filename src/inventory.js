@@ -12,12 +12,14 @@ function tileArt(k,x,y,w,h){
  return crop(x,y,w,h,661+(j%5)*104,252+Math.floor(j/5)*77,78,j<5?62:49)
 }
 function workshop(i=3,notice=''){
+ guideSeen('craft')
  selected=i;screenArt('craft',1152,897)
  panel.style.setProperty('--art','url('+images.craft+')')
  panel.style.backgroundSize='152.083333% 100%';panel.style.backgroundPosition='right center'
  // Mask the thin edge of the excluded panel.
  box(0,0,17,897,'',null,'cover')
  box(992,21,133,48,'× BACK',back,'close')
+ box(760,21,220,48,'⛭ EQUIPMENT',()=>equipment(true),'close')
  let groups=['All','Seeds','Tools','Minerals','Food','Machines','Owned']
  let allowed=[Object.keys(slots),['Seed'],['Drill','Water'],['Ice','Scrap','Crystal'],['Berry'],['Core','Sprinkler'],Object.keys(slots).filter(k=>s[k])][filter]
  groups.forEach((n,j)=>hit(51+j*74,185,73,49,n,()=>{filter=j;workshop(i)},filter===j&&j?'active':''))
