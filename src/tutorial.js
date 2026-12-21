@@ -34,7 +34,7 @@ function finishStory(){
  if(reel<0)return
  reel=-1
  if(storyReplay){storyReplay=false;return pauseGame()}
- delete s.scene;closeView();say('PIP · Press E beside the escape pod to check the wreck.');draw()
+ delete s.scene;save();briefing(true)
 }
 function playLog(){autoStory=true;showScene(0,true)}
 function introKey(k,e){
@@ -70,13 +70,14 @@ function pipDirection(){
 }
 function visibleNode(o){
  if(o.k==='Bed')return false
+ if(o.k==='Ruin')return ruinVisible()
  if(!teaching())return !o.lesson
  if(o.k==='Greenhouse')return s.lesson==='greenhouse'
  if(o.k==='Hab')return s.lesson!=='pod'
  return true
 }
 function lessonName(o){
- if(!teaching())return o.k
+ if(!teaching())return o.k==='Ruin'?'Ancient ruin':o.k
  if(o.i===1)return 'Escape pod'
  if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+' site'
  return o.k==='Scrap'?'Hull scrap':o.k
@@ -120,11 +121,11 @@ function buildLesson(){
  s.lesson='greenhouse';s.air=100
  s.x=624;s.y=398
  }else{
- delete s.lesson;s.built??={};s.built[0]=true;s.air=s.food=100
+ delete s.lesson;s.built??={};s.built[0]=true;s.air=s.food=100;startGuide()
  s.x=720;s.y=396
  }
  mark=null;px=s.x+20;py=s.y;save();draw()
- openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>Next, repair the pod with a core and take two berries aboard.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():'PIP · Step into the greenhouse and use E on a bed to plant.')]])
+ openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>From here on the camp is live: oxygen and food start to drain. Follow the tutorial line at the top of the screen.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():guideHint())]])
  }],['Back']])
 }
 function lessonInteract(o){

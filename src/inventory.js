@@ -12,6 +12,7 @@ function tileArt(k,x,y,w,h){
  return crop(x,y,w,h,661+(j%5)*104,252+Math.floor(j/5)*77,78,j<5?62:49)
 }
 function workshop(i=3,notice=''){
+ guideSeen('craft')
  selected=i;screenArt('craft',1152,897)
  panel.style.setProperty('--art','url('+images.craft+')')
  panel.style.backgroundSize='152.083333% 100%';panel.style.backgroundPosition='right center'

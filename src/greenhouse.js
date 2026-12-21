@@ -235,5 +235,5 @@ function greenDraw(){
  vitals.textContent='O₂ 100%   FOOD '+Math.ceil(s.food)+'%'
  goal.textContent=goalLine()
  bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')
- tip.textContent=tm<until?msg:'E · Plant, water and harvest    Q · P.I.P.    Exit at the striped doorway'
+ tip.textContent=tm<until?msg:guideActive()?guideHint():'E · Plant, water and harvest    Q · P.I.P.    Exit at the striped doorway'
 }

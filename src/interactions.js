@@ -2,7 +2,8 @@ function action(o){
 if(teaching()&&lessonInteract(o))return
 if(mark===o)mark=null
 let k=o.k,i=o.i
-if(k==='Hab')return crossDoor(true)
+if(k==='Ruin')return readRuin()
+else if(k==='Hab')return crossDoor(true)
 else if(k==='Greenhouse')return enterGreenhouse()
 else if(k==='Hopper'){if(s.won)return say('Route plotted. Free gardening mode.');if(!s.Core||s.Berry<2)return say('Requires 1 core and 2 Frostberries. Press C to fabricate.');s.Core--;s.Berry-=2;s.won=true;openBox('✦  Hopper online','P.I.P. • “Two berries aboard. One for you, one for scientific observation.”<br><br>Mycelis route plotted. Cryvora mission complete! This prototype ends before departure.',[['Keep gardening']])}
 else{s[k]+=1+s.Drill;s.resp[i]=s.t+30;say('+'+(1+s.Drill)+' '+k)}

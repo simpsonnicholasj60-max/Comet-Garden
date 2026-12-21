@@ -98,17 +98,31 @@ body:has(#roomBar:not([hidden])) footer{visibility:hidden}
 .picture .storyLine{font:500 1.86cqw/1.32 Georgia;color:#fff4d7}
 .picture .readScene{background:#ffc965}
 .picture .unreadScene{background:#426080}
+.sheet.brief,.sheet.research{background:linear-gradient(90deg,#060e22d0,#09132fb0),var(--sky) center/cover}
+.brief .card,.research .card{width:66%;margin:0 auto;text-align:left;font-size:1.35cqw;gap:.8cqw;max-height:96%;overflow:auto}
+.brief .card h2,.research .card h2{font-size:2.6cqw;text-align:center}.brief .card>small,.research .card>small{text-align:center}
+.brief .lead,.research .lead{margin:0;text-align:center;color:#9bf4e8}.brief p{margin:0}
+.brief ol{margin:0;padding-left:2.2em;display:grid;gap:.7cqw}.brief li b{float:none;display:block;color:#ffd777;letter-spacing:.06em}.brief li span{color:#e8ddc0}
+.brief dl{display:grid;grid-template-columns:auto 1fr;gap:.45cqw 1.4cqw;margin:0}.brief dt{color:#0b1229;background:#ffe1a3;border-radius:.4cqw;padding:0 .7cqw;text-align:center;min-width:6cqw}.brief dd{margin:0;color:#e8ddc0}
+.research h3{margin:.4cqw 0 0;color:#ffdc92;font:bold 1.6cqw Georgia;text-align:center}
+.research .tree{display:grid;gap:.7cqw}.research .row{display:grid;grid-template-columns:1fr 1fr;gap:.7cqw}
+.research .node{border:2px solid #6c7da0;border-radius:.8cqw;padding:.6cqw 1cqw;background:#0f1a33;display:grid;gap:.3cqw}
+.research .node b{float:none;color:#fff1c9}.research .node span{color:#b9c6dd;font-size:1.15cqw}
+.research .open{border-color:#ffd777;box-shadow:0 0 10px #ffb62e55}.research .done{border-color:#7dffb0}.research .done b::after{content:'  ✓';color:#7dffb0}
+.research .locked{opacity:.6;border-style:dashed}.research .locked b::after{content:'  🔒'}
+.research #rnote{text-align:center;color:#9bf4e8;margin:0}
+.glyphs{display:block;text-align:center;font-size:1.6em;letter-spacing:.3em;color:#c58bff;text-shadow:0 0 8px #c58bffaa;margin:.3em 0}
 </style>
 <main><header><strong>✦ COMET GARDEN</strong><span id=clock></span><span id=vitals></span></header>
 <header><span id=goal></span><span id=bag></span></header>
 <section><canvas width=1200 height=680 id=c></canvas><aside id=panel hidden></aside></section>
-<nav id=gameBar><button id=roomOpen hidden onclick="editRoom(true)">H · Decorate</button><button onclick="if(panel.hidden)atlas()">J · Journal</button><button onclick="act()">E · Interact</button><button onclick="craft()">C · Inventory &amp; Craft</button><button onclick="eat()">F · Eat</button><button onclick="scan()">Q · P.I.P.</button><button onclick="pauseGame()">Esc · Pause</button><button onclick="if(panel.hidden)upgrades()">U · Workshop</button></nav>
+<nav id=gameBar><button id=roomOpen hidden onclick="editRoom(true)">H · Decorate</button><button onclick="if(panel.hidden)atlas()">J · Journal</button><button onclick="act()">E · Interact</button><button onclick="craft()">C · Inventory &amp; Craft</button><button onclick="eat()">F · Eat</button><button onclick="scan()">Q · P.I.P.</button><button onclick="pauseGame()">Esc · Pause</button><button onclick="if(panel.hidden)upgrades()">U · Workshop</button><button onclick="if(panel.hidden)research()">R · Research</button></nav>
 <nav id=roomBar hidden><select aria-label="Furniture" id=roomList onchange="selection=Number(this.value);redrawControls();this.blur()"></select>
 <button id=roomPaint onclick="roomCommand('paint')"></button>
 <button onclick="roomCommand('flip')">Flip</button>
 <button id=roomPack onclick="roomCommand('pack')"></button>
 <button id=roomUndo onclick="roomCommand('undo')">Undo</button>
 <button onclick="roomCommand('reset')">Reset layout</button>
-<button class="done" onclick="editRoom(false)">Done</button></nav><div id=tip></div><footer>WASD · Move　 Shift · Sprint　 E · Interact<span id=saveLabel>Local autosave</span></footer></main>
+<button class="done" onclick="editRoom(false)">Done</button></nav><div id=tip></div><footer>WASD · Move　 Shift · Sprint　 E · Interact　 Q · P.I.P.　 Esc · Field manual<span id=saveLabel>Local autosave</span></footer></main>
 <script>const images={"crash":"data:image/png;base64,{{crash}}","debris":"data:image/png;base64,{{debris}}","home":"data:image/png;base64,{{home}}","furniture":"data:image/png;base64,{{furniture}}","menu": "data:image/png;base64,{{menu}}", "props": "data:image/png;base64,{{props}}", "sprites": "data:image/png;base64,{{sprites}}", "journal": "data:image/png;base64,{{journal}}", "terrain": "data:image/png;base64,{{terrain}}", "craft": "data:image/png;base64,{{craft}}", "gait": "data:image/png;base64,{{gait}}", "sky": "data:image/png;base64,{{sky}}", "tree": "data:image/png;base64,{{tree}}", "locker": "data:image/png;base64,{{locker}}"};
 {{scripts}}</script>
