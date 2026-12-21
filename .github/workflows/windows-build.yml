@@ -8,9 +8,11 @@ on:
 permissions:
   contents: write
 
+# Every run publishes to the same playtest-latest release, so runs wait their turn
+# and are never cancelled midway through publishing.
 concurrency:
-  group: windows-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-playtest-build
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,10 +27,15 @@ jobs:
         run: |
           git clone --depth 1 --branch "$GITHUB_REF_NAME" \
             "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" src-checkout
+          cd src-checkout
+          # Build exactly the commit that triggered this run, and drop the token from the clone.
+          git fetch --depth 1 origin "$GITHUB_SHA" && git checkout --detach "$GITHUB_SHA"
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git log -1 --oneline
+          cd ..
           shopt -s dotglob
           mv src-checkout/* .
           rmdir src-checkout
-          git log -1 --oneline
 
       - uses: actions/setup-node@v4
         with:
@@ -56,6 +63,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Comet-Garden-Windows
+          if-no-files-found: error
           path: |
             desktop/dist/Comet-Garden-Playtest.exe
             desktop/dist/Comet-Garden-Setup.exe
@@ -67,7 +75,9 @@ jobs:
         run: |
           tag="playtest-latest"
           notes="Latest Windows playtest build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download Comet-Garden-Playtest.exe and run it (no install needed)."
-          gh release delete "$tag" --yes --cleanup-tag || true
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release delete "$tag" --yes --cleanup-tag
+          fi
           gh release create "$tag" --target "$GITHUB_REF_NAME" --prerelease \
             --title "Playtest build (${GITHUB_REF_NAME})" --notes "$notes" \
             desktop/dist/Comet-Garden-Playtest.exe desktop/dist/Comet-Garden-Setup.exe
