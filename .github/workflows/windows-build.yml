@@ -79,14 +79,19 @@ jobs:
           notes="Latest Windows playtest build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download Comet-Garden-Playtest.exe and run it (no install needed)."
           files="desktop/dist/Comet-Garden-Playtest.exe desktop/dist/Comet-Garden-Setup.exe"
           # Point the tag at the commit that was built (plain git handles this repo's SHA-256 IDs).
-          git tag -f "$tag" "$GITHUB_SHA"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$tag"
-          # Replace files in place, so the previous build stays downloadable if anything fails.
+          move_tag() {
+            git tag -f "$tag" "$GITHUB_SHA"
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$tag"
+          }
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Replace files in place and move the tag last, so a failed upload leaves the
+            # tag and notes on the previous build.
             gh release upload "$tag" $files --clobber --repo "$GITHUB_REPOSITORY"
             gh release edit "$tag" --prerelease --title "Playtest build (${GITHUB_REF_NAME})" \
               --notes "$notes" --repo "$GITHUB_REPOSITORY"
+            move_tag
           else
+            move_tag
             gh release create "$tag" --verify-tag --prerelease --title "Playtest build (${GITHUB_REF_NAME})" \
               --notes "$notes" --repo "$GITHUB_REPOSITORY" $files
           fi
