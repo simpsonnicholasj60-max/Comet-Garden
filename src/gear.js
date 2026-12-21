@@ -21,7 +21,7 @@ function equipment(fromInv=false){
  page('gear','<div class="card"><small>INVENTORY · EQUIPMENT</small><h2>Equipment</h2><p class="lead">Gear attached to your suit</p><div class="slots">'
  +gearSlots().map(([slot,name,body,state])=>'<div class="slot '+state+'"><i>'+slot+'</i><b>'+name+'</b><span>'+body+'</span>'
   +(slot==='Wrist'&&state==='broken'?'<button '+(hasTowerCost()?'class="sel" ':'')+'onclick="repairTower('+fromInv+')">Repair · '+cost+'</button>':'')+'</div>').join('')
- +'</div><p id=gnote>'+(s.tower?'T.O.W.E.R. modules unlock through research and contact with the inhabitants.':'Repair T.O.W.E.R. to begin learning the inhabitants’ language.')+'</p>'
+ +'</div><p id=gnote>'+(s.tower?(lexicon()||'Talk to the inhabitants to record their words.'):'Repair T.O.W.E.R. to begin learning the inhabitants’ language.')+'</p>'
  +(fromInv?'<button onclick="workshop(3)">‹ Inventory</button>':'<button onclick="back()">‹ Back</button>')+'</div>')
 }
 function repairTower(fromInv){

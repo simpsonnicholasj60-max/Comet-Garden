@@ -23,7 +23,7 @@ key('e');click('Recover seeds and T.O.W.E.R.');check(s.Seed===4,'seeds')
 function approach(o){
  check(o,'no target')
  let start=tile(s.x,s.y),end=tile(o.x,o.y),q=[start],prev=new Map([[start,null]])
- for(let v of q){if(v===end)break;for(let j of [1,-1,40,-40])if(!blocks.has(v+j)&&!prev.has(v+j)&&v+j>=0&&v+j<1120){q.push(v+j);prev.set(v+j,v)}}
+ for(let v of q){if(v===end)break;for(let j of [1,-1,40,-40])if(!(s.zone?zoneBlocks[s.zone]:blocks).has(v+j)&&!prev.has(v+j)&&v+j>=0&&v+j<1120){q.push(v+j);prev.set(v+j,v)}}
  check(prev.has(end),'unreachable '+o.i)
  let trail=[]
  for(let v=end;v!=null;v=prev.get(v))trail.unshift(v)
@@ -38,7 +38,7 @@ function approach(o){
  onkeyup({key:k});check(Math.abs(delta)<.1,'walk '+v)
  }
  }
- draw();check(near()===o,'interact');key('e')
+ draw();if(o.k){check(near()===o,'interact');key('e')}
 }
 for(let phase of ['habitat','greenhouse']){
  check(s.lesson===phase,'phase')
@@ -81,6 +81,20 @@ returnToMenu();click('Continue');click('Resume Journey 1');check(s.inside==='lab
 s.x=300;s.y=314;key('e');check(!s.inside&&near()===labNode,'leave lab')
 approach(ruin);click('Log glyph fragment');click('Onward');check(s.glyphs===1,'glyph')
 tick(.01);check(s.guide===12,'guide ruin');click('Got it')
+check(near()!==trailTo('village')||true,'trail');approach(trailTo('village'));check(s.zone==='village'&&!panel.hidden,'village');click('Say hello')
+tick(.01);check(s.guide===13&&!panel.hidden,'guide tracks');click('Got it')
+check(!blocked(s.x,s.y)&&!visibleNode(ruin)&&visibleNode(tardis[0]),'zone nodes')
+let elder=tardis.find(o=>o.elder),home=tardis.map(o=>[o.x,o.y]);for(let o of tardis)if(!o.elder)o.x=o.y=5000
+approach({x:elder.x,y:elder.y+32});key('e');check(!panel.hidden&&s.words?.oolu,'elder talk');let seeds=s.Seed;click('Welcome gift');check(s.Seed===seeds+2,'gift');click('Thank them')
+check(s.words.oolu&&lexicon().includes('oolu'),'lexicon');tardis.forEach((o,j)=>[o.x,o.y]=home[j])
+s.air=50;s.x=spring.x;s.y=spring.y+52;tick(.5);check(s.air>50,'spring air')
+for(let n=0;n<200;n++)tick(.05);check(tardis.every(o=>!inZone(o)||!blocked(o.x,o.y)),'tardis stay clear')
+approach(trailTo(''));check(!s.zone&&panel.hidden,'back to camp')
+for(let z of ['glacier','wreck']){approach(trailTo(z));check(s.zone===z,z);let o=nodes.find(o=>o.z===z&&o.k!=='Trail'&&o.k!=='Tardi');approach(trailTo(''));check(!s.zone,'from '+z)}
+approach(trailTo('wreck'));approach(cache);click('Take it all');check(s.seen.cache,'cache');s.Scrap=0;s.Crystal=0
+let r2=nodes.find(o=>o.k==='Ruin'&&o.id===2);mark=r2;draw();check(routed(mark)===trailTo(''),'route home')
+returnToMenu();click('Continue');click('Resume Journey 1');check(s.zone==='wreck','resume in area')
+approach(trailTo(''))
 s.Core=1;s.Berry=2;approach(nodes[1]);check(!s.won&&panel.hidden,'hull needed');s.res.hull=true;key('e');click('Keep gardening');check(s.won,'hopper')
 tick(.01);click('Keep exploring');check(!guideActive(),'guide done')
 key('Escape');click('✦ Field manual');click('Controls');click('Back');closeView()

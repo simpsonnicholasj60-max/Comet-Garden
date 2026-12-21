@@ -25,7 +25,10 @@ Use a separate branch or worktree for each task. Keep the generated HTML out of 
 | Resources and survival | src/resources.js, src/interactions.js |
 | Inventory, crafting and upgrades | src/inventory.js, src/crafting.js, src/upgrades.js |
 | Pause and settings | src/pause.js |
+| Areas beyond camp (glacier, wreck, village) | src/zones.js |
+| Tardigrade inhabitants and talking | src/tardigrades.js |
 | Original game artwork | assets/ |
+| Tardigrade and area pixel art generator | tools/tardigrade_art.py (`python3 tools/tardigrade_art.py` rebuilds assets/tardigrade.png and assets/areas.png) |
 
 For a new image, add its PNG and a matching placeholder to the images object in src/game.html. Check that any sprite sheet dimensions and menu hit areas still match. For save changes, test an existing journey as well as a fresh slot.
 

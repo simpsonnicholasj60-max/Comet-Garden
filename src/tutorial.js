@@ -58,7 +58,7 @@ function shelterReady(){return !teaching()||s.lesson==='greenhouse'}
 function blockedOutside(x,y){
  let a=Math.floor(x/32),b=Math.floor(y/32)
  if(teaching()&&b>=8&&b<=10&&a>=17&&a<=25&&(!shelterReady()||a>=21))return false
- return blocks.has(tile(x,y))
+ return blocked(x,y)||tardiBlock(x,y)
 }
 function pipDirection(){
  let o=lessonTarget()
@@ -70,6 +70,8 @@ function pipDirection(){
 }
 function visibleNode(o){
  if(o.k==='Bed')return false
+ if(!inZone(o)||o.show&&!o.show())return false
+ if(o.k==='Trail'||o.z)return !teaching()
  if(o.k==='Ruin')return ruinVisible()
  if(o.k==='Lab')return labVisible()
  if(!teaching())return !o.lesson
@@ -78,7 +80,7 @@ function visibleNode(o){
  return true
 }
 function lessonName(o){
- if(!teaching())return o.k==='Ruin'?'Ancient ruin':o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k
+ if(!teaching())return o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'the crash site'):o.k==='Tardi'?o.name:o.k==='Cache'?'Cargo locker':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k
  if(o.i===1)return 'Escape pod'
  if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+' site'
  return o.k==='Scrap'?'Hull scrap':o.k

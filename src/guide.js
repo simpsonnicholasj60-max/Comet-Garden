@@ -33,6 +33,8 @@ const guideSteps=[
  {name:'Use the research station',hint:'Press E at the research station on the left. Analyzed materials unlock new gear and Hopper repairs.',done:()=>s.seen?.research,find:()=>labNode},
  {name:'Investigate the signal',hint:'Follow the gold marker east to the strange signal. Press Q if you lose it. The mini-map shows it in violet.',done:()=>s.glyphs>=1,find:()=>ruin,
   intro:['A strange signal','P.I.P. · “T.O.W.E.R. is already picking something up. A repeating pattern, east of camp, past the crystal fields.”<br><br>Explore Cryvora to find it. Keep an eye on your O₂ out there.']},
+ {name:'Follow the tracks',hint:'Take the trail at the east edge of camp and follow the claw prints. Q marks the way.',done:()=>s.seen?.village,find:()=>trailTo('village')||nodes.find(o=>o.k==='Trail'&&o.to==='village'),
+  intro:['Fresh tracks','P.I.P. · “Eight stubby legs, tiny hooked claws, and they lead east, off the edge of our map.”<br><br>Follow the trail at the east edge of camp to see who made them. New areas lie north and south of camp too: a glacier and the ridge where our ship came down.']},
  {name:'Repair the Hopper',hint:()=>(s.res?.hull?'Craft a core (C · 5 scrap + 2 crystals) and bring it with 2 Frostberries to the Hopper by the pod.':'Analyze hull scrap and research the Hopper hull study at the lab, then craft a core and bring 2 Frostberries to the Hopper.'),done:()=>s.won,find:()=>!s.res?.hull?(s.analyzed?.Scrap&&s.Scrap>=3?labNode:closestOf('Scrap')):s.Core?nodes[1]:closestOf(s.Scrap<5?'Scrap':'Crystal'),
   intro:['The way home','P.I.P. · “Urath is a long way off. The Hopper can carry us one planet at a time, if we repair it.”<br><br>It needs three things: patch plans from the lab’s <b>Hopper hull study</b>, a power core (C · 5 scrap + 2 crystals) and two Frostberries for the trip.']}
 ]
@@ -63,7 +65,7 @@ function guideScan(){
  let o=guideStep().find?.()
  if(!o)return false
  mark=o
- say('P.I.P. · '+(o===ruin?'Signal':o===labNode?'Laboratory':o.i===2?'Greenhouse':o.i===1?'Hopper':o.k)+' marked. Follow the gold marker.')
+ say('P.I.P. · '+(o===ruin?'Signal':o===labNode?'Laboratory':o.i===2?'Greenhouse':o.i===1?'Hopper':o.k==='Trail'?'Trail':o.k)+' marked. Follow the gold marker.')
  return true
 }
 function skipGuide(){s.guide=guideSteps.length;save();manual()}
@@ -84,12 +86,18 @@ function manual(){
 // The ancient ruin: a glowing monolith east of camp, watched by one of Cryvora's inhabitants.
 const ruinStep=guideSteps.findIndex(st=>st.name==='Investigate the signal'),labStep=guideSteps.findIndex(st=>st.name==='Build the laboratory')
 function ruinVisible(){return !teaching()&&(!guideActive()||s.guide>=ruinStep)}
-function readRuin(){
- let carved='<span class="glyphs">⊓◇∴ ⊥⋔△ ⌂⊔◇ ∴⋈⊥</span>'
- if(s.glyphs)return openBox('Ancient ruin',carved+'<br>Fragment logged. T.O.W.E.R. needs more ruin texts and the inhabitants’ voices to read it.',[['Back']])
- openBox('Ancient ruin',carved+'<br>P.I.P. · “These shapes repeat, like words in a sentence. Someone was writing here long before we crashed.”<br><br>'+(s.tower?'T.O.W.E.R. can’t read it yet, but it can remember it.':'Repair T.O.W.E.R. (G) to record it properly. I’ll keep a rough copy for now.'),[['Log glyph fragment',()=>{
- s.glyphs=1;guideSeen('alien')
- openBox('Glyph fragment 1','P.I.P. · “Logged. And look at the snow. Long, three-toed tracks, still fresh. Whoever carved this is still here.”<br><br>Find more ruins and the inhabitants themselves to teach T.O.W.E.R. their language.',[['Onward']])
+const ruinTexts={
+ 1:['Ancient ruin','⊓◇∴ ⊥⋔△ ⌂⊔◇ ∴⋈⊥','P.I.P. · “These shapes repeat, like words in a sentence. Someone was writing here long before we crashed.”'],
+ 2:['Ancient ruin','⋔△⊓ ◎ ∴⊥◇ ⌂⋈','P.I.P. · “Half-buried in glacier ice, and the same hand as the stone at camp. This one has a new sign: a circle with eight short lines. Eight legs?”'],
+ 3:['Carved moss-stone','◎⌂ ⊓◇∴ ⋈⋔ ◎⊥','P.I.P. · “The village keeps its own copy of the ruin writing, and the carvings are fresh. The tardigrades still write this language.”']
+}
+function readRuin(o=ruin){
+ s.read??=(s.glyphs?{1:true}:{})
+ let id=o.id||1,[title,marks,first]=ruinTexts[id],carved='<span class="glyphs">'+marks+'</span>'
+ if(s.read[id])return openBox(title,carved+'<br>Fragment logged. T.O.W.E.R. needs more ruin texts and the inhabitants’ voices to read it.',[['Back']])
+ openBox(title,carved+'<br>'+first+'<br><br>'+(s.tower?'T.O.W.E.R. can’t read it yet, but it can remember it.':'Repair T.O.W.E.R. (G) to record it properly. I’ll keep a rough copy for now.'),[['Log glyph fragment',()=>{
+ s.read[id]=true;s.glyphs=Object.keys(s.read).length;guideSeen('alien')
+ openBox('Glyph fragment '+s.glyphs,id===1?'P.I.P. · “Logged. And look at the snow. Rows of little hooked claw prints, eight legs’ worth, still fresh. Whoever carved this is still here.”<br><br>The tracks lead east, off the edge of camp.':'P.I.P. · “Logged. '+s.glyphs+' fragments so far. Every text and every voice makes the next one easier.”',[['Onward']])
  }]])
 }
 function drawRuin(x,y){
@@ -103,17 +111,19 @@ function drawRuin(x,y){
  for(let [a,b,w,h] of [[-6,-30,3,6],[-1,-30,6,2],[-1,-27,2,4],[-6,-20,6,2],[2,-21,3,5],[-5,-13,2,6],[0,-12,6,2],[3,-9,2,3]])D(x+a,y+b,w,h,glow)
  D(x-20,y-4,8,6,'#4a4466');D(x-19,y-4,6,1,'#eef8ff');D(x+13,y-3,7,5,'#3b3552')
 }
+// The watcher: a tardigrade peeking out behind the ruin, who slips away when you come close.
 function drawWatcher(){
  if(!ruinVisible()||s.glyphs)return
  let d=dist(ruin),a=Math.max(0,Math.min(1,(d-110)/90))
- if(a<=0){if(!s.seen?.watcher){guideSeen('watcher');say('P.I.P. · Did you see that? Something tall just ran behind the ruin!')}return}
- let x=ruin.x+48,y=ruin.y-6+Math.sin(tm*1.6)*1.5
- g.globalAlpha=a
- oval(x,y+2,8,2,'#1d2340')
- D(x-3,y-26,6,26,'#2b3d5e');D(x-2,y-26,2,24,'#3f5884')
- D(x-6,y-36,12,11,'#2b3d5e');D(x-5,y-35,4,9,'#3f5884')
- D(x-4,y-32,2,2,'#9bff6b');D(x+2,y-32,2,2,'#9bff6b')
- D(x-5,y-44,2,8,'#2b3d5e');D(x+3,y-42,2,6,'#2b3d5e');D(x-6,y-46,3,3,T);D(x+3,y-44,3,3,T)
- D(x-8,y-22,4,14,'#2b3d5e');D(x+4,y-22,4,14,'#2b3d5e')
- g.globalAlpha=1
+ if(a<=0){if(!s.seen?.watcher){guideSeen('watcher');say('P.I.P. · Did you see that? Something round just scuttled behind the ruin!')}return}
+ drawTardi({x:ruin.x+46,y:ruin.y-4,i:0,scale:.9,pal:'frost',face:-1,walking:false,peek:true},a)
 }
+function drawTotemGlow(x,y){
+ let glow='rgba(197,139,255,'+(.5+Math.sin(tm*2.1)*.3)+')'
+ for(let [a,b,w,h] of [[-5,-46,3,5],[0,-45,5,2],[-4,-36,6,2],[2,-37,2,5],[-3,-28,2,5],[1,-26,5,2]])D(x+a,y+b,w,h,glow)
+}
+function drawCache(x,y){
+ oval(x,y+2,20,5,'#27305a66');sprite('props',4,x,y+8,44,44)
+ if(!s.seen?.cache)D(x-2,y-30+Math.sin(tm*3)*2,4,4,'rgba(255,190,80,'+(.6+Math.sin(tm*3)*.4)+')')
+}
+

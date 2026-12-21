@@ -71,7 +71,7 @@ function labResearch(){
  page('research','<div class="card"><small>LABORATORY · RESEARCH STATION</small><h2>Research tree</h2><p class="lead">Analyze materials to unlock new research</p>'
  +'<h3>Equipment</h3><div class="row">'+study(studies[0])+study(studies[1])+'</div>'
  +'<h3>Leaving Cryvora</h3><div class="row">'+study(studies[2])+node('Star charts','locked','Plot a course to the next planet · coming later')+'</div>'
- +'<h3>T.O.W.E.R. modules</h3><div class="row">'+node('Voice sampler','locked',(s.tower?'':'Repair T.O.W.E.R. first · ')+'Record the inhabitants · words heard 0')+node('Glyph lexicon','locked','Decode ruins and ancient texts · fragments '+(s.glyphs||0))+'</div>'
+ +'<h3>T.O.W.E.R. modules</h3><div class="row">'+node('Voice sampler','locked',(s.tower?'':'Repair T.O.W.E.R. first · ')+'Record the inhabitants · words heard '+Object.keys(s.words||{}).length)+node('Glyph lexicon','locked','Decode ruins and ancient texts · fragments '+(s.glyphs||0))+'</div>'
  +'<p id=rnote>'+(Object.keys(a).length?'Materials analyzed · '+Object.keys(a).length+' / '+samples.length:'Scan a sample at the analyzer to unlock research.')+'</p><button onclick="back()">‹ Back</button></div>')
 }
 function study(id){
