@@ -26,8 +26,8 @@ const guideSteps=[
  {name:'Open your inventory',hint:'Press I for your inventory and equipment, or C for the crafting bench. Ice melts into water there.',done:()=>s.seen?.craft},
  {name:'Repair T.O.W.E.R.',hint:()=>(hasTowerCost()?'Press G (or Equipment in the inventory) and repair T.O.W.E.R. in the wrist slot.':'Gather '+costLeft()+' (Q to locate), then press G to repair T.O.W.E.R.'),done:()=>s.tower>=1,find:()=>{let m=Object.keys(towerCost).find(k=>s[k]<towerCost[k]);return m&&closestOf(m)},
   intro:['Your translator','P.I.P. · “That wrist gadget from the cargo hold is <b>T.O.W.E.R.</b>, the Translingual Operative Word Engine &amp; Recognition. The crash cracked it.”<br><br>Gear lives on the <b>Equipment</b> side of your inventory. Press I (or G). Repair T.O.W.E.R. for 2 scrap + 1 crystal so it can start recording the inhabitants’ language.']},
- {name:'Build the laboratory',hint:()=>(labCostOk()?'Follow the marker to the lab site and press E to build.':'Gather '+costLeft(labCost)+' (Q to locate), then build at the lab site.'),done:()=>s.lab,find:()=>{let m=Object.keys(labCost).find(k=>s[k]<labCost[k]);return m?closestOf(m):labNode},
-  intro:['A place to learn','P.I.P. · “To leave Cryvora we need to understand it. A laboratory lets us study what this planet is made of.”<br><br>Build it at the marked site, south-east of camp. Cost · 4 scrap + 2 crystals.']}
+ {name:'Build the laboratory',hint:()=>(labCostOk()?'Press B to choose where the lab goes, anywhere near camp. Click or press E to build.':'Gather '+costLeft(labCost)+' (Q to locate), then press B to place the lab.'),done:()=>s.lab,find:()=>{let m=Object.keys(labCost).find(k=>s[k]<labCost[k]);return m?closestOf(m):null},
+  intro:['A place to learn','P.I.P. · “To leave Cryvora we need to understand it. A laboratory lets us study what this planet is made of.”<br><br>Put it wherever you like near camp: press B once you have 4 scrap + 2 crystals.']}
 ]
 function guideActive(){return Number.isInteger(s.guide)&&s.guide<guideSteps.length}
 function guideStep(){return guideSteps[s.guide]}

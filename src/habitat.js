@@ -224,7 +224,7 @@ function homeDraw(){
 }
 
 function crossDoor(inside){
- Object.assign(s,inside?{inside:true,x:300,y:293}:s.inside==='greenhouse'?{inside:false,x:720,y:396}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:{inside:false,x:624,y:396})
+ Object.assign(s,inside?{inside:true,x:300,y:293}:s.inside==='greenhouse'?{inside:false,x:place('green')[0],y:place('green')[1]+28}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:{inside:false,x:place('hab')[0],y:place('hab')[1]+28})
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=inside;mark=walk=null;path=[]
  say(inside?'Welcome home · H to decorate · E to interact':'Back on Cryvora.')
  save();draw()

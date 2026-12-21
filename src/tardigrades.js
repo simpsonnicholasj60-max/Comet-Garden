@@ -61,7 +61,7 @@ function tardiTick(d){
  o.x+=dx/l*v;o.y+=dy/l*v;o.step+=v;o.walking=true;if(Math.abs(dx)>1)o.face=Math.sign(dx)
  }
 }
-function blocked(x,y){return (s.zone?zoneBlocks[s.zone]:blocks).has(tile(x,y))}
+function blocked(x,y){return (s.zone?zoneBlocks[s.zone]:blocks).has(tile(x,y))||!!s.zone&&shapeBlock(x,y)}
 // Keep the explorer from walking through a tardigrade's body.
 function tardiBlock(x,y){
  let inside=(o,u,v)=>((u-o.x)/(26*o.scale))**2+((v-o.y+4)/(9*o.scale))**2<1

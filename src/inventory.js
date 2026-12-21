@@ -13,11 +13,20 @@ function tileArt(k,x,y,w,h){
  if(k in extraItems){let m=Math.min(w,h);x+=(w-m)/2;y+=(h-m)/2;w=h=m}
  let e=box(x,y,w,h,'',null,'crop');itemArt(e,k);e.style.pointerEvents='none';return e
 }
+// Tools worn in an equipment slot (Tool, Weapon) leave the bag. s.off lists the ones taken off.
+const wearSlot={Drill:'Tool',Spear:'Weapon'}
+function worn(k){return s[k]>0&&!s.off?.[k]}
+function wear(k,on,cell){
+ s.off=s.off||{};if(on)delete s.off[k];else s.off[k]=1
+ let b=bagLayout();if(!on&&cell!=null&&!b[cell]){b[b.indexOf(k)]=null;b[cell]=k}
+ equipSel=wearSlot[k];inventoryScreen(equipSel,(itemNames[k]||k)+(on?' equipped':' put in your pack'))
+}
+let dragGear=null
 // The bag: 25 cells in s.bag holding item names. Items you run out of leave the bag; new ones take the first free cell.
 function bagLayout(){
  let b=s.bag=Array.isArray(s.bag)&&s.bag.length===25?s.bag:Array(25).fill(null)
- for(let j=0;j<25;j++)if(b[j]&&!(s[b[j]]>0))b[j]=null
- for(let k of allItems)if(s[k]>0&&!b.includes(k)){let j=b.indexOf(null);if(j>=0)b[j]=k}
+ for(let j=0;j<25;j++)if(b[j]&&!(s[b[j]]>0&&!(wearSlot[b[j]]&&worn(b[j]))))b[j]=null
+ for(let k of allItems)if(s[k]>0&&!(wearSlot[k]&&worn(k))&&!b.includes(k)){let j=b.indexOf(null);if(j>=0)b[j]=k}
  return b
 }
 let moveFrom=null,dragFrom=null
@@ -65,8 +74,8 @@ function inventoryScreen(slot=equipSel,notice=''){
  if(filter&&!k)continue
  let el=hit(x,y,96,71,k?'Inspect '+k:'Empty cell '+(j+1),()=>cellClick(at),(k&&item===k?'active':'')+(moveFrom===at?' moving':''))
  el.draggable=!!k;el.ondragstart=()=>{dragFrom=j};el.ondragover=e=>e.preventDefault()
- el.ondrop=e=>{e.preventDefault();if(dragFrom!=null){let f=dragFrom;dragFrom=moveFrom=null;moveItem(f,at);inventoryScreen()}}
- el.ondragstart=()=>{dragFrom=at}
+ el.ondrop=e=>{e.preventDefault();if(dragGear){let k=dragGear;dragGear=null;return wear(k,false,k===bag[at]||!bag[at]?at:null)}if(dragFrom!=null){let f=dragFrom;dragFrom=moveFrom=null;moveItem(f,at);inventoryScreen()}}
+ el.ondragstart=()=>{dragFrom=at;dragGear=null}
  }
  box(o+60,669,490,159,'',null,'cover')
  if(item){
@@ -85,15 +94,27 @@ function equipPanel(){
  // one frame of the walk sheet, at its own proportions so the explorer isn't squashed
  let a=A.gait,fw=a.width/4,fh=a.height/3,h=290,w=h*fw/fh,fig=box(310-w/2,180,w,h,'',null,'figure')
  try{fig.style.backgroundImage='url('+a.toDataURL()+')'}catch{}
- let slotsAt={Helmet:[28,184],Suit:[28,280],Pack:[28,376],Boots:[28,472],Wrist:[422,184],Tool:[422,280],Weapon:[422,376]}
- let list=gearSlots()
+ // Square grid slots, like the bag's cells. Drag the drill or spear in from the bag to equip it; drag it back out to take it off.
+ let slotsAt={Helmet:[40,184],Suit:[40,282],Pack:[40,380],Boots:[40,478],Wrist:[484,184],Tool:[484,282],Weapon:[484,380]}
+ let glyph={Helmet:'⛑',Suit:'🧥',Pack:'🎒',Boots:'🥾',Wrist:'⌚'},list=gearSlots()
  for(let [slot,name,body,state] of list){
- let [x,y]=slotsAt[slot],el=hit(x,y,170,88,slot+' · '+name,()=>inventoryScreen(slot),'eslot '+state+(slot===equipSel?' active':''))
- el.innerHTML='<i>'+slot+'</i><b>'+name+'</b>'
+ let [x,y]=slotsAt[slot],k=Object.keys(wearSlot).find(t=>wearSlot[t]===slot),has=k&&worn(k)
+ box(x,y,92,92,'',null,'icell gcell')
+ if(has)tileArt(k,x+8,y+12,76,60)
+ else box(x,y+14,92,52,state==='empty'?'＋':glyph[slot],null,'gglyph'+(state==='empty'?' dim':''))
+ let el=hit(x,y,92,92,slot+' · '+name,()=>inventoryScreen(slot),'eslot gslot '+state+(slot===equipSel?' active':''))
+ el.innerHTML='<i>'+slot+'</i>'
+ if(k){
+ el.ondragover=e=>e.preventDefault()
+ el.ondrop=e=>{e.preventDefault();let b=bagLayout(),f=dragFrom;dragFrom=null;if(f!=null&&b[f]===k)wear(k,true);else if(f!=null&&b[f])inventoryScreen(slot,(itemNames[b[f]]||b[f])+' doesn’t fit the '+slot.toLowerCase()+' slot')}
+ if(has){el.draggable=true;el.ondragstart=()=>{dragGear=k;dragFrom=null}}
+ }
  }
  let [slot,name,body,state]=list.find(r=>r[0]===equipSel)||list[2]
  let info=box(28,574,564,272,'',null,'einfo')
  info.innerHTML='<i>'+slot+'</i><b>'+name+'</b><span>'+body+'</span>'+(slot==='Wrist'&&s.tower?'<small>'+(lexicon()||'Talk to the inhabitants to record their words.')+'</small>':'')
+ let k=Object.keys(wearSlot).find(t=>wearSlot[t]===slot)
+ if(k&&s[k]>0)box(150,770,320,54,worn(k)?'⇩ Put in pack':'⇧ Equip '+(itemNames[k]||k).toLowerCase(),()=>wear(k,!worn(k)),'ink')
  if(slot==='Wrist'&&state==='broken')box(150,770,320,54,'Repair · '+Object.entries(towerCost).map(([k,n])=>n+' '+k.toLowerCase()).join(' + '),()=>repairTower(true),hasTowerCost()?'lit':'ink')
 }
 function craftScreen(i=3,notice=''){

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 
 const read = (path, encoding) => readFileSync(new URL(path, import.meta.url), encoding)
 const order = [
-  'engine', 'tutorial', 'saves', 'resources', 'habitat', 'greenhouse', 'guide', 'gear', 'lab', 'zones', 'tardigrades', 'quests', 'combat', 'interactions',
+  'engine', 'tutorial', 'saves', 'resources', 'habitat', 'greenhouse', 'guide', 'gear', 'lab', 'zones', 'tardigrades', 'quests', 'combat', 'hopper', 'build', 'interactions',
   'world', 'pause', 'movement', 'crafting', 'render', 'character',
   'upgrades', 'inventory', 'hud', 'launch', 'input'
 ]

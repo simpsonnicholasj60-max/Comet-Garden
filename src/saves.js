@@ -39,7 +39,7 @@ function activate(i,data,raw,isNew){
  if(s.inside==='lab'){if(!labStand(s.x,s.y)){s.x=labDoor[0];s.y=labDoor[1]}}
  else if(s.inside==='greenhouse'){if(!canStand(s.x,s.y)){s.x=ghDoor[0];s.y=ghDoor[1]}}
  else if(s.inside&&(!s.room||!canStand(s.x,s.y))){s.x=300;s.y=293}
- fixZone();foeArea=null;moveFrom=null
+ cropsCatchUp(data.lastSaved);if(s.won)s.hop=hopSteps.length;else if(s.hop===undefined&&s.lesson!=='pod'&&s.lesson!=='hopper')s.hop=1;applyPlaces();hopArt={};fixZone();foeArea=null;moveFrom=null
  fromTitle=fromPause=editing=false;historyHome=[];selection=filter=0;item='Berry';qty=1
  prints=[];px=s.x+22;py=s.y;mark=walk=null;path=[];moving=side=up=false;face=1;stride=0;keys={}
  roomBar.hidden=true;gameBar.hidden=false;dress();closeView()

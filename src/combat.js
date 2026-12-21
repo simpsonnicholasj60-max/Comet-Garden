@@ -29,6 +29,7 @@ function raidOver(){
 function strike(){
  if(!panel.hidden||s.inside||teaching())return
  if(!s.Spear)return say(alive().length?'You have no weapon! The shell guard in Mossburrow has spears.':'No weapon equipped.')
+ if(!worn('Spear'))return say('Spear not equipped · drag it into the Weapon slot (I)')
  if(swing>0)return
  swing=.3;swingDir=side?[face,0]:up?[0,-1]:[0,1]
  let [ux,uy]=swingDir,hits=0

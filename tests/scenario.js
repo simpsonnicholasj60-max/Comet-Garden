@@ -20,12 +20,13 @@ while(reel>=0)advanceScene()
 check(panel.className==='sheet brief','briefing');click('Controls ›');click('Begin survival ›')
 check(s.lesson==='pod'&&!shelterReady()&&panel.hidden,'crash')
 check(s.zone==='wreck'&&s.Seed===0&&s.tower===undefined&&!visibleNode(trailTo('')),'empty start at wreck')
-approach(cache);click('Recover seeds and tools');check(s.Seed===4&&s.tower===0&&s.Drill===1&&s.lesson==='habitat','salvage')
+approach(cache);click('Recover seeds and tools');check(s.Seed===4&&s.tower===0&&s.Drill===1&&s.lesson==='hopper','salvage')
 check(lessonTarget()===trailTo(''),'route to camp');approach(trailTo(''));check(!s.zone,'at camp')
+check(lessonTarget()===nodes[1]&&hopDone()===0,'to the hopper');approach(nodes[1]);click('Dig it out');check(s.lesson==='habitat'&&hopDone()===1,'hopper dug out')
 function approach(o){
  check(o,'no target')
  let start=tile(s.x,s.y),end=tile(o.x,o.y),q=[start],prev=new Map([[start,null]])
- for(let v of q){if(v===end)break;for(let j of [1,-1,40,-40])if(!(s.zone?zoneBlocks[s.zone]:blocks).has(v+j)&&!prev.has(v+j)&&v+j>=0&&v+j<1120){q.push(v+j);prev.set(v+j,v)}}
+ for(let v of q){if(v===end)break;for(let j of [1,-1,40,-40])if(!(s.zone?zoneBlocks[s.zone]:blocks).has(v+j)&&(v+j===end||!blockedOutside(cx(v+j),cy(v+j))&&!shapeBlock(cx(v+j),cy(v+j)))&&!prev.has(v+j)&&v+j>=0&&v+j<1120){q.push(v+j);prev.set(v+j,v)}}
  check(prev.has(end),'unreachable '+o.i)
  let trail=[]
  for(let v=end;v!=null;v=prev.get(v))trail.unshift(v)
@@ -46,7 +47,7 @@ for(let phase of ['habitat','greenhouse']){
  check(s.lesson===phase,'phase')
  for(let j=0;missingMaterials().length&&j<9;j++){approach(lessonTarget());check(panel.hidden,'harvest')}
  check(!missingMaterials().length,'cost')
- approach(lessonTarget());click('Build '+tasks[phase].name)
+ check(lessonTarget()===null,'no site marker');let spot=placeDefaults[phase==='habitat'?'hab':'green'];s.x=spot[0];s.y=spot[1]+14;draw();key('b');check(placing,'placing');check(placeOk(placing.k,placeSpot()),'spot ok');key('e');check(!placing,'placed')
  click(phase==='habitat'?'Find greenhouse materials':'Start gardening')
  if(phase==='habitat'){
  check(s.Scrap<2&&s.Crystal===0,'hab cost')
@@ -72,8 +73,8 @@ s.plots[2]=s.t;tick(.01);check(s.guide===5,'guide harvest '+s.guide);s.plots[2]=
 key('f');tick(.01);check(s.guide===6,'guide eat');key('c');closeView();tick(.01);check(s.guide===7&&!panel.hidden,'guide inventory');click('Got it')
 check(s.tower===0,'tower damaged');key('g');check(view==='inventory'&&!panel.hidden,'equipment');repairTower(false);check(!s.tower,'tower cost')
 s.Scrap=2;s.Crystal=1;repairTower(false);check(s.tower===1&&s.Scrap===0,'tower repaired');closeView()
-tick(.01);check(s.guide===8&&!panel.hidden,'guide tower');click('Got it');check(visibleNode(labNode)&&!s.lab,'lab site')
-s.Scrap=4;s.Crystal=2;approach(labNode);click('Build laboratory');click('Got it');check(s.lab&&s.Scrap===0,'lab built')
+tick(.01);check(s.guide===8&&!panel.hidden,'guide tower');click('Got it');check(!visibleNode(labNode)&&!s.lab&&labVisible(),'lab placeable')
+s.Scrap=4;s.Crystal=2;s.x=placeDefaults.lab[0];s.y=placeDefaults.lab[1]+14;draw();key('b');check(placing?.k==='lab'&&placeOk('lab',placeSpot()),'lab spot');key('e');click('Got it');check(s.lab&&s.Scrap===0,'lab built')
 tick(.01);check(!guideActive()&&!panel.hidden,'guide done');click('Explore Cryvora');key('e');check(s.inside==='lab','enter lab')
 s.x=482;s.y=220;draw();check(labTarget()==='Analyzer','analyzer zone');s.Ice=1;key('e');click('Scan 1 blue ice');check(s.scan?.k==='Ice'&&!s.Ice&&!s.analyzed?.Ice,'scan started');scanTick(19);check(!s.analyzed?.Ice,'scan running');scanTick(2);check(s.analyzed.Ice&&!s.scan,'analyze');closeView()
 tick(.01);s.x=112;s.y=214;draw();check(labTarget()==='Research','research zone');key('e')
@@ -96,7 +97,8 @@ approach(trailTo('wreck'));approach(cache);check(panel.hidden&&s.seen.cache,'hol
 let r2=nodes.find(o=>o.k==='Ruin'&&o.id===2);mark=r2;draw();check(routed(mark)===trailTo(''),'route home')
 returnToMenu();click('Continue');click('Resume Journey 1');check(s.zone==='wreck','resume in area')
 approach(trailTo(''))
-s.Core=1;s.Berry=2;approach(nodes[1]);check(!s.won&&panel.hidden,'hull needed');s.res.hull=true;key('e');click('Keep gardening');check(s.won,'hopper')
+s.Core=1;s.Berry=2;s.Scrap=7;s.Crystal=3;s.Ice=1;delete s.res.hull;approach(nodes[1]);check(!s.won&&!panel.hidden&&hopDone()===1,'hull needed');click('Back');s.res.hull=true;key('e')
+for(let st of hopSteps.slice(1))click(st[0]);check(hopDone()===6&&s.won,'hopper repaired');click('Keep gardening');check(s.won,'hopper')
 tick(.01);check(!guideActive()&&panel.hidden,'still done')
 key('Escape');click('Field manual');click('Controls');click('Back');closeView()
 key('Escape');click('Replay intro');click('End replay');check(s.plots[2]===-1,'replay')

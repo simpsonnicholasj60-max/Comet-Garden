@@ -7,13 +7,13 @@ for(let o of nodes){let {x,y,k,i}=o;if(!visibleNode(o))continue;if(!ready(o)){ov
 if(k==='Tardi'||k==='Trail'||k==='Market'||k==='Board')continue
 if(k==='Ruin'){if(o.id===3)drawTotemGlow(x,y);else drawRuin(x,y);continue}
 if(k==='Cache'){drawCache(x,y);continue}
-if(k==='Lab'){drawLab(x,y);continue}
+if(k==='Lab'){if(s.lab)drawLab(x,y);continue}
 if((teaching()||o.z==='wreck')&&k==='Scrap'){debris(x,y,false);continue}if(i<3||k==='Bed')continue;sprite('props',k==='Ice'?3:k==='Scrap'?4:5,x,y+6,34,34)}
 let ts=[...tardis.filter(ready),...foes].sort((a,b)=>a.y-b.y),actor=o=>o.kind?drawFoe(o):drawTardi(o)
 for(let o of ts)if(o.y<=s.y)actor(o)
 if(!s.zone)drawWatcher();hero(s.x,s.y)
 for(let o of ts)if(o.y>s.y)actor(o)
-drawSwing();drawBubbles()
+drawSwing();drawBubbles();drawPlacing()
 g.restore()
 let night=Math.max(0,-Math.cos(s.t/150*6.28)),cave=s.zone==='cave';D(0,0,600,340,cave?'rgba(10,6,30,.5)':'rgba(19,18,92,'+night*.38+')')
 for(let [u,v] of (teaching()?(shelterReady()?[[624,327]]:[]):s.zone?zoneLights():[...lamps,[624,327],[702,287],[768,287]])){let x=u-X,y=v-Y,a=g.createRadialGradient(x,y,1,x,y,55);a.addColorStop(0,cave?'#b58cff66':'#ffbb4477');a.addColorStop(1,cave?'#b58cff00':'#ffbc4400');D(x-55,y-55,110,110,a)}
@@ -30,7 +30,7 @@ goal.textContent=goalLine()
 bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')
 tip.textContent=tm<until?msg:teaching()?lessonHint():(s.hp??100)<30?'P.I.P. • Health low! Eat, use a healing salve or get away from the shardbacks.':s.zone==='village'&&s.raid==='on'?'Shardbacks are raiding Mossburrow! Space strikes with the spear · '+s.raidLeft+' left':s.air<35?'P.I.P. • Low oxygen! Return to the Hab door.':s.food<30?'P.I.P. • Eat or use the Hab!':guideActive()?guideHint():s.zone?zones[s.zone].tip:s.won?'Mycelis route ready.':s.Sprinkler&&s.Berry<2?'Sprinkler online • plant and harvest when ready.':s.Berry>=2?'Orange crates hold scrap. Mine purple crystals and craft a core.':'Blue ice → C to make water → plant and water beds in the greenhouse → harvest.'}
 function tick(d){if(!panel.hidden)return;tm+=d;if(editing)return;
-s.t+=d;move(d);guideTick();if(s.inside&&!teaching())s.air=Math.min(100,s.air+d*(s.res?.heater?24:8));if(!panel.hidden||s.inside)return;tardiTick(d);
+s.t+=d;if(s.Sprinkler)irrigate();move(d);guideTick();if(s.inside&&!teaching())s.air=Math.min(100,s.air+d*(s.res?.heater?24:8));if(!panel.hidden||s.inside)return;tardiTick(d);
 if(teaching()){s.air=s.food=s.hp=100;return}
 s.air=Math.max(0,Math.min(100,s.air+d*(airHere()?24:(storm()&&s.zone!=='cave'&&!s.res?.thermal?-2:-.85)*(s.res?.tank?.5:1))));s.food=Math.max(0,s.food-d*(s.built?.[1]?.15:.3)*(s.res?.rations?.7:1));s.hp??=100
 // Health drains while out of air or food, and slowly comes back when you're fed, breathing and out of a fight.
@@ -41,7 +41,7 @@ if(s.hp<=0)knockedOut()
 // A frame that throws must not stop the loop (that froze the game): log it, show it, and keep going.
 let frameErrors=0
 function frame(t){try{step(t)}catch(e){console.error(e);if(frameErrors++<3)say('P.I.P. • Glitch: '+e.message);last=t;requestAnimationFrame(frame)}}
-let last=performance.now();function step(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<story.length-1&&!document.hidden&&t>=nextPanel)advanceScene();if(panel.className!=='sheet pause'&&reel<0&&started)scanTick(Math.min(.05,(t-last)/1000));if(!panel.hidden){if(panel.className==='picture live'&&reel<0){if(!s.inside)backdropTick(Math.min(.05,(t-last)/1000));else tm+=Math.min(.05,(t-last)/1000);draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
+let last=performance.now();function step(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<story.length-1&&!document.hidden&&t>=nextPanel)advanceScene();if(panel.className!=='sheet pause'&&reel<0&&started){scanTick(Math.min(.05,(t-last)/1000));if(!panel.hidden)cropsGrow(Math.min(.05,(t-last)/1000))}if(!panel.hidden){if(panel.className==='picture live'&&reel<0){if(!s.inside)backdropTick(Math.min(.05,(t-last)/1000));else tm+=Math.min(.05,(t-last)/1000);draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
 
 function goalLine(){return guideActive()?guideGoal():teaching()?('PIP  /  '+tasks[s.lesson].name+'  ·  '+(requirements()||'Recover the seed case')):s.won?'✓ Free gardening':(s.Core?'✓ Core':'Build core · 5 scrap + 2 crystals')+'  /  '+Math.min(2,s.Berry)+'/2 berries → Hopper'}
 

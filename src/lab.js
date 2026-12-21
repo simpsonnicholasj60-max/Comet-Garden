@@ -35,6 +35,7 @@ const researchTree=[
  ['translator','Translator','language','lexicon',null,null,'Talk with the inhabitants · coming later','☊',1000,600]
 ]
 function labVisible(){return !teaching()&&(s.lab||!guideActive()||s.guide>=labStep)}
+function labNodeVisible(){return !!s.lab}
 function labCostOk(){return Object.entries(labCost).every(([k,n])=>s[k]>=n)}
 function labAction(){
  if(s.lab)return enterLab()

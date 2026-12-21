@@ -133,15 +133,14 @@ const supplies=[['Scrap',16,15],['Scrap',17,12],['Scrap',22,15],['Scrap',17,18],
 for(let [k,a,b] of supplies)nodes.push({i:nodes.length,k,x:a*32+16,y:b*32+16,lesson:true})
 const tasks={
  pod:{name:'Ship’s cargo hold',site:1,cost:{}},
+ hopper:{name:'Damaged Hopper',site:1,cost:{}},
  habitat:{name:'Habitat',site:0,cost:{Scrap:3,Crystal:2}},
  greenhouse:{name:'Greenhouse',site:2,cost:{Scrap:3,Ice:2}}
 }
 function teaching(){return !!tasks[s.lesson]}
 function shelterReady(){return !teaching()||s.lesson==='greenhouse'}
 function blockedOutside(x,y){
- let a=Math.floor(x/32),b=Math.floor(y/32)
- if(teaching()&&b>=8&&b<=10&&a>=17&&a<=25&&(!shelterReady()||a>=21))return false
- return blocked(x,y)||tardiBlock(x,y)||foeBlock(x,y)
+ return blocked(x,y)||wallBlock(x,y)||tardiBlock(x,y)||foeBlock(x,y)
 }
 function pipDirection(){
  let o=lessonTarget()
@@ -156,15 +155,15 @@ function visibleNode(o){
  if(!inZone(o)||o.show&&!o.show())return false
  if(o.k==='Trail'||o.z)return !teaching()||(s.lesson==='pod'?o===cache:o.k==='Trail'&&o.z==='wreck')
  if(o.k==='Ruin')return ruinVisible()
- if(o.k==='Lab')return labVisible()
+ if(o.k==='Lab')return labNodeVisible()
  if(!teaching())return !o.lesson
- if(o.k==='Greenhouse')return s.lesson==='greenhouse'
- if(o.k==='Hab')return s.lesson!=='pod'
+ if(o.k==='Greenhouse')return false
+ if(o.k==='Hab')return s.lesson==='greenhouse'
  return true
 }
 function lessonName(o){
  if(!teaching())return o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'camp'):o.k==='Tardi'?o.name:o.k==='Cache'?'Ship’s cargo hold':o.k==='Market'?'Market stall':o.k==='Board'?'Quest stone':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k
- if(o.i===1)return 'Escape pod'
+ if(o.i===1)return 'Damaged Hopper'
  if(o.k==='Trail')return 'Trail to camp'
  if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+(s.lesson==='pod'?'':' site')
  return o.k==='Scrap'?'Hull scrap':o.k
@@ -176,7 +175,7 @@ function missingMaterials(){return Object.entries(tasks[s.lesson].cost).filter((
 function lessonTarget(){
  if(s.zone)return s.lesson==='pod'?cache:nodes.find(o=>o.k==='Trail'&&o.z===s.zone)
  let missing=missingMaterials()
- if(!missing.length)return nodes[tasks[s.lesson].site]
+ if(!missing.length)return s.lesson==='hopper'?nodes[1]:null
  return nodes.filter(o=>ready(o)&&missing.some(([k])=>o.k===k)).sort((a,b)=>dist(a)-dist(b))[0]
 }
 function closestNode(){
@@ -189,38 +188,38 @@ function closestNode(){
 function lessonHint(){
  if(s.inside)return 'PIP · Exit at the striped doorway to continue construction.'
  if(s.lesson==='pod')return 'PIP · Move with WASD. Press E at the ship’s cargo hold to recover the seeds and tools.'
- if(s.zone)return 'PIP · Follow the gold marker to the trail north. Camp is just past the ridge.'
- if(!missingMaterials().length)return 'PIP · Follow the beacon to the '+tasks[s.lesson].name.toLowerCase()+' site and press E to build.'
+ if(s.zone)return 'PIP · Follow the gold marker to the trail north. The Hopper came down just past the ridge.'
+ if(s.lesson==='hopper')return 'PIP · Follow the gold marker to the damaged Hopper and press E.'
+ if(!missingMaterials().length)return 'PIP · Press B to choose where the '+tasks[s.lesson].name.toLowerCase()+' goes, anywhere near the Hopper. Click or press E to build.'
  return 'PIP · WASD to move   ·   E to gather '+(s.lesson==='habitat'?'orange hull scrap and violet crystals':'hull scrap and blue ice')+'   ·   Q to locate'
 }
 function inspectPod(){
- openBox('The ship’s cargo hold','PIP · “The hold door is buckled, but the straps held. The seed case is here, four packets from home, plus your T.O.W.E.R. translator and the mining drill.”<br><br>“T.O.W.E.R. took a knock in the crash. We’ll fix it once we have shelter. The escape pod broke loose in the crash and landed on flat ground north of the ridge. That’s where we build camp.”',[['Recover seeds and tools',()=>{
- s.Seed+=4;s.tower=0;s.Drill=Math.max(1,s.Drill||0);guideSeen('cache');s.lesson='habitat';say('PIP · Seeds, T.O.W.E.R. and drill recovered. Follow the gold marker north to camp.');save()
+ openBox('The ship’s cargo hold','PIP · “The hold door is buckled, but the straps held. The seed case is here, four packets from home, plus your T.O.W.E.R. translator and the mining drill.”<br><br>“T.O.W.E.R. took a knock in the crash. We’ll fix it once we have shelter. Our little Hopper broke loose in the crash and came down north of the ridge. That’s our ride home, and where we build camp.”',[['Recover seeds and tools',()=>{
+ s.Seed+=4;s.tower=0;s.Drill=Math.max(1,s.Drill||0);guideSeen('cache');s.lesson='hopper';say('PIP · Seeds, T.O.W.E.R. and drill recovered. Follow the gold marker north to the Hopper.');save()
  }],['Back']])
 }
 function buildLesson(){
- let phase=s.lesson,task=tasks[phase]
+ let phase=s.lesson
  if(phase==='pod')return inspectPod()
- if(missingMaterials().length)return say('PIP · Still needed here · '+requirements())
- let hab=phase==='habitat'
- openBox('Build '+task.name,requirements()+'<br><br>'+(hab?'Seal the salvaged hull plates and wire the crystals into a heater.':'Fit salvaged ribs around the beds. Melt and filter the ice to supply the growing system.'),[['Build '+task.name,()=>{
- if(s.lesson!==phase||missingMaterials().length)return
+ if(phase==='hopper')return inspectHopper()
+ if(missingMaterials().length)return say('PIP · Still needed · '+requirements())
+ buildMenu()
+}
+// Called once the habitat or greenhouse has been placed (build.js): pay, move on, explain.
+function finishLesson(){
+ let phase=s.lesson,task=tasks[phase],hab=phase==='habitat'
+ if(!task||missingMaterials().length)return
  for(let [k,n] of Object.entries(task.cost))s[k]-=n
- if(hab){
- s.lesson='greenhouse';s.air=100
- s.x=624;s.y=398
- }else{
- delete s.lesson;s.built??={};s.built[0]=true;s.air=s.food=100;startGuide()
- s.x=720;s.y=396
- }
+ if(hab){s.lesson='greenhouse';s.air=100}
+ else{delete s.lesson;s.built??={};s.built[0]=true;s.air=s.food=100;startGuide()}
+ let [x,y]=place(hab?'hab':'green');s.x=x;s.y=y+28
  mark=null;px=s.x+20;py=s.y;save();draw()
- openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. I marked a greenhouse site just east of our door.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>From here on Cryvora is live. <b>O₂</b> drains outdoors (faster in a blizzard) and refills at the habitat door or inside any building. <b>FOOD</b> drains everywhere. If either runs out I’ll drag you home, minus some scrap.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():guideHint())]])
- }],['Back']])
+ openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. Press B to place the greenhouse wherever you like.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>From here on Cryvora is live. <b>O₂</b> drains outdoors (faster in a blizzard) and refills at the habitat door or inside any building. <b>FOOD</b> drains everywhere. If either runs out I’ll drag you home, minus some scrap.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():guideHint())]])
 }
 function lessonInteract(o){
- if(o.i===tasks[s.lesson].site){buildLesson();return true}
+ if(o.i===tasks[s.lesson].site&&(s.lesson==='pod'||s.lesson==='hopper')){buildLesson();return true}
  if(s.lesson==='pod'){say(lessonHint());return true}
- if(o.i===1&&!o.z){say('PIP · We’ll repair the escape pod after the greenhouse.');return true}
+ if(o.i===1&&!o.z){say('PIP · We’ll keep repairing the Hopper once the greenhouse is up.');return true}
  return false
 }
 function lessonBoard(){

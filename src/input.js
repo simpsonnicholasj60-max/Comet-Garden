@@ -6,6 +6,7 @@ onkeydown=e=>{
  if(launch){e.preventDefault?.();if([' ','escape','e'].includes(k)&&!e.repeat)launch.t=liftAt+10;return}
  if(editing)return editKey(e,k)
  if(k==='h'&&panel.hidden&&!e.repeat&&s.inside===true)return editRoom(true)
+ if(k==='escape'&&placing&&panel.hidden){e.preventDefault();if(!e.repeat)cancelPlace();return}
  if(k==='escape'){
  e.preventDefault();if(e.repeat)return
  if(panel.hidden)pauseGame()
@@ -23,11 +24,12 @@ onkeydown=e=>{
  if(!e.repeat&&/^picture/.test(panel.className)&&({inventory:['i','g'],crafting:['c'],tree:['u'],journal:['j']})[view]?.includes(k))back()
  return
  }
+ if(placing&&(k==='e'||k==='enter')){if(!e.repeat)confirmPlace();return}
  if(['w','a','s','d','shift'].includes(k)){keys[k]=true;e.preventDefault();return}
  if(e.repeat)return
  ;if(/^[1-8]$/.test(k))return hotKey(k-1)
  if(k===' '){e.preventDefault?.();return strike()}
- ;({e:act,f:eat,q:scan,c:craft,i:inv,j:atlas,g:()=>{if(panel.hidden)equipment()},u:()=>upgrades()})[k]?.()
+ ;({e:act,f:eat,q:scan,c:craft,i:inv,j:atlas,b:buildMenu,g:()=>{if(panel.hidden)equipment()},u:()=>upgrades()})[k]?.()
 }
 onkeyup=e=>keys[codeKey(e)]=false
 

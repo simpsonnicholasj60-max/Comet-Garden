@@ -59,13 +59,15 @@ function zoneBase(z){
  }
  return set
 }
+// Solid footprints that follow the art: ellipses [cx,cy,rx,ry] in world pixels, tested at the feet.
+function hutShape([k,x,y]){let [,,w,h]=areaSheet[k];return [x,y-h*.3,w*.44,h*.27]}
+const zoneShapes={village:[...huts.map(hutShape),[656,470,68,30],[670,716,56,22],[1040,374,28,12]],wreck:[[652,362,112,52],[742,318,44,40]]}
+function shapeBlock(x,y){return (zoneShapes[s.zone]||[]).some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<1)}
 function blockRect(set,a0,a1,b0,b1){for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++)set.add(a+40*b)}
 function zoneGround(){
  for(let z in zones){
  let set=zoneBlocks[z]=zoneBase(z)
- if(z==='village'){for(let h of huts)blockRect(set,...h.slice(3));blockRect(set,18,22,13,15);blockRect(set,19,22,20,22);blockRect(set,31,33,11,11)}
- if(z==='wreck')blockRect(set,17,23,9,12)
- if(z==='glacier')for(let [a,b] of [[6,17],[16,6],[30,18],[22,23]])set.add(a+40*b),zoneProps.glacier.push([a*32+16,b*32+22])
+  if(z==='glacier')for(let [a,b] of [[6,17],[16,6],[30,18],[22,23]])set.add(a+40*b),zoneProps.glacier.push([a*32+16,b*32+22])
  for(let o of nodes)if(o.z===z&&o.k!=='Tardi')set.delete(tile(o.x,o.y))
  }
  for(let z in zones)zoneArt[z]=paintZone(z)

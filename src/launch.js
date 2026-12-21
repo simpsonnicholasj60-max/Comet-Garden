@@ -48,7 +48,7 @@ function launchStep(d){
 // Camp with the explorer aboard: the Hopper is drawn separately so it can rise.
 function launchCamp(){
  g.drawImage(A.terrain,0,0,1280,896)
- for(let [i,x,y,w] of [[0,596,358,151],[1,740,357,171]]){oval(x,y-18,w*.41,11,'#33407166');sprite('props',i,x,y,w,w)}
+ for(let k of ['hab','green','lab'])if(buildingBuilt(k))drawBuilding(k)
  oval(441,385-18,124*.41,11,'#33407166')
 }
 // The star map from Nick's art: every planet greyed out and locked. This is the end of the demo.
