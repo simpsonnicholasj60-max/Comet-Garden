@@ -1,0 +1,97 @@
+name: Windows playtest build
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Every run publishes to the same playtest-latest release, so runs take turns and a
+# running build is never cancelled. GitHub keeps only the newest queued run, so
+# pushes that land during a build are folded into the next one.
+concurrency:
+  group: windows-playtest-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      # This repository uses SHA-256 object IDs, which actions/checkout cannot fetch,
+      # so clone it with plain git instead.
+      - name: Check out
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" src-checkout
+          cd src-checkout
+          # Build exactly the commit that triggered this run, and drop the token from the clone.
+          git fetch --depth 1 origin "$GITHUB_SHA"
+          git checkout --detach "$GITHUB_SHA"
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git log -1 --oneline
+          cd ..
+          shopt -s dotglob
+          mv src-checkout/* .
+          rmdir src-checkout
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build and test the game
+        run: |
+          node build.mjs
+          node tests/smoke.cjs
+
+      - name: Copy the game into the desktop app
+        shell: bash
+        run: |
+          mkdir -p desktop/game
+          cp Comet-Garden-Journey.html desktop/game/index.html
+
+      - name: Package Windows .exe
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist:win
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Comet-Garden-Windows
+          if-no-files-found: error
+          path: |
+            desktop/dist/Comet-Garden-Playtest.exe
+            desktop/dist/Comet-Garden-Setup.exe
+
+      - name: Publish to the playtest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="playtest-latest"
+          notes="Latest Windows playtest build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download Comet-Garden-Playtest.exe and run it (no install needed)."
+          files="desktop/dist/Comet-Garden-Playtest.exe desktop/dist/Comet-Garden-Setup.exe"
+          # Point the tag at the commit that was built (plain git handles this repo's SHA-256 IDs).
+          move_tag() {
+            git tag -f "$tag" "$GITHUB_SHA"
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$tag"
+          }
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Replace files in place and move the tag last, so a failed upload leaves the
+            # tag and notes on the previous build.
+            gh release upload "$tag" $files --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$tag" --prerelease --title "Playtest build (${GITHUB_REF_NAME})" \
+              --notes "$notes" --repo "$GITHUB_REPOSITORY"
+            move_tag
+          else
+            move_tag
+            gh release create "$tag" --verify-tag --prerelease --title "Playtest build (${GITHUB_REF_NAME})" \
+              --notes "$notes" --repo "$GITHUB_REPOSITORY" $files
+          fi
