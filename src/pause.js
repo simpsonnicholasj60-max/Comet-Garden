@@ -7,11 +7,11 @@ openBox('','',[]);panel.className='sheet '+type;panel.innerHTML=html
 function pauseGame(){
 if(reel>=0)return;if(!started||panel.className==='title')return
 fromPause=false
-page('pause','<div class="card"><small>✦ JOURNEY '+(activeSlot+1)+' · CRYVORA · SOL '+(1+Math.floor(s.t/150))+'</small><h2>Paused</h2><button class="sel" onclick="closeView()">▶ Resume</button><button onclick="fromPause=true;qty=1;workshop(3)">⚒ Inventory & Craft</button><button onclick="manual()">✦ Field manual</button><button onclick="fromPause=true;research()">◈ Research tree</button><button onclick="fromPause=true;atlas()">✧ Field Journal</button><button onclick="playLog()">Replay intro</button><button onclick="settings(false)">⚙ Settings</button><button onclick="returnToMenu()">Save & return to title</button></div>')
+page('pause','<div class="card"><small>✦ JOURNEY '+(activeSlot+1)+' · CRYVORA · SOL '+(1+Math.floor(s.t/150))+'</small><h2>Paused</h2><button class="sel" onclick="closeView()">▶ Resume</button><button onclick="fromPause=true;qty=1;workshop(3)">⚒ Inventory & Craft</button><button onclick="manual()">✦ Field manual</button><button onclick="fromPause=true;equipment()">◈ Equipment</button><button onclick="fromPause=true;atlas()">✧ Field Journal</button><button onclick="playLog()">Replay intro</button><button onclick="settings(false)">⚙ Settings</button><button onclick="returnToMenu()">Save & return to title</button></div>')
 }
 function settings(title=false){
 fromTitle=title
-page('options','<div class="card"><small>COMET GARDEN</small><h2>Settings</h2>'+Object.entries({run:'Always run',snow:'Snow particles',tracks:'Footprints',map:'Mini-map'}).map(([k,t])=>'<button onclick="toggle(\''+k+'\')">'+t+' <b>'+(pref[k]?'ON':'OFF')+'</b></button>').join('')+'<small>WASD move · Shift pace · E interact · Q P.I.P.<br>C craft · F eat · R research · U workshop · J journal</small><button onclick="back()">‹ Back</button></div>')
+page('options','<div class="card"><small>COMET GARDEN</small><h2>Settings</h2>'+Object.entries({run:'Always run',snow:'Snow particles',tracks:'Footprints',map:'Mini-map'}).map(([k,t])=>'<button onclick="toggle(\''+k+'\')">'+t+' <b>'+(pref[k]?'ON':'OFF')+'</b></button>').join('')+'<small>WASD move · Shift pace · E interact · Q P.I.P.<br>C craft · G equipment · F eat · U workshop · J journal</small><button onclick="back()">‹ Back</button></div>')
 }
 function back(){
 if(panel.className==='title')return

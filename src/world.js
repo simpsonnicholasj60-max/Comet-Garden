@@ -22,8 +22,9 @@ function ground(){
 for(let i=0;i<1120;i++){
 let a=i%40,b=Math.floor(i/40)
 if(a<3||a>36||b<3||b>24||((a-6)/3.3)**2+((b-16.4)/2.6)**2<1||((a-33.4)/3.6)**2+((b-7)/3.2)**2<1||b>=8&&b<=10&&a>=17&&a<=25||a>=12&&a<=15&&b>=9&&b<=11)blocks.add(i)}
+for(let t of labTiles)blocks.add(t)
 for(let o of nodes)blocks.delete(tile(o.x,o.y))
-lamps=[[530,367],[858,367],[406,455],[784,525],[585,594],[936,524]]
+lamps=[[530,367],[858,367],[406,455],[784,525],[585,594],[1000,600]]
 }
 function landscape(){
 g.drawImage(A.terrain,0,0,1280,896)

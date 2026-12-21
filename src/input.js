@@ -20,12 +20,12 @@ onkeydown=e=>{
  }
  if(!panel.hidden){
  if(!e.repeat&&panel.className==='picture'&&({craft:['i','c'],tree:['u'],journal:['j']})[view]?.includes(k))back()
- else if(!e.repeat&&k==='r'&&panel.className==='sheet research')back()
+ else if(!e.repeat&&k==='g'&&panel.className==='sheet gear')back()
  return
  }
  if(['w','a','s','d','shift'].includes(k)){keys[k]=true;e.preventDefault();return}
  if(e.repeat)return
- ;({e:act,f:eat,q:scan,c:craft,i:craft,j:atlas,r:research,u:()=>upgrades()})[k]?.()
+ ;({e:act,f:eat,q:scan,c:craft,i:craft,j:atlas,g:()=>equipment(),u:()=>upgrades()})[k]?.()
 }
 onkeyup=e=>keys[codeKey(e)]=false
 

@@ -1,10 +1,11 @@
-function draw(){if(s.inside)return s.inside==='greenhouse'?greenDraw():homeDraw();roomOpen.hidden=true;
+function draw(){if(s.inside)return s.inside==='greenhouse'?greenDraw():s.inside==='lab'?labDraw():homeDraw();roomOpen.hidden=true;
 X=Math.max(0,Math.min(680,Math.round(s.x-300)));Y=Math.max(0,Math.min(556,Math.round(s.y-170)))
 g.save();g.translate(-X,-Y);landscape()
 if(walk)for(let pt of [walk,...path])oval(pt.x,pt.y,3,2,'#21889c')
 let n=near()
 for(let o of nodes){let {x,y,k,i}=o;if(!visibleNode(o))continue;if(!ready(o)){oval(x,y,8,2,'#97b1d7');continue}
 if(k==='Ruin'){drawRuin(x,y);continue}
+if(k==='Lab'){drawLab(x,y);continue}
 if(teaching()&&k==='Scrap'){debris(x,y,false);continue}if(i<3||k==='Bed')continue;sprite('props',k==='Ice'?3:k==='Scrap'?4:5,x,y+6,34,34)}
 drawWatcher();hero(s.x,s.y);g.restore()
 let night=Math.max(0,-Math.cos(s.t/150*6.28));D(0,0,600,340,'rgba(19,18,92,'+night*.38+')')
@@ -14,7 +15,7 @@ for(let i=0;i<(pref.snow?(storm()?440:64):0);i++)D((i*131+tm*(storm()?240:9))%60
 if(dist(n)<33)label(s.x-X,s.y-Y-59,'E · '+lessonName(n))
 if(teaching())beacon(lessonTarget());else if(guideActive()&&!mark&&guideStep().find?.())beacon(guideStep().find());else if(mark)label(Math.max(40,Math.min(560,mark.x-X)),Math.max(20,Math.min(319,mark.y-Y-37)),'▼ '+mark.k)
 if(pref.map){D(502,9,88,64,'#101b39d9')
-for(let o of nodes)if(ready(o))D(505+o.x/16,12+o.y/16,o.i<3?5:3,3,({Hab:W,Greenhouse:'#79e075',Ice:T,Crystal:'#dd92ff',Scrap:O,Hopper:'#ffd353',Bed:'#79e075',Ruin:'#c58bff'})[o.k])
+for(let o of nodes)if(ready(o))D(505+o.x/16,12+o.y/16,o.i<3?5:3,3,({Hab:W,Greenhouse:'#79e075',Ice:T,Crystal:'#dd92ff',Scrap:O,Hopper:'#ffd353',Bed:'#79e075',Ruin:'#c58bff',Lab:'#9fe8ff'})[o.k])
 D(504+s.x/16,11+s.y/16,5,5,'#ff4662')}
 clock.textContent='CRYVORA / SOL '+(1+Math.floor(s.t/150))+' · '+(storm()?'BLIZZARD':night>.1?'NIGHT':'DAY')
 vitals.textContent='O₂ '+Math.ceil(s.air)+'%   FOOD '+Math.ceil(s.food)+'%'
@@ -24,7 +25,7 @@ tip.textContent=tm<until?msg:teaching()?lessonHint():s.air<35?'P.I.P. • Low ox
 function tick(d){if(!panel.hidden)return;tm+=d;if(editing)return;
 s.t+=d;move(d);guideTick();if(!panel.hidden||s.inside)return;
 if(teaching()){s.air=s.food=100;return}
-s.air=Math.min(100,s.air+d*(dist(nodes[0])<35?24:storm()?-2:-.85));s.food-=d*(s.built?.[1]?.27:.54)
+s.air=Math.min(100,s.air+d*(dist(nodes[0])<35?24:(storm()?-2:-.85)*(s.res?.tank?.5:1)));s.food-=d*(s.built?.[1]?.27:.54)
 if(Math.min(s.air,s.food)<=0){Object.assign(s,{air:100,food:65,x:624,y:378,Scrap:Math.max(0,s.Scrap-1)});walk=null;say('P.I.P. rescued you • lost up to 1 scrap')}
 }
 let last=performance.now();function frame(t){if(reel>=0&&autoStory&&reel<5&&!document.hidden&&t>=nextPanel)advanceScene();if(!panel.hidden){last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();requestAnimationFrame(frame)}

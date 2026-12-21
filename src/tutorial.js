@@ -71,13 +71,14 @@ function pipDirection(){
 function visibleNode(o){
  if(o.k==='Bed')return false
  if(o.k==='Ruin')return ruinVisible()
+ if(o.k==='Lab')return labVisible()
  if(!teaching())return !o.lesson
  if(o.k==='Greenhouse')return s.lesson==='greenhouse'
  if(o.k==='Hab')return s.lesson!=='pod'
  return true
 }
 function lessonName(o){
- if(!teaching())return o.k==='Ruin'?'Ancient ruin':o.k
+ if(!teaching())return o.k==='Ruin'?'Ancient ruin':o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k
  if(o.i===1)return 'Escape pod'
  if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+' site'
  return o.k==='Scrap'?'Hull scrap':o.k
@@ -105,8 +106,8 @@ function lessonHint(){
  return 'PIP · WASD to move   ·   E to gather '+(s.lesson==='habitat'?'orange hull scrap and violet crystals':'hull scrap and blue ice')+'   ·   Q to locate'
 }
 function inspectPod(){
- openBox('The escape pod','PIP · “The engine is gone, but the seed case is sealed. We can use the hull for walls and Cryvora’s violet crystals to power the heater.”<br><br>Recover 4 seed packets. Gather 3 scrap and 2 crystals, then build a habitat at the beacon.',[['Recover seeds',()=>{
- s.Seed=4;s.lesson='habitat';say('PIP · Seed case secured. Follow the gold marker for materials.');save()
+ openBox('The escape pod','PIP · “The engine is gone, but the seed case is sealed. We can use the hull for walls and Cryvora’s violet crystals to power the heater. Your T.O.W.E.R. translator took a knock too. We’ll fix it once we have shelter.”<br><br>Recover 4 seed packets and strap on T.O.W.E.R. Gather 3 scrap and 2 crystals, then build a habitat at the beacon.',[['Recover seeds and T.O.W.E.R.',()=>{
+ s.Seed=4;s.tower=0;s.lesson='habitat';say('PIP · Seed case secured. Follow the gold marker for materials.');save()
  }],['Back']])
 }
 function buildLesson(){

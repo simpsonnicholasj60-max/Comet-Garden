@@ -19,6 +19,7 @@ function workshop(i=3,notice=''){
  // Mask the thin edge of the excluded panel.
  box(0,0,17,897,'',null,'cover')
  box(992,21,133,48,'× BACK',back,'close')
+ box(760,21,220,48,'⛭ EQUIPMENT',()=>equipment(true),'close')
  let groups=['All','Seeds','Tools','Minerals','Food','Machines','Owned']
  let allowed=[Object.keys(slots),['Seed'],['Drill','Water'],['Ice','Scrap','Crystal'],['Berry'],['Core','Sprinkler'],Object.keys(slots).filter(k=>s[k])][filter]
  groups.forEach((n,j)=>hit(51+j*74,185,73,49,n,()=>{filter=j;workshop(i)},filter===j&&j?'active':''))
