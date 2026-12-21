@@ -131,6 +131,8 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  key('i');click('Ores');check(['Ice','Scrap','Crystal','Shard'].includes(item),'ores tab '+item);click('All');backdropTick(.05)
  key('i');let bag=bagLayout(),k0=bag[0];cellClick(0);check(item===k0,'select cell');moveFrom=0;cellClick(24);check(bagLayout()[24]===k0&&!bagLayout()[0],'move item')
  hotbar()[2]=null;setHotbar(2,k0);check(hotbar()[2]===k0,'hotbar add');setHotbar(2,k0);check(hotbar()[2]===null,'hotbar remove');closeView();s.hot=2;key('3');hud()
+ s.inside=true;s.Ice=2;s.stash={};chest();click('Store Ice');check(s.stash.Ice===2&&!s.Ice,'store');click('Take Ice');check(s.Ice===2&&!s.stash.Ice,'take');closeView();s.inside=false
+ s.MossCake=0;hotbar()[3]='MossCake';hud();check(!hotbar().includes('MossCake'),'used up leaves hotbar');s.Salve=0;hud();s.Salve=1;hud();check(hotbar().includes('Salve'),'new item joins hotbar')
  startLaunch();check(launch&&s.launched,'launch');for(let n=0;n<330&&launch;n++)launchStep(.05);check(!launch&&view==='starmap'&&!panel.hidden,'star map')
  click('Mycelis · locked');click('‹ Back to Cryvora');check(panel.hidden&&!s.zone,'back from star map')
  draw();report('PASS '+logs.join(' '))

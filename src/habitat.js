@@ -129,8 +129,9 @@ function commitDrop(before){
  else recordHome(before)
 }
 function canvasPoint(e){
- let b=c.getBoundingClientRect()
- return [(e.clientX-b.left)*600/b.width,(e.clientY-b.top)*340/b.height]
+ // the canvas covers the window (object-fit: cover), so undo that scale and crop
+ let b=c.getBoundingClientRect(),k=Math.max(b.width/600,b.height/340)
+ return [(e.clientX-b.left-(b.width-600*k)/2)/k,(e.clientY-b.top-(b.height-340*k)/2)/k]
 }
 function cancelGrab(){
  if(pointer){s.room=JSON.parse(pointer.before);pointer=null;c.style.cursor='grab'}
@@ -223,20 +224,34 @@ function homeDraw(){
 }
 
 function crossDoor(inside){
- Object.assign(s,inside?{inside:true,x:300,y:293,air:100}:s.inside==='greenhouse'?{inside:false,x:720,y:396}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:{inside:false,x:624,y:396})
+ Object.assign(s,inside?{inside:true,x:300,y:293}:s.inside==='greenhouse'?{inside:false,x:720,y:396}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:{inside:false,x:624,y:396})
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=inside;mark=walk=null;path=[]
  say(inside?'Welcome home · H to decorate · E to interact':'Back on Cryvora.')
  save();draw()
 }
-function chest(){
+// Storage chest: a 25-cell grid beside the bag, over the running room. Click a stack to move all of it across.
+const stashable=k=>!['Drill','Spear','Sprinkler'].includes(k)
+function chest(notice=''){
  s.stash??={}
- let items=['Ice','Scrap','Crystal','Water','Seed','Berry']
- let options=[]
- for(let k of items){
- if(s[k])options.push(['Store '+s[k]+' '+k,()=>{s.stash[k]=(s.stash[k]||0)+s[k];s[k]=0;chest()}])
- if(s.stash[k])options.push(['Take '+s.stash[k]+' '+k,()=>{s[k]+=s.stash[k];s.stash[k]=0;chest()}])
- }
- openBox('Storage chest','Transfer a stack. Take materials out before crafting.',[...options,['Done']])
+ liveScreen(1185,897);view='storage'
+ box(1040,21,130,48,'× DONE',closeView,'close')
+ box(12,114,596,748,'',null,'equipFrame')
+ box(150,124,320,46,'▣  STORAGE CHEST',null,'equipTitle')
+ artPanel(625,113,625,113,561,751)
+ let grid=(ox,keys,count,move,label)=>{for(let j=0;j<25;j++){
+ let k=keys[j],x=ox+j%5*104.3,y=247+Math.floor(j/5)*77.1
+ box(x,y,96,71,'',null,'icell')
+ if(!k)continue
+ tileArt(k,x+9,y+3,78,62);box(x+54,y+44,39,25,count(k),null,'num')
+ hit(x,y,96,71,label+' '+k,()=>{move(k);chest((itemNames[k]||k)+(label==='Store'?' stored':' taken'))})
+ }}
+ let stored=allItems.filter(k=>s.stash[k]>0)
+ grid(50,stored,k=>s.stash[k],k=>{s[k]+=s.stash[k];s.stash[k]=0},'Take')
+ grid(654,bagLayout().map(k=>k&&stashable(k)?k:null),k=>s[k],k=>{s.stash[k]=(s.stash[k]||0)+s[k];s[k]=0},'Store')
+ box(50,650,516,170,'Click a stack in the chest to take it.\nClick a stack in your bag to store it.\nTools stay with you.',null,'einfo').style.whiteSpace='pre-line'
+ box(660,669,490,159,'',null,'cover')
+ box(684,700,442,90,stored.length?stored.length+' kind'+(stored.length>1?'s':'')+' of item in the chest':'The chest is empty',null,'ink')
+ if(notice)box(300,70,580,40,notice,null,'ink')
 }
 function homeAction(){
  switch(furnished()){

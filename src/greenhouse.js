@@ -30,7 +30,7 @@ function ghVerb(p){
  return v===undefined?'Plant seed':v===-1?'Water':v>s.t?'Growing · '+Math.ceil(v-s.t)+'s':'Harvest'
 }
 function enterGreenhouse(){
- Object.assign(s,{inside:'greenhouse',x:ghDoor[0],y:ghDoor[1],air:100})
+ Object.assign(s,{inside:'greenhouse',x:ghDoor[0],y:ghDoor[1]})
  if(s.Sprinkler)irrigate()
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=true;mark=walk=null;path=[]
  say('Greenhouse · E beside a bed to plant, water and harvest')

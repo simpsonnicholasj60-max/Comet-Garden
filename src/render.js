@@ -23,16 +23,14 @@ if(storm()&&!cave)D(0,0,600,340,'#eaf6ff55')
 for(let i=0;i<(pref.snow&&!cave?(storm()?440:64):0);i++)D((i*131+tm*(storm()?240:9))%600,(i*79+tm*33)%340,storm()?6:1,1,W)
 if(n&&dist(n)<reach(n))label(s.x-X,s.y-Y-59,'E · '+lessonName(n))
 if(teaching())beacon(lessonTarget());else if(guideActive()&&!mark&&guideStep().find?.())beacon(routed(guideStep().find()));else if(mark){let m=routed(mark);if(m)label(Math.max(40,Math.min(560,m.x-X)),Math.max(20,Math.min(319,m.y-Y-37)),'▼ '+(m===mark?(m.k==='Tardi'?m.name:m.k):lessonName(m)))}
-if(pref.map){D(502,32,88,64,'#101b39d9')
-for(let o of nodes)if(ready(o))D(505+o.x/16,35+o.y/16,o.i<3?5:3,3,zoneMapColor(o)||({Hab:W,Greenhouse:'#79e075',Ice:T,Crystal:'#dd92ff',Scrap:O,Hopper:'#ffd353',Bed:'#79e075',Ruin:'#c58bff',Lab:'#9fe8ff'})[o.k])
-D(504+s.x/16,34+s.y/16,5,5,'#ff4662')}
+if(pref.map)miniMap()
 clock.textContent='CRYVORA / '+(s.zone?zones[s.zone].name:'Camp').toUpperCase()
 vitals.textContent='O₂ '+Math.ceil(s.air)+'%   FOOD '+Math.ceil(s.food)+'%'
 goal.textContent=goalLine()
 bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')
 tip.textContent=tm<until?msg:teaching()?lessonHint():(s.hp??100)<30?'P.I.P. • Health low! Eat, use a healing salve or get away from the shardbacks.':s.zone==='village'&&s.raid==='on'?'Shardbacks are raiding Mossburrow! Space strikes with the spear · '+s.raidLeft+' left':s.air<35?'P.I.P. • Low oxygen! Return to the Hab door.':s.food<30?'P.I.P. • Eat or use the Hab!':guideActive()?guideHint():s.zone?zones[s.zone].tip:s.won?'Mycelis route ready.':s.Sprinkler&&s.Berry<2?'Sprinkler online • plant and harvest when ready.':s.Berry>=2?'Orange crates hold scrap. Mine purple crystals and craft a core.':'Blue ice → C to make water → plant and water beds in the greenhouse → harvest.'}
 function tick(d){if(!panel.hidden)return;tm+=d;if(editing)return;
-s.t+=d;move(d);guideTick();if(!panel.hidden||s.inside)return;tardiTick(d);
+s.t+=d;move(d);guideTick();if(s.inside&&!teaching())s.air=Math.min(100,s.air+d*8);if(!panel.hidden||s.inside)return;tardiTick(d);
 if(teaching()){s.air=s.food=s.hp=100;return}
 s.air=Math.max(0,Math.min(100,s.air+d*(airHere()?24:(storm()&&s.zone!=='cave'?-2:-.85)*(s.res?.tank?.5:1))));s.food=Math.max(0,s.food-d*(s.built?.[1]?.27:.54));s.hp??=100
 // Health drains while out of air or food, and slowly comes back when you're fed, breathing and out of a fight.
@@ -43,3 +41,22 @@ if(s.hp<=0)knockedOut()
 let last=performance.now();function frame(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<5&&!document.hidden&&t>=nextPanel)advanceScene();if(!panel.hidden){if(panel.className==='picture live'&&!s.inside&&reel<0){backdropTick(Math.min(.05,(t-last)/1000));draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
 
 function goalLine(){return guideActive()?guideGoal():teaching()?('PIP  /  '+tasks[s.lesson].name+'  ·  '+(requirements()||'Recover the seed case')):s.won?'✓ Free gardening':(s.Core?'✓ Core':'Build core · 5 scrap + 2 crystals')+'  /  '+Math.min(2,s.Berry)+'/2 berries → Hopper'}
+
+// Mini-map: the area's own ground art in a framed window, with round markers, the camera's view and a pulsing you-are-here.
+function miniMap(){
+ // the canvas is cropped to fill the window, so keep the map inside the visible part
+ let iw=window.innerWidth||600,ih=window.innerHeight||340,crop=Math.max(0,(600-iw/Math.max(iw/600,ih/340))/2)
+ let x0=Math.round(600-crop-104),y0=32,w=98,h=69,k=w/1280,dot=(x,y,r,c)=>{oval(x0+x*k,y0+y*k,r+1,r+1,'#0a1020');oval(x0+x*k,y0+y*k,r,r,c)}
+ D(x0-3,y0-3,w+6,h+6,'#0a1020');D(x0-2,y0-2,w+4,h+4,'#e9d6a6');D(x0-1,y0-1,w+2,h+2,'#0a1020')
+ g.save();g.beginPath();g.rect(x0,y0,w,h);g.clip();g.imageSmoothingEnabled=true
+ g.drawImage(s.zone?zoneArt[s.zone]:A.terrain,x0,y0,w,h)
+ if(!s.zone)for(let [i,x,y,sz] of [[0,596,358,151],[1,740,357,171],[2,441,385,124]])if(!teaching()||i<2&&shelterReady())g.drawImage(A.props,i%3*A.props.width/3,0,A.props.width/3,A.props.height/2,x0+(x-sz/2)*k,y0+(y-sz)*k,sz*k,sz*k)
+ D(x0,y0,w,h,'rgba(10,16,40,.18)')
+ for(let o of nodes)if(ready(o)&&o.k!=='Bed'&&o.k!=='Tardi'){let c=zoneMapColor(o)||({Hab:W,Greenhouse:'#79e075',Ice:T,Crystal:'#dd92ff',Scrap:O,Hopper:'#ffd353',Ruin:'#c58bff',Lab:'#9fe8ff'})[o.k];if(c)dot(o.x,o.y,o.k==='Trail'?2:1.5,c)}
+ for(let o of tardis)if(ready(o))dot(o.x,o.y,1.4,'#ffb08a')
+ for(let f of foes)if(f.hp>0)dot(f.x,f.y,f.kind==='hive'?2.4:1.4,'#ff4f7b')
+ g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.strokeRect(x0+X*k+.5,y0+Y*k+.5,600*k,340*k)
+ let p=(tm*1.5)%1;g.globalAlpha=1-p;g.strokeStyle='#ff4662';g.beginPath();g.arc(x0+s.x*k,y0+s.y*k,2+p*5,0,7);g.stroke();g.globalAlpha=1
+ dot(s.x,s.y,2.2,'#ff4662');oval(x0+s.x*k,y0+s.y*k,1,1,W)
+ g.restore()
+}

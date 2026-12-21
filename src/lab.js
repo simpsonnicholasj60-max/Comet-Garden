@@ -24,7 +24,7 @@ function labAction(){
  }]]:[]),['Back',()=>labCostOk()||say('P.I.P. · Still needed · '+costLeft(labCost))]])
 }
 function enterLab(){
- Object.assign(s,{inside:'lab',x:labDoor[0],y:labDoor[1],air:100})
+ Object.assign(s,{inside:'lab',x:labDoor[0],y:labDoor[1]})
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=true;mark=walk=null;path=[]
  say('Laboratory · E at the analyzer or the research station')
  save();draw()

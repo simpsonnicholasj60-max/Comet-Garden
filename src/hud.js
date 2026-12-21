@@ -27,8 +27,16 @@ function buildHud(){
  hudParts.built=true
 }
 function clockTime(){let m=Math.floor(((s.t%150)/150*24*60+12*60)%(24*60));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+// Used-up items leave the hotbar; an item you get again (or for the first time) takes the first empty slot.
+function syncHotbar(){
+ let h=hotbar(),seen=hudParts.had
+ h.forEach((k,j)=>{if(k&&!(s[k]>0))h[j]=null})
+ if(seen&&seen.slot===activeSlot)for(let k of allItems)if(s[k]>0&&!seen[k]&&!h.includes(k)){let j=h.indexOf(null);if(j>=0)h[j]=k}
+ hudParts.had={slot:activeSlot};for(let k of allItems)hudParts.had[k]=s[k]>0
+}
 function hud(){
  if(!hudParts.built)buildHud()
+ syncHotbar()
  for(let k of ['air','food','hp']){let [row,fill,num]=hudParts[k],v=Math.max(0,Math.ceil(s[k]??100));fill.style.width=v+'%';num.textContent=v+'/100';row.className='vit '+k+(v<30?' low':'')+(k==='hp'&&tm-hurtAt<.4?' hit':'')}
  let h=hotbar(),sig=h.join()
  if(hudParts.sig!==sig){hudParts.sig=sig;h.forEach((k,j)=>{let a=hudParts['art'+j];a.style.backgroundImage='';if(k)itemArt(a,k);hudParts['hot'+j][0].title=k?itemNames[k]||k:'Empty slot'})}

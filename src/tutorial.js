@@ -71,7 +71,6 @@ function pipDirection(){
 function visibleNode(o){
  if(o.k==='Bed')return false
  if(!inZone(o)||o.show&&!o.show())return false
- if(o.k==='Trail'&&o.to==='cave'&&!s.raid)return false
  if(o.k==='Trail'||o.z)return !teaching()||(s.lesson==='pod'?o===cache:o.k==='Trail'&&o.z==='wreck')
  if(o.k==='Ruin')return ruinVisible()
  if(o.k==='Lab')return labVisible()
