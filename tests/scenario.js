@@ -10,7 +10,7 @@ let testing=setInterval(()=>{
  function check(v,t){if(!v)throw Error(t)}
  try{
  
- click('New Journey');click('Portrait 3');click('Lavender');click('Begin journey')
+ click('New Journey');click('Portrait 3');click('Lavender suit');click('Sky scarf');click('Flip view');click('Begin journey')
  check(reel===0&&s.Seed===0,'intro')
 click('Next  ›');click('Next  ›');check(s.scene===2,'page')
 activate(0,readSlot(0).data,readSlot(0).raw,false)

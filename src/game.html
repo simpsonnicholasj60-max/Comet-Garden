@@ -55,6 +55,16 @@ main{width:min(98vw,128vh,1520px)}
 #panel.sheet{--limit:177.65vh;--ratio:1672/941}
 .picture>*{position:absolute;padding:0;margin:0;border:0;display:grid;place-items:center;line-height:1.1;font:bold 1.35cqw monospace;text-align:center;color:#fff3cf;border-radius:.55cqw}
 .picture button{background:transparent}
+.picture .lockpanel{background:linear-gradient(#141b33,#0d1226);border:.22cqw solid #d9b25a;border-radius:.6cqw;box-shadow:0 0 0 .2cqw #0a0e1c,inset 0 0 2cqw #000a}
+.picture .lockhead{color:#fff1c9;font:bold 1.7cqw monospace;letter-spacing:.18cqw;text-align:left;border-bottom:.15cqw solid #d9b25a66;display:flex;align-items:center}
+.picture .locksum{color:#ffdc9b;font:bold 1.02cqw monospace;white-space:nowrap;display:flex;align-items:center;justify-content:center;text-align:center}
+.picture .swatch{border:.22cqw solid #1a2139;border-radius:.45cqw;box-shadow:inset 0 -.5cqw 0 #0003,inset 0 .3cqw 0 #fff3}
+.picture .scarfsw,.picture .packsw{background:#1b2444!important;border-color:#3e4f86}
+.picture .scarfsw::after,.picture .packsw::after{content:'';position:absolute;inset:22% 18%;background:var(--c);box-shadow:inset 0 -.45cqw 0 #0004,inset 0 .3cqw 0 #fff4;border:.15cqw solid #0b0f1d}
+.picture .scarfsw::after{inset:30% 14% 34%;border-radius:.3cqw}.picture .packsw::after{inset:18% 26% 14%;border-radius:.6cqw .6cqw .3cqw .3cqw}
+.picture .stage{background:radial-gradient(ellipse at 50% 78%,#ffb54355 0,#ffb54322 18%,transparent 34%),radial-gradient(ellipse at 50% 40%,#2a3768,#121834 70%);border:.22cqw solid #d9b25a;border-radius:.8cqw;box-shadow:0 0 0 .2cqw #0a0e1c,0 0 2cqw #0008}
+.picture .ministage{background:radial-gradient(ellipse at 50% 85%,#ffb5432a,transparent 40%),#18203f;border:.15cqw solid #3e4f86;border-radius:.5cqw}
+.picture .lockbtn{background:#1b2444!important;border:.18cqw solid #d9b25a;border-radius:.4cqw;color:#fff1c9;font:bold 1.4cqw monospace}
 .picture button:hover,.picture button:focus-visible,.picture .active{outline:.2cqw solid #fff1ac;outline-offset:-.16cqw;box-shadow:0 0 .7cqw orange,inset 0 0 1cqw #ffbc2877;background-color:#ffd04d16;z-index:3}
 .picture .ink,.picture .close{background:#121c35;border:.12cqw solid #f3dfaf}
 .picture .close{font-size:1.15cqw}

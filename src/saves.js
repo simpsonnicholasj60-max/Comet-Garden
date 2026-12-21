@@ -8,7 +8,7 @@ function readSlot(i){
  try{
  let data=JSON.parse(raw)
  if(!data||![data.x,data.y,data.t,data.air,data.food].every(Number.isFinite)||!data.plots||!data.resp)throw Error()
- if(data.look&&(!Array.isArray(data.look)||data.look.length!==6||!data.look.every(Number.isInteger)))throw Error()
+ if(data.look&&(!Array.isArray(data.look)||data.look.length<5||data.look.length>6||!data.look.every(Number.isInteger)))throw Error()
  if(data.room&&(!Array.isArray(data.room)||data.room.length!==16||data.room.some((o,j)=>o?.id!==j||!Number.isFinite(o.x)||!Number.isFinite(o.y))))throw Error()
  return {data,raw}
  }catch{return {broken:true,raw}}
