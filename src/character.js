@@ -1,7 +1,7 @@
 let baseGait,draft,sw,sh,view='',filter=0,item='Berry'
 const defaults=[0,0,0,0,0,-1],colors=['#efc698','#d66c29','#606c45','#353544','#9671b7','#59668e']
 const badge=document.createElement('span')
-badge.id='badge';document.querySelector('strong').prepend(badge)
+badge.id='badge';document.querySelector('#vitbar').prepend(badge)
 function dress(){
  let [portrait,color,helmet,scarf,pack]=s.look||defaults
  badge.style.background='url('+images.locker+') '+(46+143*(portrait%3))/1404*100+'% '+(207+149*Math.floor(portrait/3))/892*100+'% / 1163.64% 775.76%'

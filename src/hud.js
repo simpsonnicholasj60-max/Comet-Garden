@@ -10,8 +10,8 @@ document.body.style.setProperty('--hud','url('+images.hud+')')
 function hudIcon(n){let i=document.createElement('i');i.className='hi';i.style.backgroundPosition=n*100/9+'% 0';return i}
 function buildHud(){
  let res=document.createElement('div'),day=document.createElement('div')
- res.className='pill';day.className='pill day'
- for(let [k,n] of [['Seed',0],['Water',1],['Scrap',2],['Crystal',3]]){let b=document.createElement('b');res.append(hudIcon(n),b);hudParts[k]=b}
+ res.className='pill loc';day.className='pill day'
+ hudParts.planet=document.createElement('small');hudParts.area=document.createElement('b');res.append(hudParts.planet,hudParts.area);hudParts.locEl=res
  hudParts.sky=hudIcon(4);hudParts.day=document.createElement('b');hudParts.time=document.createElement('small')
  day.append(hudParts.sky,hudParts.day,hudParts.time);hudEl.append(res,day)
  for(let [k,n,name] of [['air',7,'Oxygen'],['food',8,'Food'],['hp',9,'Health']]){
@@ -33,7 +33,9 @@ function hud(){
  let h=hotbar(),sig=h.join()
  if(hudParts.sig!==sig){hudParts.sig=sig;h.forEach((k,j)=>{let a=hudParts['art'+j];a.style.backgroundImage='';if(k)itemArt(a,k);hudParts['hot'+j][0].title=k?itemNames[k]||k:'Empty slot'})}
  let night=Math.max(0,-Math.cos(s.t/150*6.28))>.1
- for(let k of ['Seed','Water','Scrap','Crystal'])hudParts[k].textContent=s[k]
+ // planet and area, flashing when it changes
+ let where=launch?'':(s.inside===true?'Habitat':s.inside==='greenhouse'?'Greenhouse':s.inside==='lab'?'Laboratory':zoneName())
+ if(hudParts.where!==where){hudParts.where=where;hudParts.planet.textContent='CRYVORA';hudParts.area.textContent=where.toUpperCase();hudParts.locEl.className='pill loc';void hudParts.locEl.offsetWidth;hudParts.locEl.className='pill loc flash'}
  hudParts.sky.style.backgroundPosition=(storm()&&s.zone!=='cave'?6:night?5:4)*100/9+'% 0'
  hudParts.day.textContent='DAY '+(1+Math.floor(s.t/150))
  hudParts.time.textContent=storm()?'BLIZZARD':clockTime()

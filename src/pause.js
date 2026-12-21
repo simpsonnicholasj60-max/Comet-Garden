@@ -12,7 +12,7 @@ page('pause','<div class="pmenu"><div class="plogo">COMET<br>GARDEN<small>JOURNE
 }
 function settings(title=false){
 fromTitle=title
-page('options','<div class="card"><small>COMET GARDEN</small><h2>Settings</h2>'+Object.entries({run:'Always run',snow:'Snow particles',tracks:'Footprints',map:'Mini-map'}).map(([k,t])=>'<button onclick="toggle(\''+k+'\')">'+t+' <b>'+(pref[k]?'ON':'OFF')+'</b></button>').join('')+'<small>WASD move · Shift pace · E interact · Q P.I.P.<br>I inventory · C craft · 1-8 hotbar · Space strike · F eat · U workshop · J journal</small><button onclick="back()">‹ Back</button></div>')
+page('options','<div class="card"><small>COMET GARDEN</small><h2>Settings</h2>'+Object.entries({run:'Always run',snow:'Snow particles',tracks:'Footprints',map:'Mini-map'}).map(([k,t])=>'<button onclick="toggle(\''+k+'\')">'+t+' <b>'+(pref[k]?'ON':'OFF')+'</b></button>').join('')+'<button onclick="controlsCard(false,true)">Controls <b>›</b></button><button onclick="back()">‹ Back</button></div>')
 }
 function back(){
 if(panel.className==='title')return
