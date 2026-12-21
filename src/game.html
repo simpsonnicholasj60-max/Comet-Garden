@@ -128,6 +128,14 @@ section{container-type:inline-size}#bag{display:none}
 .pill .hi,.equipTitle .hi{display:inline-block;width:2.2cqw;height:2.1cqw;background:var(--hud) 0 0/1000% 100% no-repeat;image-rendering:pixelated}
 .pill.day b{margin-right:.2cqw}.pill.day small{font-size:1.1cqw;color:#9bf4e8}
 #vitals{display:none}
+.picture .lockedPlanet{border-radius:50%;background:#0a0e2455;backdrop-filter:grayscale(1) brightness(.5) contrast(.9);-webkit-backdrop-filter:grayscale(1) brightness(.5)}
+.picture .lockedPlanet.square{border-radius:1cqw}
+.picture .lockIcon{font-size:2.6cqw;pointer-events:none;filter:grayscale(1) brightness(1.6) drop-shadow(0 0 .3cqw #000)}
+.picture .hereTag{font-size:1cqw;color:#9bf4e8;background:#06132acc;border:.12cqw solid #9bf4e8}
+.picture .lockedBtn{background:#3b3a42;color:#c9c6bd;border:.2cqw solid #8d8a80;font-size:1.6cqw;border-radius:1.2cqw}
+.picture .demoEnd{background:#06132a;border:.15cqw solid #f3dfaf;border-radius:1cqw}
+.picture .demoText{font-size:1.25cqw;color:#ffdc92;pointer-events:none}
+.picture .mapNote{font-size:1.1cqw;z-index:4}
 #vitbar{position:absolute;top:.8cqw;left:.8cqw;display:grid;gap:.35cqw;padding:.5cqw .7cqw;background:#06132add;border:.22cqw solid #f3e3b8;border-radius:.5cqw;box-shadow:inset 0 0 0 .2cqw #06132a,inset 0 0 0 .3cqw #9c8558;pointer-events:none}
 .vit{display:flex;align-items:center;gap:.45cqw;font:bold 1.05cqw monospace;color:#fff3d6}
 .vit .hi{display:inline-block;width:1.9cqw;height:1.8cqw;background:var(--hud) 0 0/1000% 100% no-repeat;image-rendering:pixelated}
@@ -170,5 +178,5 @@ section{container-type:inline-size}#bag{display:none}
 <button id=roomUndo onclick="roomCommand('undo')">Undo</button>
 <button onclick="roomCommand('reset')">Reset layout</button>
 <button class="done" onclick="editRoom(false)">Done</button></nav><div id=tip></div><footer>WASD · Move　 Shift · Sprint　 E · Interact　 Q · P.I.P.　 Esc · Pause &amp; field manual<span id=saveLabel>Local autosave</span></footer></main>
-<script>const images={"crash":"data:image/png;base64,{{crash}}","debris":"data:image/png;base64,{{debris}}","home":"data:image/png;base64,{{home}}","furniture":"data:image/png;base64,{{furniture}}","menu": "data:image/png;base64,{{menu}}", "props": "data:image/png;base64,{{props}}", "sprites": "data:image/png;base64,{{sprites}}", "journal": "data:image/png;base64,{{journal}}", "terrain": "data:image/png;base64,{{terrain}}", "craft": "data:image/png;base64,{{craft}}", "gait": "data:image/png;base64,{{gait}}", "sky": "data:image/png;base64,{{sky}}", "tree": "data:image/png;base64,{{tree}}", "tardigrade": "data:image/png;base64,{{tardigrade}}", "areas": "data:image/png;base64,{{areas}}", "locker": "data:image/png;base64,{{locker}}", "hud": "data:image/png;base64,{{hud}}", "items": "data:image/png;base64,{{items}}", "foes": "data:image/png;base64,{{foes}}"};
+<script>const images={"crash":"data:image/png;base64,{{crash}}","debris":"data:image/png;base64,{{debris}}","home":"data:image/png;base64,{{home}}","furniture":"data:image/png;base64,{{furniture}}","menu": "data:image/png;base64,{{menu}}", "props": "data:image/png;base64,{{props}}", "sprites": "data:image/png;base64,{{sprites}}", "journal": "data:image/png;base64,{{journal}}", "terrain": "data:image/png;base64,{{terrain}}", "craft": "data:image/png;base64,{{craft}}", "gait": "data:image/png;base64,{{gait}}", "sky": "data:image/png;base64,{{sky}}", "tree": "data:image/png;base64,{{tree}}", "tardigrade": "data:image/png;base64,{{tardigrade}}", "areas": "data:image/png;base64,{{areas}}", "locker": "data:image/png;base64,{{locker}}", "hud": "data:image/png;base64,{{hud}}", "items": "data:image/png;base64,{{items}}", "foes": "data:image/png;base64,{{foes}}", "starmap": "data:image/png;base64,{{starmap}}"};
 {{scripts}}</script>

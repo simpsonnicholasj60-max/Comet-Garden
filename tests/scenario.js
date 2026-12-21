@@ -130,6 +130,8 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  s.words={a:1,b:2,c:3,d:4,e:5,f:6};s.quests.lost='on';approach(trailTo(''));approach(trailTo('glacier'));let kid=tardis.find(o=>o.name==='Lost little one');check(visibleNode(kid),'lost kid');action(kid);check(s.found,'found');closeView()
  key('i');let bag=bagLayout(),k0=bag[0];cellClick(0);check(item===k0,'select cell');moveFrom=0;cellClick(24);check(bagLayout()[24]===k0&&!bagLayout()[0],'move item')
  hotbar()[2]=null;setHotbar(2,k0);check(hotbar()[2]===k0,'hotbar add');setHotbar(2,k0);check(hotbar()[2]===null,'hotbar remove');closeView();s.hot=2;key('3');hud()
+ startLaunch();check(launch&&s.launched,'launch');for(let n=0;n<330&&launch;n++)launchStep(.05);check(!launch&&view==='starmap'&&!panel.hidden,'star map')
+ click('Mycelis · locked');click('‹ Back to Cryvora');check(panel.hidden&&!s.zone,'back from star map')
  draw();report('PASS '+logs.join(' '))
  }catch(e){report(logs.join(' ')+' ERROR '+e.stack)}
 },200)

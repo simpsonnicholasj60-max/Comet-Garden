@@ -40,6 +40,6 @@ if(!s.air||!s.food)s.hp-=d*6;else if(tm-hurtAt>5&&s.air>20&&s.food>20)s.hp=Math.
 foeTick(d)
 if(s.hp<=0)knockedOut()
 }
-let last=performance.now();function frame(t){if(reel>=0&&autoStory&&reel<5&&!document.hidden&&t>=nextPanel)advanceScene();if(!panel.hidden){last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
+let last=performance.now();function frame(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<5&&!document.hidden&&t>=nextPanel)advanceScene();if(!panel.hidden){last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
 
 function goalLine(){return guideActive()?guideGoal():teaching()?('PIP  /  '+tasks[s.lesson].name+'  ·  '+(requirements()||'Recover the seed case')):s.won?'✓ Free gardening':(s.Core?'✓ Core':'Build core · 5 scrap + 2 crystals')+'  /  '+Math.min(2,s.Berry)+'/2 berries → Hopper'}

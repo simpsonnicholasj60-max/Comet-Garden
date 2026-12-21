@@ -11,7 +11,7 @@ else if(k==='Board')return questBoard()
 else if(k==='Lab')return labAction()
 else if(k==='Hab')return crossDoor(true)
 else if(k==='Greenhouse')return enterGreenhouse()
-else if(k==='Hopper'){if(s.won)return say('Route plotted. Free gardening mode.');if(!s.res?.hull)return say('Hull breached. Research the Hopper hull study at the laboratory first.');if(!s.Core||s.Berry<2)return say('Requires 1 core and 2 Frostberries. Press C to fabricate.');s.Core--;s.Berry-=2;s.won=true;openBox('✦  Hopper online','P.I.P. • “Two berries aboard. One for you, one for scientific observation.”<br><br>Mycelis route plotted. Cryvora mission complete! This prototype ends before departure.',[['Keep gardening']])}
+else if(k==='Hopper'){if(s.won)return openBox('✦  Hopper','Fuelled, sealed and ready. P.I.P. is already strapped in.',[['Launch',startLaunch],['Not yet']]);if(!s.res?.hull)return say('Hull breached. Research the Hopper hull study at the laboratory first.');if(!s.Core||s.Berry<2)return say('Requires 1 core and 2 Frostberries. Press C to fabricate.');s.Core--;s.Berry-=2;s.won=true;openBox('✦  Hopper online','P.I.P. • “Two berries aboard. One for you, one for scientific observation.”<br><br>The Hopper is repaired and fuelled. Ready for liftoff?',[['Launch',startLaunch],['Keep gardening']])}
 else{s[k]+=1+s.Drill;s.resp[i]=s.t+30;say('+'+(1+s.Drill)+' '+k)}
 save()}
 function act(){if(panel.hidden){if(s.inside)return s.inside==='greenhouse'?greenAction():s.inside==='lab'?labActionInside():homeAction();let o=near();if(o&&dist(o)<reach(o))action(o);else say('Move closer with WASD.')}}

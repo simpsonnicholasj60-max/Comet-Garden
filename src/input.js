@@ -3,6 +3,7 @@ onkeydown=e=>{
  let k=codeKey(e)
  if(!started||e.altKey||e.ctrlKey||e.metaKey)return
  if(reel>=0)return introKey(k,e)
+ if(launch){e.preventDefault?.();if([' ','escape','e'].includes(k)&&!e.repeat)launch.t=liftAt+10;return}
  if(editing)return editKey(e,k)
  if(k==='h'&&panel.hidden&&!e.repeat&&s.inside===true)return editRoom(true)
  if(k==='escape'){

@@ -30,6 +30,7 @@ Use a separate branch or worktree for each task. Keep the generated HTML out of 
 | Mossburrow market and quest stone | src/quests.js |
 | Shardbacks, the raid, the spear, health and knock-outs | src/combat.js |
 | HUD bars, vitals and hotbar | src/hud.js |
+| Hopper liftoff, countdown and the locked star map (end of demo) | src/launch.js |
 | Original game artwork | assets/ |
 | Tardigrade and area pixel art generator | tools/tardigrade_art.py (`python3 tools/tardigrade_art.py` rebuilds assets/tardigrade.png and assets/areas.png) |
 
