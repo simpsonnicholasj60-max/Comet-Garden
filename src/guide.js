@@ -41,8 +41,6 @@ function guideStep(){return guideSteps[s.guide]}
 function guideHint(){let h=guideStep().hint;return 'P.I.P. · '+(typeof h==='function'?h():h)}
 function guideGoal(){return 'TUTORIAL '+(s.guide+1)+'/'+guideSteps.length+'  ·  '+guideStep().name}
 function closestOf(k){return nodes.filter(o=>o.k===k&&ready(o)).sort((a,b)=>dist(a)-dist(b))[0]}
-function hasTowerCost(){return Object.entries(towerCost).every(([k,n])=>s[k]>=n)}
-function costLeft(){return Object.entries(towerCost).filter(([k,n])=>s[k]<n).map(([k,n])=>(n-s[k])+' '+k.toLowerCase()).join(' and ')}
 function guideSeen(k){s.seen??={};s.seen[k]=true}
 function startGuide(){s.guide=0;s.seen??={}}
 function guideTick(){
