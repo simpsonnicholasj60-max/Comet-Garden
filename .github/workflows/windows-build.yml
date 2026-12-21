@@ -1,0 +1,61 @@
+name: Windows playtest build
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build and test the game
+        run: |
+          node build.mjs
+          node tests/smoke.cjs
+
+      - name: Copy the game into the desktop app
+        shell: bash
+        run: |
+          mkdir -p desktop/game
+          cp Comet-Garden-Journey.html desktop/game/index.html
+
+      - name: Package Windows .exe
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist:win
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Comet-Garden-Windows
+          path: |
+            desktop/dist/Comet-Garden-Playtest.exe
+            desktop/dist/Comet-Garden-Setup.exe
+
+      - name: Publish to the playtest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="playtest-latest"
+          notes="Latest Windows playtest build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download Comet-Garden-Playtest.exe and run it (no install needed)."
+          gh release delete "$tag" --yes --cleanup-tag || true
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease \
+            --title "Playtest build (${GITHUB_REF_NAME})" --notes "$notes" \
+            desktop/dist/Comet-Garden-Playtest.exe desktop/dist/Comet-Garden-Setup.exe

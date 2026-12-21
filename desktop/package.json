@@ -1,0 +1,24 @@
+{
+  "name": "comet-garden",
+  "productName": "Comet Garden",
+  "version": "0.1.0",
+  "description": "Comet Garden desktop build for playtesting",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.cometgarden.game",
+    "productName": "Comet Garden",
+    "files": ["main.js", "game/**"],
+    "directories": { "output": "dist" },
+    "portable": { "artifactName": "Comet-Garden-Playtest.exe" },
+    "nsis": { "artifactName": "Comet-Garden-Setup.exe", "oneClick": true }
+  }
+}

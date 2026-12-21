@@ -30,3 +30,20 @@ Use a separate branch or worktree for each task. Keep the generated HTML out of 
 For a new image, add its PNG and a matching placeholder to the images object in src/game.html. Check that any sprite sheet dimensions and menu hit areas still match. For save changes, test an existing journey as well as a fresh slot.
 
 The initial import reproduces the version 4 standalone file with SHA-256 `cb4944f1e4b04df028e927a606cfa1b2be0f3e6cddd5e11420fcd7c2e57ce583`.
+
+## Windows playtest build
+
+`desktop/` wraps the built game in Electron. The **Windows playtest build** workflow
+(`.github/workflows/windows-build.yml`) runs on every push to `main` or a `claude/**`
+branch, and can be started by hand from the Actions tab. It builds and smoke-tests the
+game, packages it, and publishes two files to the `playtest-latest` pre-release
+(also kept as a workflow artifact):
+
+- `Comet-Garden-Playtest.exe`: portable, just run it.
+- `Comet-Garden-Setup.exe`: one-click installer with a Start menu shortcut.
+
+Saves live in the app's own storage, separate from any browser saves. F11 toggles
+fullscreen; F12 opens dev tools.
+
+To run it locally: `node build.mjs`, copy `Comet-Garden-Journey.html` to
+`desktop/game/index.html`, then `cd desktop && npm install && npm start`.
