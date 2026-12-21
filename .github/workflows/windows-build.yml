@@ -8,8 +8,9 @@ on:
 permissions:
   contents: write
 
-# Every run publishes to the same playtest-latest release, so runs wait their turn
-# and are never cancelled midway through publishing.
+# Every run publishes to the same playtest-latest release, so runs take turns and a
+# running build is never cancelled. GitHub keeps only the newest queued run, so
+# pushes that land during a build are folded into the next one.
 concurrency:
   group: windows-playtest-build
   cancel-in-progress: false
@@ -29,7 +30,8 @@ jobs:
             "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" src-checkout
           cd src-checkout
           # Build exactly the commit that triggered this run, and drop the token from the clone.
-          git fetch --depth 1 origin "$GITHUB_SHA" && git checkout --detach "$GITHUB_SHA"
+          git fetch --depth 1 origin "$GITHUB_SHA"
+          git checkout --detach "$GITHUB_SHA"
           git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git log -1 --oneline
           cd ..
@@ -75,9 +77,16 @@ jobs:
         run: |
           tag="playtest-latest"
           notes="Latest Windows playtest build of ${GITHUB_REF_NAME} at ${GITHUB_SHA::7}. Download Comet-Garden-Playtest.exe and run it (no install needed)."
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release delete "$tag" --yes --cleanup-tag
+          files="desktop/dist/Comet-Garden-Playtest.exe desktop/dist/Comet-Garden-Setup.exe"
+          # Point the tag at the commit that was built (plain git handles this repo's SHA-256 IDs).
+          git tag -f "$tag" "$GITHUB_SHA"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/$tag"
+          # Replace files in place, so the previous build stays downloadable if anything fails.
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" $files --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$tag" --prerelease --title "Playtest build (${GITHUB_REF_NAME})" \
+              --notes "$notes" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" --verify-tag --prerelease --title "Playtest build (${GITHUB_REF_NAME})" \
+              --notes "$notes" --repo "$GITHUB_REPOSITORY" $files
           fi
-          gh release create "$tag" --target "$GITHUB_REF_NAME" --prerelease \
-            --title "Playtest build (${GITHUB_REF_NAME})" --notes "$notes" \
-            desktop/dist/Comet-Garden-Playtest.exe desktop/dist/Comet-Garden-Setup.exe
