@@ -89,6 +89,7 @@ approach({x:elder.x,y:elder.y+32});key('e');check(!panel.hidden&&s.words?.oolu,'
 check(s.words.oolu&&lexicon().includes('oolu'),'lexicon');tardis.forEach((o,j)=>[o.x,o.y]=home[j])
 s.air=50;s.x=spring.x;s.y=spring.y+52;tick(.5);check(s.air>50,'spring air')
 for(let n=0;n<200;n++)tick(.05);check(tardis.every(o=>!inZone(o)||!blocked(o.x,o.y)),'tardis stay clear')
+for(let o of tardis)o.x=o.y=5000
 approach(trailTo(''));check(!s.zone&&panel.hidden,'back to camp')
 for(let z of ['glacier','wreck']){approach(trailTo(z));check(s.zone===z,z);let o=nodes.find(o=>o.z===z&&o.k!=='Trail'&&o.k!=='Tardi');approach(trailTo(''));check(!s.zone,'from '+z)}
 approach(trailTo('wreck'));approach(cache);check(panel.hidden&&s.seen.cache,'hold empty')
