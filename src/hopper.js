@@ -1,30 +1,34 @@
 // The Hopper: the small lander that survived the crash, parked at camp. It starts wrecked and is repaired one
 // step at a time (s.hop = steps done). Each step changes how it looks: the art is the Hopper sprite with damage
 // painted over it, and every repair paints part of that damage away. All six steps done = s.won (launch ready).
-// Requirements are placeholders until Nick sets the real ones.
+// Costs from the demo review (Nick, 2026-12-22): each repair sends the player to one part of the game.
+// [name, text, items, research, extra] · extra: bur = a restored Mossburrow burrow, meals = different meals carried.
 const hopSteps=[
  ['Dig it out','Clear the snow drift and loose debris off the landing legs.',{}],
  ['Patch the hull','Rivet salvaged plates over the three hull breaches.',{Scrap:4},'hull'],
- ['Rebuild the fin','Straighten the torn stabiliser fin and weld it back on.',{Scrap:3,Crystal:1}],
- ['Install the power core','Slot a core into the engine bay. Lights, heat and thrust.',{Core:1}],
- ['Seal the canopy','Fuse crystal glass into the cracked cockpit window.',{Crystal:2,Ice:1}],
- ['Load supplies','Two Frostberries for the trip. One for you, one for science.',{Berry:2}]
+ ['Rebuild the fin','Straighten the torn stabiliser fin and weld a prism-glass brace into it.',{Scrap:3,Prism:1}],
+ ['Install the power core','Slot a core into the engine bay, with two power cells to start it. Lights, heat and thrust.',{Core:1,Battery:2}],
+ ['Seal the canopy','Fuse crystal glass into the cracked cockpit window, heated in Mossburrow’s restored spring.',{Crystal:2,Ice:1},null,{bur:'spring'}],
+ ['Load supplies','Three different meals for the trip, and the star chart piece to plot a route home.',{Chart:1},null,{meals:3}]
 ]
 function hopDone(){if(s.won)s.hop=hopSteps.length;return s.hop||0}
-function hopReady(i){let st=hopSteps[i];return st&&(!st[3]||s.res?.[st[3]])&&Object.entries(st[2]).every(([k,n])=>s[k]>=n)}
-function hopNeeds(i){let st=hopSteps[i];return [...(st[3]&&!s.res?.[st[3]]?['research the Hopper hull study at the lab']:[]),...Object.entries(st[2]).filter(([k,n])=>s[k]<n).map(([k,n])=>(n-(s[k]||0))+' more '+k.toLowerCase())].join(', ')}
+const hopMeals=['Stew','Broth','Roast','Tart','Jam']
+function hopExtraOk(x){return !x||(!x.bur||burDone(x.bur))&&(!x.meals||hopMeals.filter(k=>s[k]>0).length>=x.meals)}
+function hopReady(i){let st=hopSteps[i];return st&&(!st[3]||s.res?.[st[3]])&&Object.entries(st[2]).every(([k,n])=>s[k]>=n)&&hopExtraOk(st[4])}
+function hopNeeds(i){let st=hopSteps[i];return [...(st[3]&&!s.res?.[st[3]]?['research the Hopper hull study at the lab']:[]),...Object.entries(st[2]).filter(([k,n])=>(s[k]||0)<n).map(([k,n])=>k==='Chart'?'the star chart piece (follow the story letters)':(n-(s[k]||0))+' more '+(itemNames[k]||k).toLowerCase()),...(st[4]?.bur&&!burDone(st[4].bur)?['restore Mossburrow’s spring basin']:[]),...(st[4]?.meals&&hopMeals.filter(k=>s[k]>0).length<st[4].meals?[st[4].meals+' different meals from the galley (stew, broth, roast, tart, jam)']:[])].join(', ')}
 function hopperMenu(){
  let n=hopDone()
- if(s.won)return openBox('✦  Hopper','Fuelled, sealed and ready. P.I.P. is already strapped in.',[['Launch',startLaunch],['Not yet']])
- let list=hopSteps.map(([name,,cost,res],i)=>'<div class="hopstep '+(i<n?'done':i===n?'next':'')+'">'+(i<n?'✓ ':i===n?'▸ ':'· ')+name+(i>=n?' <small>'+[...(res?['hull study']:[]),...Object.entries(cost).map(([k,v])=>v+' '+k.toLowerCase())].join(' + ')+'</small>':'')+'</div>').join('')
+ if(s.won)return openBox('✦  Hopper','Fuelled, sealed and ready. P.I.P. is already strapped in.',[['Launch',launchOrFarewell],['Not yet']])
+ let list=hopSteps.map(([name,,cost,res,x],i)=>'<div class="hopstep '+(i<n?'done':i===n?'next':'')+'">'+(i<n?'✓ ':i===n?'▸ ':'· ')+name+(i>=n?' <small>'+[...(res?['hull study']:[]),...Object.entries(cost).map(([k,v])=>k==='Chart'?'star chart piece':v+' '+(itemNames[k]||k).toLowerCase()),...(x?.bur?['spring basin restored']:[]),...(x?.meals?[x.meals+' different meals']:[])].join(' + ')+'</small>':'')+'</div>').join('')
  let st=hopSteps[n],ok=hopReady(n)
  openBox('Hopper repairs · '+n+' / '+hopSteps.length,list+'<br>'+st[1]+(ok?'':'<br><span class="need">Still needed · '+hopNeeds(n)+'</span>'),[...(ok?[[st[0],()=>repairHopper(n)]]:[]),['Back']])
 }
 function repairHopper(i){
  if(hopDone()!==i||!hopReady(i))return
  for(let [k,v] of Object.entries(hopSteps[i][2]))s[k]-=v
+ if(hopSteps[i][4]?.meals){let left=hopSteps[i][4].meals;for(let k of hopMeals)if(left&&s[k]>0){s[k]--;left--}}
  s.hop=i+1;hopFx=tm;hopArt={}
- if(s.hop===hopSteps.length){s.won=true;save();return openBox('✦  Hopper online','P.I.P. • “Two berries aboard. One for you, one for scientific observation.”<br><br>The Hopper is repaired and fuelled. Ready for liftoff?',[['Launch',startLaunch],['Keep gardening']])}
+ if(s.hop===hopSteps.length){s.won=true;save();return openBox('✦  Hopper online','P.I.P. • “Three meals aboard, and the old star chart is plugged into the nav computer. I can see a route!”<br><br>The Hopper is repaired and fuelled. Ready for liftoff?',[['Launch',launchOrFarewell],['Keep gardening']])}
  save();say('Hopper · '+hopSteps[i][0]+' done · '+s.hop+' / '+hopSteps.length);hopperMenu()
 }
 // The tutorial stop at the Hopper: P.I.P. explains it, and digging it out is the first repair.

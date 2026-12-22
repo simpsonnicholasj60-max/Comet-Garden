@@ -12,10 +12,10 @@ const premise=[
  ['MAKE IT HOME','Repair the Hopper, cross from planet to planet, and bring us back to Urath.']
 ]
 const controls=[
- ['W A S D','Move'],['Shift','Run or walk'],['E','Interact · build · enter'],['Q','Ask P.I.P. where to go'],
- ['I','Inventory &amp; equipment'],['C','Crafting'],['1-8','Hotbar · press twice to use'],['Space','Strike with a weapon'],['Left click','Use the held tool or weapon toward the mouse (fire, strike, drill)'],['F','Eat (your first food)'],
- ['M','Wrist map (once repaired)'],['L','Quest log · letters, requests, friends'],['B','Build · move buildings · machines'],['F','Eat'],
- ['J','Field journal'],['K','Lexicon (words T.O.W.E.R. has learned)'],['H','Decorate (inside the habitat)'],['Esc','Pause · field manual']
+ ['W A S D','Move'],['Shift','Run or walk'],['E','Interact · build · enter · talk'],['Left click','Use the held tool or weapon toward the mouse'],['1-8','Hotbar · press twice to use'],
+ ['J','Field journal · your hub for creatures, plants, the lexicon, quest log, inventory and research'],['Esc','Pause · field manual'],
+ ['Controller','Stick moves · A acts · X strikes · Y inventory · LB/RB hotbar · RT uses the held tool · Start pauses · View opens the map'],
+ ['Optional shortcuts','I inventory · C crafting · G equipment · K lexicon · L quest log · M wrist map · B build · F eat · Q ask P.I.P. · Space strike · H decorate the habitat']
 ]
 const guideSteps=[
  {name:'Enter the greenhouse',hint:'Walk to the greenhouse door and press E to step inside.',done:()=>s.inside==='greenhouse',find:()=>nodes[2]},

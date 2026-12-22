@@ -18,6 +18,7 @@ check(reel===2,'continue panel')
 click('Pause');click('‹ Back');click('Auto play')
 while(reel>=0)advanceScene()
 check(panel.className==='sheet brief','briefing');click('Controls ›');click('Begin survival ›')
+ const quiet=()=>{s.seen={...s.seen,open_journal:1,open_lexicon:1,open_machines:1,open_fishing:1,feast:1}};quiet()
 check(s.lesson==='pod'&&!shelterReady()&&panel.hidden,'crash')
 check(s.zone==='wreck'&&s.Seed===0&&s.tower===undefined&&!visibleNode(trailTo('')),'empty start at wreck')
 approach(cache);click('Recover seeds and tools');check(s.Seed===4&&s.tower===0&&s.Drill===1&&s.lesson==='hopper','salvage')
@@ -38,7 +39,7 @@ function approach(o){
  tick(Math.min(.04,Math.abs(delta)/(storm()?60.18:102)))
  delta=(axis==='x'?cx(v):cy(v))-s[axis]
  }
- onkeyup({key:k});check(Math.abs(delta)<.1,'walk '+v)
+ onkeyup({key:k});check(Math.abs(delta)<.1,'walk '+v+' '+panel.hidden+' '+view+' '+JSON.stringify(s.seen)+' '+JSON.stringify(s.met))
  }
  }
  draw();if(o.k){check(near()===o,'interact');key('e')}
@@ -102,13 +103,14 @@ let r2=nodes.find(o=>o.k==='Ruin'&&o.id===2);mark=r2;draw();check(routed(mark)==
 returnToMenu();click('Continue');click('Resume Journey 1');check(s.zone==='wreck','resume in area')
 approach(trailTo(''))
 s.Core=1;s.Berry=2;s.Scrap=7;s.Crystal=3;s.Ice=1;delete s.res.hull;approach(nodes[1]);check(!s.won&&!panel.hidden&&hopDone()===1,'hull needed');click('Back');s.res.hull=true;key('e')
-for(let st of hopSteps.slice(1))click(st[0]);check(hopDone()===6&&s.won,'hopper repaired');click('Keep gardening');check(s.won,'hopper')
+click(hopSteps[1][0]);check(hopDone()===2&&!hopReady(2),'fin needs a prism');s.Prism=1;s.Battery=2;s.Chart=1;s.Stew=1;s.Broth=1;s.Roast=1;s.bur={spring:true};closeView();key('e')
+for(let st of hopSteps.slice(2))click(st[0]);check(!s.Chart&&!s.Stew&&!s.Roast,'supplies loaded');check(hopDone()===6&&s.won,'hopper repaired');click('Keep gardening');check(s.won,'hopper')
 tick(.01);check(!guideActive()&&panel.hidden,'still done')
 key('Escape');click('Field manual');click('Controls');click('Back');closeView()
 key('Escape');click('Replay intro');click('End replay');check(s.plots[2]===-1,'replay')
-key('Escape');returnToMenu();click('New Journey');click('Begin journey');click('Skip intro');check(s.lesson==='pod','skip')
+key('Escape');returnToMenu();click('New Journey');click('Begin journey');click('Skip intro');check(s.lesson==='pod','skip');quiet()
 let legacy=fresh();legacy.Berry=15
-let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&&s.Berry===15&&reel<0,'legacy')
+let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&&s.Berry===15&&reel<0,'legacy');quiet()
 
 
 
@@ -120,7 +122,7 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  for(let o of tardis)o.x=o.y=5000
  Object.assign(s,{tower:1,Ice:3,zone:'village',x:board.x,y:board.y});resetFoes()
  action(board);click('Accept · Ice for the spring');click('Complete · Ice for the spring');check(s.quests.spring==='done'&&s.Salve===1&&s.words['hhsu-ka'],'quest done')
- click('…what was that?');check(s.raid==='on'&&s.Spear===1&&hotbar().includes('Spear')&&foes.length===4,'raid');click('Take the spear')
+ click('…what was that?');check(s.raid==='warned','raid warning');click('Back to the stone');closeView();dayTick();s.t+=dayLen;dayTick();check(s.raid==='due','raid due '+s.raid+' '+s.dayNo+' '+teaching());closeView();storyTick();check(s.raid==='on'&&s.Spear===1&&hotbar().includes('Spear')&&foes.length===4,'raid');click('Take the spear')
  for(let f of [...foes])for(let n=0;n<4&&f.hp>0;n++){f.x=s.x;f.y=s.y+30;swing=0;s.sta=100;side=up=false;key(' ')}
  check(s.raid==='done'&&!panel.hidden&&s.Shard===4&&s.quests.hollow==='on','raid over');click('Into the hollow, then')
  for(let o of tardis)o.x=o.y=5000
@@ -165,7 +167,20 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  atlas();check(view==='journal','field journal');click('🌱 Plants');check(journalTab==='flora','plants page');lexiconScreen();check(journalTab==='lexicon'&&vocab().length>=35,'lexicon '+vocab().length);closeView()
  s.Stew=2;s.Ice=3;s.inside=true;chest('','fridge');click('Store Stew');check(s.fridge.Stew===2&&!s.Stew,'fridge food');check(!panel.querySelectorAll('button').some(b=>(b.title||'')==='Store Ice'),'fridge no ice');closeView();s.inside=false
  startLaunch();check(launch&&s.launched,'launch');for(let n=0;n<330&&launch;n++)launchStep(.05);check(!launch&&view==='starmap'&&!panel.hidden,'star map')
- click('Mycelis · locked');click('‹ Back to Cryvora');check(panel.hidden&&!s.zone,'back from star map')
+ const txt=()=>[...panel.querySelectorAll('*')].map(e=>e.textContent||'').join(' ');check(txt().includes('YOUR TIME ON CRYVORA'),'recap');click('See the star chart ›');check(txt().includes('Your next stop'),'mycelis teaser')
+ click('Ferron');check(txt().includes('forges'),'ferron teaser');click('END OF THE DEMO · WHAT COMES NEXT ›');check(txt().includes('THANK YOU FOR PLAYING'),'last message');click('‹ Star chart')
+ click('‹ Back to Cryvora');check(panel.hidden&&!s.zone,'back from star map')
+ // Farewell before launch, once
+ s.bye=false;closeView();launchOrFarewell();check(farewellOn&&fareActors().length===5,'farewell gathers');farewellBoxes();click('›');for(let i=0;i<5;i++)click('›');click('Launch');check(launch&&s.bye&&!farewellOn,'farewell launch');launch=null;closeView()
+ // Restored burrows and the feast draw, and the villagers gather
+ s.bur={spring:true,garden:true,market:true,guard:true,hall:true};Object.assign(s,{zone:'village',inside:false});s.seen.feast=false;s.feastDay=dayNo();s.t=Math.floor(s.t/dayLen)*dayLen+dayLen*.8;feastTick();check(!panel.hidden&&txt().includes('Join them'),'feast scene '+[feastNow(),panel.hidden,placing,s.inside,s.zone,txt().slice(0,80)]);closeView()
+ let vg=tardis.filter(o=>o.z==='village');check(vg.every(o=>Math.hypot(o.x-feastFire.x,o.y-feastFire.y)<130),'feast ring');check(restoreLights().length>=7,'restored lights');s.feastDay=null;s.t=Math.floor(s.t/dayLen)*dayLen+dayLen*.2;draw();check(shapeBlock(stall2At.x,stall2At.y-22),'stall blocks')
+ // Systems unlock one at a time
+ let sm=s.met;s.met={};s.seen.journal=false;check(!unlocked('journal'),'journal locked');s.met={tardi:1};check(unlocked('journal'),'journal open');s.met=sm
+ // Controller: A presses the highlighted button in a menu
+ let pressed=0;openBox('Pad test','',[['One',()=>{pressed=1}]]);let btn=[{pressed:false,value:0}];let gp={connected:true,axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
+ navigator.getGamepads=()=>[gp];padTick(.016);gp.buttons[0].pressed=true;padTick(.016);check(pressed===1,'pad A');gp.buttons[0].pressed=false;padTick(.016);closeView()
+ gp.axes[0]=1;padTick(.016);check(keys.d,'pad move');gp.axes[0]=0;padTick(.016);check(!keys.d,'pad stop');navigator.getGamepads=()=>[]
  draw();report('PASS '+logs.join(' '))
  }catch(e){report(logs.join(' ')+' ERROR '+e.stack)}
 },200)

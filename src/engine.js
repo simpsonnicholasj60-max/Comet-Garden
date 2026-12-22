@@ -1,3 +1,5 @@
+// The demo build: Cryvora only. Held-back content (Deep Hollow 4-5, weekly big jobs) stays in the code for the full game.
+const DEMO=true
 const dayLen=480 // one Cryvora day in seconds (8 minutes). Each day starts at 06:00; night peaks at midnight.
 function dayFrac(){return (s.t%dayLen+dayLen)%dayLen/dayLen}
 function dayNo(){return Math.floor(s.t/dayLen)}

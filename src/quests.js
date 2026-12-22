@@ -24,10 +24,17 @@ const stallPool=[
 function stallToday(){let d=dayNo(),out=[];for(let k=0;k<3;k++)out.push(stallPool[(d*7+k*4)%stallPool.length]);return out}
 const canPay=cost=>Object.entries(cost).every(([k,n])=>(s[k]||0)>=n)
 const pay=cost=>{for(let [k,n] of Object.entries(cost))s[k]-=n}
-function openMarket(notice=''){
+// The stall is split into tabs (demo review): seeds, selling produce for materials, and special goods.
+let marketTab='seeds'
+function tradeTab(name){let get=name.split('→ ')[1]||'';return /seed|spore/.test(get)?'seeds':/moss cake|salve|core|pylon|power cell/.test(get)?'special':'sell'}
+function openMarket(notice='',tab=marketTab){
+ if(typeof notice!=='string')notice=''
+ marketTab=tab
  let kesh=s.words?.kesh?'“Kesh?” (swap?)':'“Kesh? Kesh?”'
- openBox('Market stall',(notice?'<b>'+notice+'</b><br><br>':'')+speech()+'<br>The market keeper spreads out moss cakes, salves in little shell jars and polished crystals, then hums '+kesh+'<br><br><small>You have · '+['Scrap','Crystal','Berry','Shard'].map(k=>(s[k]||0)+' '+(itemNames[k]||k).toLowerCase()).join(' · ')+'</small>',
- [...[...(burDone('market')?stallToday():[]),...trades].map(([name,cost,give])=>[(canPay(cost)?'':'✕ ')+name,()=>{if(!canPay(cost))return openMarket('Not enough to trade for that.');pay(cost);give();s.traded=(s.traded||0)+1;openMarket('Traded · '+name.split('→ ')[1])},tradeSpec(name,cost,give)]),['Leave the stall']])
+ let all=[...trades,...(burDone('market')?stallToday().map(t=>[t[0]+' · second stall',t[1],t[2]]):[])],list=all.filter(([n])=>tradeTab(n)===tab)
+ let tabs=[['seeds','🌱 Seeds'],['sell','⚖ Sell'],['special','✦ Special']]
+ openBox('Market stall',(notice?'<b>'+notice+'</b><br><br>':'')+speech()+'<br>The market keeper spreads out moss cakes, salves in little shell jars and polished crystals, then hums '+kesh+'<br><br>'+tabs.map(([k,n])=>k===tab?'<b>['+n+']</b>':n).join(' · ')+'<br><small>You have · '+['Scrap','Crystal','Berry','Shard'].map(k=>(s[k]||0)+' '+(itemNames[k]||k).toLowerCase()).join(' · ')+'</small>',
+ [...tabs.filter(([k])=>k!==tab).map(([k,n])=>[n+' ›',()=>openMarket('',k)]),...list.map(([name,cost,give])=>[(canPay(cost)?'':'✕ ')+name,()=>{if(!canPay(cost))return openMarket('Not enough to trade for that.');pay(cost);give();s.traded=(s.traded||0)+1;openMarket('Traded · '+name.split('→ ')[1])},tradeSpec(name,cost,give)]),['Leave the stall']])
 }
 const quests=[
  {id:'spring',name:'Ice for the spring',glyph:'⊓◇ ∴⊥ ⌂',text:'The warm spring sinks lower every night. Bring 3 blue ice for the spring keeper.',need:{Ice:3},word:['hhsu-ka','to give, a gift'],prize:['1 healing salve',()=>s.Salve++]},
@@ -57,9 +64,14 @@ function questBoard(notice=''){
  if(r&&!r.accepted&&!r.done&&dayNo()<=r.until)buttons.unshift(['Accept today’s request',()=>{r.accepted=true;s.pin??='req';save();questBoard('Request accepted · see the quest log (L)')}])
  openBox('Quest stone',(notice?'<b>'+notice+'</b><br><br>':'')+requestBoard()+'<br><br>Each finished task is carved with a new word. More words let T.O.W.E.R. read more of the stone.<br><br>'+rows.join('<br>'),[...buttons,['Quest log',()=>questLog()],['Back']])
 }
+// The first favour stirs the shardbacks: the shell guard warns you, and they attack the next morning.
+function raidWarning(){
+ s.raid='warned';s.raidDay=dayNo()+1;save()
+ openBox('A warning','A screech echoes far up the north trail. The villagers go quiet.<br><br>The shell guard scrapes a quick picture into the stone with its spear: four spiny crawlers, and a rising sun. <span class="glyphs">⋔△ ⋔△</span> “Vak!”<br><br>P.I.P. · “Shardbacks. I think it means they’ll come at sunrise. Rest up, and come back to Mossburrow tomorrow morning.”',[['Back to the stone',()=>questBoard()]])
+}
 function finishQuest(q){
  if(q.need)pay(q.need)
  s.quests[q.id]='done';q.prize[1]()
  let fresh=addWord(q.word),first=!s.raid&&(q.id==='spring'||q.id==='market')
- openBox('✓ '+q.name,(q.story?q.story+'<br><br>':'')+'Reward · '+q.prize[0]+'.<br><br>T.O.W.E.R. · '+(fresh?'new word':'word confirmed')+' · <b>“'+q.word[0]+'”</b> ≈ '+q.word[1]+'. <small>Lexicon · '+wordCount()+' words.</small>',[[first?'…what was that?':'Back to the stone',first?startRaid:()=>questBoard()]])
+ openBox('✓ '+q.name,(q.story?q.story+'<br><br>':'')+'Reward · '+q.prize[0]+'.<br><br>T.O.W.E.R. · '+(fresh?'new word':'word confirmed')+' · <b>“'+q.word[0]+'”</b> ≈ '+q.word[1]+'. <small>Lexicon · '+wordCount()+' words.</small>',[[first?'…what was that?':'Back to the stone',first?raidWarning:()=>questBoard()]])
 }

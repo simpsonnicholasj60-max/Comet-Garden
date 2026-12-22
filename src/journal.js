@@ -19,7 +19,7 @@ const species=[
  ['spit','Ice spitter','Deep Hollow, levels 1 to 5',['foes2',336,40,0,0,56,40],
   'Frost moths and meltwater, sucked from the cave walls.',
   'No language. It hisses before it spits ice.'],
- ['burrow','Burrower','Deep Hollow, levels 2 to 5',['foes2',336,40,224,0,56,40],
+ ['burrow','Burrower','Deep Hollow, levels 2 and 3',['foes2',336,40,224,0,56,40],
   'Anything that walks over its tunnel.',
   'No language. You hear it scratching under the snow.'],
  ['Frostfin','Frostfin','The fishing hole on Glimmer Glacier',['goods',720,48,336,0,48,48],

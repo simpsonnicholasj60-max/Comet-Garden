@@ -38,9 +38,10 @@ const friends={
 }
 const giftable=k=>!(k in wearSlot)&&!['Pylon','Battery','Core','Sprinkler','Rod','Chip','Chart','Water'].includes(k)&&!seedCrop[k]&&k!=='Seed'
 function fp(n){return s.fr?.[n]||0}
-function hearts(n){return Math.min(5,Math.floor(fp(n)/250))}
+// 125 points a heart (was 250): the demo review halved the time to five hearts.
+function hearts(n){return Math.min(5,Math.floor(fp(n)/125))}
 function heartStr(n){let h=hearts(n);return '<span class="hearts">'+'♥'.repeat(h)+'♡'.repeat(5-h)+'</span>'}
-function addFr(n,v){if(!friends[n])return;s.fr??={};let before=hearts(n);s.fr[n]=Math.max(0,Math.min(1250,fp(n)+v));if(hearts(n)>before)say(n+' · '+'♥'.repeat(hearts(n))+' friendship '+hearts(n)+'/5')}
+function addFr(n,v){if(!friends[n])return;s.fr??={};let before=hearts(n);s.fr[n]=Math.max(0,Math.min(625,fp(n)+v));if(hearts(n)>before)say(n+' · '+'♥'.repeat(hearts(n))+' friendship '+hearts(n)+'/5')}
 function giftValue(n,k){let f=friends[n];return f.love.includes(k)?80:f.like.includes(k)?45:20}
 function giveGift(o){
  let list=allItems.filter(k=>s[k]>0&&giftable(k))
@@ -67,7 +68,7 @@ const letters=[
  {id:'coldfeet',from:'Shell guard',name:'The guard’s cold feet',cond:()=>s.raid==='done'&&s.story?.light==='done',text:'The guard’s pebble shows a blizzard and a shivering tardigrade. P.I.P. · “Standing watch in a blizzard sounds miserable. Bring it two emberpods while the storm is blowing.”',goal:'Bring the shell guard 2 emberpods during a blizzard',need:{Emberpod:2},when:()=>storm(),whenText:'Come back while a blizzard is blowing.',prize:['warm boot lining · full speed through blizzards',()=>{s.perk.boots=true}]},
  {id:'dreams',from:'P.I.P.',name:'What P.I.P. dreams about',cond:()=>dayNo()>=3&&s.story?.neighbors==='done',text:'P.I.P. · “Can I tell you something? When I power down at night, I see pictures. Old ones. I think a memory chip shook loose in the crash. It would be in the wreck, at Wreck Ridge.”',goal:'Find P.I.P.’s memory chip at Wreck Ridge',check:()=>s.Chip>0,done:()=>{s.Chip=0},prize:['a radar pylon and 2 power cells',()=>{s.Pylon++;s.Battery+=2}],story:'P.I.P. clicks the chip into place and goes quiet for a long moment.<br><br>P.I.P. · “It’s the day we launched. You waved at the camera. I… thank you.”'},
  {id:'masterpiece',from:'Crystal carver',name:'The carver’s masterpiece',cond:()=>s.story?.light==='done',text:'The pebble is carved so finely it looks like lace. P.I.P. · “The carver wants five crystals for something big. It says to come back two days after.”',goal:'Bring the crystal carver 5 crystals',need:{Crystal:5},wait:2,prize:['a crystal statue in the village and a prism',()=>s.Prism++]},
- {id:'feast',from:'Elder Oolu',name:'The first feast',cond:()=>s.story?.warm==='done'&&s.story?.masterpiece==='done',text:'The elder’s pebble shows every villager around a fire. P.I.P. · “A feast! Bring three different meals: stew, broth, roast, tart or jam.”',goal:'Bring the elder 3 different meals',meals:3,prize:['a village feast · friendship with everyone · 2 starmelon seeds',()=>{s.MelonSeed+=2;for(let n of friendNames)addFr(n,100);s.feastDay=dayNo()}],story:'That night Mossburrow lights every lamp. The little ones tumble in the snow, the elder hums the long story of the village, and someone keeps passing you moss cakes.<br><br>P.I.P. · “Best night on Cryvora so far.”'},
+ {id:'feast',from:'Elder Oolu',name:'The first feast',cond:()=>s.story?.warm==='done'&&s.story?.masterpiece==='done',text:'The elder’s pebble shows every villager around a fire. P.I.P. · “A feast! Bring three different meals: stew, broth, roast, tart or jam.”',goal:'Bring the elder 3 different meals',meals:3,prize:['a village feast · friendship with everyone · 2 starmelon seeds',()=>{s.MelonSeed+=2;for(let n of friendNames)addFr(n,100);s.feastDay=dayNo()}],story:'The elder’s eyes crinkle. When the sun goes down tonight, Mossburrow will light every lamp for you.<br><br>P.I.P. · “A feast! Let’s be in the village this evening.”'},
  {id:'shipbefore',from:'Elder Oolu',name:'A ship before ours',cond:()=>s.bur?.hall===true,text:'The elder’s pebble shows a long ship, falling, and a trail of marks across the glacier. P.I.P. · “Somebody crashed here before us. The marks start at the far edge of Glimmer Glacier.”',goal:'Follow the marks on Glimmer Glacier',check:()=>s.Chart>0,prize:['a star chart piece',()=>{}],story:'Under the snow, a buckled hatch with a faded emblem. Inside, wrapped in foil, is part of a star chart.<br><br>P.I.P. · “It shows a route off Cryvora. Not all of it… but it’s a start.”'}
 ]
 function letterFor(id){return letters.find(l=>l.id===id)}
@@ -115,7 +116,7 @@ const burrows=[
  {id:'spring',name:'Spring basin',need:{Ice:10,Emberpod:3,Crystal:5},effect:'The spring rises and the whole village refills your O₂'},
  {id:'garden',name:'Garden',crops:true,effect:'The gardener grows crops in the village and shares 2 every morning'},
  {id:'market',name:'Market',need:{Scrap:10,Meal:3,Starmelon:1},effect:'A second stall with new stock every day'},
- {id:'guard',name:'Guard post',need:{Crystal:8,Battery:5},effect:'The guards open the deep tunnels: Deep Hollow levels 4 and 5 and the treasure room'},
+ {id:'guard',name:'Guard post',need:{Crystal:8,Battery:5},effect:DEMO?'The guard post is lit, and the guards leave 2 power cells and 2 hive shards at your door every morning':'The guards open the deep tunnels: Deep Hollow levels 4 and 5 and the treasure room'},
  {id:'hall',name:'Story hall',hall:true,effect:'The elder reads the ruins and reveals the ship that crashed before ours'}
 ]
 const cropKeys=['Berry','Glowcap','Snowroot','Emberpod','Starmelon']
@@ -152,15 +153,22 @@ function villageMorning(d,news,first){
  if(first)return
  if(s.perk.carver){s.Crystal++;news.push('The carver left a crystal on your doorstep.')}
  if(s.perk.tikka){let k=['Seed','GlowSeed','RootSeed','EmberSeed','MelonSeed'][Math.floor(R()*5)];s[k]+=2;news.push('Tikka left 2 '+(itemNames[k]||k).toLowerCase()+' by the door.')}
+ if(DEMO&&burDone('guard')){s.Battery+=2;s.Shard=(s.Shard||0)+2;news.push('The guards left 2 power cells and 2 hive shards at the door.')}
  if(burDone('garden')){let k=cropKeys[Math.floor(R()*5)];s[k]+=2;news.push('The gardener shared 2 '+(itemNames[k]||crops[k].name).toLowerCase()+' from the village garden.')}
- let l=letters.find(l=>!s.story?.[l.id]&&l.cond())
- if(l&&s.tower){s.story??={};s.story[l.id]='mail';news.push('A courier left a carved pebble at the habitat door: “'+l.name+'”. Read it in the quest log (L).')}
+ if(s.raid==='warned'&&d>=(s.raidDay??d)){s.raid='due';news.push('Shardbacks are raiding Mossburrow! The shell guard needs you.')}
+ // one letter a morning, two on some mornings; the ship letter (the star chart piece) always goes first
+ if(s.tower)for(let k=0;k<(R()<.45?2:1);k++){
+  let open=letters.filter(l=>!s.story?.[l.id]&&l.cond()),l=open.find(l=>l.id==='shipbefore')||open[0]
+  if(!l)break
+  s.story??={};s.story[l.id]='mail';news.push('A courier left a carved pebble at the habitat door: “'+l.name+'”. Read it in the quest log (L).')
+ }
  for(let l of letters)if(s.story?.[l.id]==='wait'&&d>=s.waitUntil?.[l.id]){s.story[l.id]='on';news.push(l.from+' says “'+l.name+'” is ready. Go and see!')}
  if(s.seen?.village&&s.tower&&(!s.req||s.req.done||d>s.req.until)){rollRequest(d);news.push('New request on the quest stone in Mossburrow.')}
- if(s.hive==='done'&&(!s.big||s.big.done&&d>=s.big.until||d>s.big.until)){let n=s.big?(s.big.n+1)%bigJobs.length:0;s.big={n,day:d,until:d+7};news.push('Elder Oolu posted a big job for the week: “'+bigJobs[n].name+'”.')}
+ if(!DEMO&&s.hive==='done'&&(!s.big||s.big.done&&d>=s.big.until||d>s.big.until)){let n=s.big?(s.big.n+1)%bigJobs.length:0;s.big={n,day:d,until:d+7};news.push('Elder Oolu posted a big job for the week: “'+bigJobs[n].name+'”.')}
 }
 // Story quests that finish on their own (no hand-in), checked every frame.
 function storyTick(){
+ if(s.raid==='due'&&s.zone==='village'&&panel.hidden&&!teaching()){startRaid();return}
  for(let l of letters)if(s.story?.[l.id]==='on'&&l.check?.()){finishLetter(l);break}
  if(s.req?.kind==='clear'&&s.req.accepted&&!s.req.done&&(s.req.kills||0)>=s.req.n&&panel.hidden){finishRequest()}
 }

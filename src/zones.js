@@ -62,7 +62,7 @@ function zoneBase(z){
 // Solid footprints that follow the art: ellipses [cx,cy,rx,ry] in world pixels, tested at the feet.
 function hutShape([k,x,y]){let [,,w,h]=areaSheet[k];return [x,y-h*.3,w*.44,h*.27]}
 const zoneShapes={village:[...huts.map(hutShape),[656,470,68,30],[670,716,56,22],[1040,374,28,12]],wreck:[[652,362,112,52],[742,318,44,40]]}
-function shapeBlock(x,y){return (zoneShapes[s.zone]||[]).some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<1)}
+function shapeBlock(x,y){return [...(zoneShapes[s.zone]||[]),...restoreShapes()].some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<1)}
 function blockRect(set,a0,a1,b0,b1){for(let a=a0;a<=a1;a++)for(let b=b0;b<=b1;b++)set.add(a+40*b)}
 function zoneGround(){
  for(let z in zones){
@@ -143,7 +143,7 @@ function paintCave(){
 }
 function zoneLandscape(){
  g.drawImage(zoneArt[s.zone],0,0)
- if(s.zone==='village')villageLife()
+ if(s.zone==='village'){villageLife();restoreFx();feastFx()}
  if(s.zone==='village'){
  for(let k=0;k<6;k++){let t=(tm*.3+k/6)%1;g.globalAlpha=.35*(1-t);oval(spring.x-40+k*16+Math.sin(tm+k)*6,spring.y-10-t*60,6+t*10,4+t*6,'#f4f6ff')}
  g.globalAlpha=1
@@ -175,7 +175,7 @@ function travel(o){
  save()
 }
 function airHere(){return s.zone==='village'?burDone('spring')||Math.hypot((s.x-spring.x)/1.9,s.y-spring.y)<60:!s.zone&&dist(nodes[0])<35}
-function zoneLights(){return s.zone==='village'?[...huts.map(([k,x,y])=>[x,y-12]),...villageLamps.map(([x,y])=>[x,y-36])]:s.zone==='cave'?caveCrystals.map(([a,b])=>[a*32+16,b*32+10]):[]}
+function zoneLights(){return s.zone==='village'?[...restoreLights(),...huts.map(([k,x,y])=>[x,y-12]),...villageLamps.map(([x,y])=>[x,y-36])]:s.zone==='cave'?caveCrystals.map(([a,b])=>[a*32+16,b*32+10]):[]}
 function zoneMapColor(o){return ({Trail:W,Tardi:'#ffb08a',Cache:O,Market:'#ffd56b',Board:'#9fe8ff'})[o.k]}
 function openCache(){
  if(s.seen?.cache)return say('The cargo hold is empty now.')

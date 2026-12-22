@@ -5,7 +5,7 @@
 // Below Shardback Hollow (zone 'cave'), s.deep 1-5 is the level you are on (0 = the hollow itself). Levels 1-3 open
 // once the hive is destroyed; 4-5 need the restored guard post. A cleared level stays empty for the rest of the
 // day (s.deepClear[level] = day) and fills up again the next morning. Level 5 has a treasure chest that refills weekly.
-const deepMax=()=>burDone('guard')?5:3
+const deepMax=()=>DEMO?3:burDone('guard')?5:3   // levels 4 and 5 are held back for the full game
 const tunnelAt=[34*32+16,20*32+16],upAt=[20*32+16,21*32+16]
 function deepFoes(n){
  if(s.deepClear?.[n]===dayNo())return []
@@ -63,7 +63,7 @@ const downNode=zoneNode('cave','Tunnel',34,20,{label:'Tunnel down',show:()=>s.hi
  if(s.deep>=3&&!burDone('guard'))return say('The guards have sealed the deeper tunnels · restore Mossburrow’s guard post')
  enterDeep((s.deep||0)+1)}})
 const upNode=zoneNode('cave','Tunnel',20,21,{label:'Climb up',show:()=>s.deep>0,draw:(x,y)=>spotArt('up',x,y,1),act:()=>enterDeep(s.deep-1)})
-const chestNode=zoneNode('cave','Chest',20,7,{label:'Treasure chest',show:()=>s.deep===5,draw:(x,y)=>spotArt(s.chestWeek===Math.floor(dayNo()/7)?'chestOpen':'chest',x,y,1),act:()=>{
+const chestNode=zoneNode('cave','Chest',20,7,{label:'Treasure chest',show:()=>s.deep===deepMax(),draw:(x,y)=>spotArt(s.chestWeek===Math.floor(dayNo()/7)?'chestOpen':'chest',x,y,1),act:()=>{
  let wk=Math.floor(dayNo()/7);if(s.chestWeek===wk)return say('Empty · the Hollow refills it each week')
  if(alive().length)return say('Clear the level first')
  s.chestWeek=wk;s.Core++;s.Crystal+=6;s.Battery+=2;s.MelonSeed+=2;sfx('harvest')
@@ -93,7 +93,7 @@ function buildMachine(k){
  if(blocked(x,y)||wallBlock(x,y)||Object.values(s.mach||{}).some(m=>Math.hypot(m.x-x,m.y-y)<40))return say('No room here · stand somewhere open')
  pay(M.cost);s.mach??={};s.mach[k]={x,y};syncMachines();sfx('craft');save();say(M.name+' built · load it with '+Object.entries(M.in).map(([a,n])=>n+' '+(itemNames[a]||a).toLowerCase()).join(' + '))
 }
-function machineMenuRows(){return s.seen?.village?Object.entries(machineKinds).filter(([k])=>!machineAt(k)).map(([k,M])=>['Build '+M.name.toLowerCase()+' here · '+Object.entries(M.cost).map(([a,n])=>n+' '+a.toLowerCase()).join(' + '),()=>{closeView?.();buildMachine(k)}]):[]}
+function machineMenuRows(){return s.seen?.village&&unlocked('machines')?Object.entries(machineKinds).filter(([k])=>!machineAt(k)).map(([k,M])=>['Build '+M.name.toLowerCase()+' here · '+Object.entries(M.cost).map(([a,n])=>n+' '+a.toLowerCase()).join(' + '),()=>{closeView?.();buildMachine(k)}]):[]}
 function syncMachines(){for(let o of machNodes){let m=machineAt(o.mk);if(m){o.x=m.x;o.y=m.y}}}
 function machinesMorning(d,news){
  let done=[];for(let [k,m] of Object.entries(s.mach||{}))if(m.load&&!m.ready&&d>m.day){m.ready=true;done.push(machineKinds[k].name.toLowerCase())}

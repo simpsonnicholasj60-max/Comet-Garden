@@ -261,7 +261,7 @@ function homeAction(){
  case 'Fridge':return chest('','fridge')
  case 'Bed':return openBox('Sleeping nook','Sleep until the next morning. Watered crops keep growing while you rest.',[['Sleep',()=>{s.t=(Math.floor(s.t/dayLen)+1)*dayLen;s.air=100;if(s.up?.quarters){s.hp=100;s.sta=100}say('Good morning, gardener!')}],['Stay up']])
  case 'Kitchen':{let meals=Object.entries(cooked).filter(([k])=>s[k]>0)
- return openBox('Galley',meals.length?'Cook a harvest into a meal to carry. Meals fill you up more than raw crops, and villagers love them as gifts.':'The pantry is empty. Snowroots, glowcaps, emberpods and starmelons can be cooked.',[...meals.map(([k,m])=>['Cook '+foods[m][0].toLowerCase()+' (1 '+foods[k][0].toLowerCase()+') · +'+foods[m][1]+' food',()=>{s[k]--;s[m]=(s[m]||0)+1;sfx('craft');say(foods[m][0]+' cooked · it’s in your pack')}]),['Back']])}
+ return openBox('Galley',meals.length?'Cook a harvest into a meal to carry. Meals fill you up more than raw crops, and villagers love them as gifts.':'The pantry is empty. Snowroots, glowcaps, emberpods and starmelons can be cooked.',[...meals.map(([k,m])=>['Cook '+foods[m][0].toLowerCase()+' (1 '+foods[k][0].toLowerCase()+') · +'+foods[m][1]+' food',()=>{s[k]--;s[m]=(s[m]||0)+1;guideSeen('cook');sfx('craft');say(foods[m][0]+' cooked · it’s in your pack')}]),['Back']])}
  case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/dayLen)),[['Inventory',inv],['Crafting',craft],['Field journal',atlas],['Back']])
  case 'Terrarium':{
  let crops=Object.values(s.plots)

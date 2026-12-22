@@ -52,20 +52,4 @@ function launchCamp(){
  oval(441,385-18,124*.41,11,'#33407166')
 }
 // The star map from Nick's art: every planet greyed out and locked. This is the end of the demo.
-function starMap(){
- screenArt('starmap',1672,941);view='starmap'
- for(let [name,x,y,r] of [['Mycelis',700,215,104],['Ferron',1000,210,100],['Viridune',1300,205,100],['Cindral',280,458,94],['Urath',558,460,94],['Ignara',843,465,94],['Tempestra',1118,460,94],['Thalassia',1390,460,94]]){
- box(x-r,y-r,r*2,r*2,'',null,'lockedPlanet')
- box(x-30,y-34,60,60,'🔒',null,'lockIcon')
- hit(x-r,y-r,r*2,r*2,name+' · locked',()=>starMapNote(name+' is locked. New routes come in a later version.'))
- }
- box(335,330,150,32,'YOU ARE HERE',null,'hereTag')
- box(482,716,328,152,'',null,'lockedPlanet square')
- box(842,712,270,48,'ROUTE LOCKED',null,'cover')
- box(1185,772,266,68,'🔒  LOCKED',()=>starMapNote('No route can be plotted yet. This is the end of the Comet Garden demo.'),'lockedBtn')
- box(560,876,552,50,'',null,'demoEnd')
- box(560,876,552,50,'END OF THE DEMO · THANKS FOR PLAYING',null,'demoText')
- box(40,876,260,50,'‹ Back to Cryvora',()=>{closeView();s.x=470;s.y=430;say('Back on Cryvora. Keep exploring!')},'close')
- box(1372,876,260,50,'Title screen',()=>{closeView();returnToMenu()},'close')
-}
 function starMapNote(t){let n=panel.querySelector?.('.mapNote');if(n)n.remove?.();box(536,630,600,48,t,null,'mapNote ink')}

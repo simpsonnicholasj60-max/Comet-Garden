@@ -26,7 +26,7 @@ tardi('village','Little one','frost',22,19,{roam:70,scale:.58,kid:true,word:['ti
 tardi('village','Market keeper','peach',23,22,{roam:10,word:['kesh','share, swap'],
  say:'It sits behind its stall of moss cakes and polished stones, tapping each one and humming a price.'})
 tardi('village','Shell guard','stone',28,5,{roam:26,guard:true,scale:1.1,word:['vak','spear, sharp'],
- say:()=>s.raid==='on'?'It braces its spear at the trail mouth. “Vak! Vak!” Clear out the shardbacks!':s.raid==='done'?(s.hive==='done'?'It clacks its claws in a slow rhythm. Even the guard looks relaxed now that the hive is gone.':'It points its spear up the north trail, toward the hollow where the shardbacks nest.'):'It stands watch by the dark trail in the north, a sharpened shell-spear across its back.'})
+ say:()=>s.raid==='warned'||s.raid==='due'?'It points its spear up the north trail, then at the sky. “Vak. Vak.” Get ready: the shardbacks come at sunrise.':s.raid==='on'?'It braces its spear at the trail mouth. “Vak! Vak!” Clear out the shardbacks!':s.raid==='done'?(s.hive==='done'?'It clacks its claws in a slow rhythm. Even the guard looks relaxed now that the hive is gone.':'It points its spear up the north trail, toward the hollow where the shardbacks nest.'):'It stands watch by the dark trail in the north, a sharpened shell-spear across its back.'})
 tardi('village','Gardener','moss',8,19,{roam:40,word:['lumm','grow, sprout'],
  say:'It is patting fresh moss into the snow with its front claws, one tuft at a time.'})
 tardi('village','Gossip','peach',11,16,{roam:0,face:1,word:['ip-ip','news, gossip'],
@@ -50,6 +50,7 @@ function tardiTick(d){
  o.nb=(o.nb??2+R()*8)-d;if(o.bub>0)o.bub-=d
  if(o.nb<=0){o.nb=raid?1+R()*2:5+R()*9;o.bub=2.4;o.say1=raid?'!':o.name==='Gossip'?speech().replace(/<[^>]+>/g,'').slice(0,5):speech().replace(/<[^>]+>/g,'').slice(0,3)}
  if(raid){o.walking=false;o.to=null;continue}
+ if(feastHold(o))continue
  if(near||o.roam===0){o.walking=false;if(near&&Math.abs(s.x-o.x)>8)o.face=Math.sign(s.x-o.x);continue}
  if(o.wait>0){o.wait-=d;o.walking=false;continue}
  if(!o.to){
