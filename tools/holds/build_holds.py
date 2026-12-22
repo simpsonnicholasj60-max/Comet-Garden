@@ -59,24 +59,64 @@ FRAMES = [('carbine', 'front', lambda: posed(pose_rifle.front_rifle)), ('carbine
           ('drill', 'front', lambda: posed(pose_ingame.front_pose)), ('drill', 'side', lambda: posed(pose_ingame.side_pose)),
           ('drill', 'back', lambda: back_pose('drill'))]
 COL = {'front': 0, 'side': 1, 'back': 2}
-CUT = {'front': 258, 'side': 260, 'back': 258}   # rows below hold only the legs (from the walk cycle)
+# Walking: each hold frame is made for each of the 4 walk frames. Above HIP the posed body (made on walk frame 4) is
+# used; from HIP down, that walk frame's own hips and legs (aligned to frame 4 by SHIFT, its hanging gloves taken
+# out), with the posed arms and the item on top. The game draws column view*4+frame at the frame's SHIFT.
+HIP = {'front': 238, 'side': 222, 'back': 238}
+SHIFT = {'front': [(13, 0), (8, 0), (4, 0), (0, 0)], 'side': [(14, 0), (8, 0), (4, 2), (0, 0)], 'back': [(13, 0), (8, 0), (4, 0), (0, 0)]}
+from recolor import load
+gaitf = {}
+for r, view in enumerate(['front', 'side', 'back']):
+    for f in range(4):
+        gait.crop((f * F, r * F, (f + 1) * F, (r + 1) * F)).save('/tmp/q/_g.png')
+        a, al = load('/tmp/q/_g.png'); x = np.zeros((F, F, 4), np.uint8); x[..., :3] = np.clip(a, 0, 255); x[..., 3] = al
+        dx, dy = SHIFT[view][f]; y = np.zeros_like(x)          # align to frame 4: move by -shift
+        y[max(0, -dy):F - max(0, dy), max(0, -dx):F - max(0, dx)] = x[max(0, dy):F - max(0, -dy), max(0, dx):F - max(0, -dx)]
+        gaitf[view, f] = y
+t1g = np.array(Image.open(os.path.join(HERE, '..', '..', 'assets', 'astro_t1.png')).convert('RGB'))
+def grow(m, n):
+    for _ in range(n):
+        b = m.copy(); b[1:] |= m[:-1]; b[:-1] |= m[1:]; b[:, 1:] |= m[:, :-1]; b[:, :-1] |= m[:, 1:]; m = b
+    return m
+def walk_frame(im, imask, view, f):
+    r = ['front', 'side', 'back'].index(view); dx, dy = SHIFT[view][f]
+    g = gaitf[view, f].copy(); base = gaitf[view, 3]
+    gl = t1g[r * F:(r + 1) * F, f * F:(f + 1) * F, 1] > 0
+    gs = np.zeros_like(gl); gs[max(0, -dy):F - max(0, dy), max(0, -dx):F - max(0, dx)] = gl[max(0, dy):F - max(0, -dy), max(0, dx):F - max(0, -dx)]
+    yy = np.arange(F)[:, None] * np.ones((1, F), int)
+    glove = grow(gs & (yy < HIP[view] + 40), 4)
+    # posed pixels: whatever the pose changed from walk frame 4 (arms, hands, the item and the cloth behind them)
+    d = np.abs(im[..., :3].astype(int) - base[..., :3].astype(int)).max(-1)
+    posed = ((im[..., 3] > 0) != (base[..., 3] > 0)) | ((im[..., 3] > 0) & (d > 30)) | imask
+    out = im.copy()
+    low = yy >= HIP[view]
+    out[low] = 0
+    legs = low & (g[..., 3] > 0) & ~glove
+    out[legs] = g[legs]
+    hole = low & glove & (g[..., 3] > 0) & (im[..., 3] > 0); out[hole] = im[hole]
+    top = low & posed & (im[..., 3] > 0) & (yy < HIP[view] + 40); out[top] = im[top]
+    out[imask] = im[imask]
+    return out
 STOPS = np.array([0, .22, .5, .78, 1.0])
-W, H = 3 * F, 2 * F
+W, H = 12 * F, 2 * F
 fixed = np.zeros((H, W, 4), np.uint8); packfix = np.zeros((H, W, 4), np.uint8)
 t1 = np.zeros((H, W, 3), np.uint8); t2 = np.zeros((H, W, 3), np.uint8)
 def tcode(a, mask, ref):
     L = lum(a)[mask]; lo, hi = np.percentile(lum(a)[ref], 1), np.percentile(lum(a)[ref], 99)
     return (1 + np.round(np.clip((L - lo) / (hi - lo + 1e-6), 0, 1) * 254)).astype(np.uint8)
 muzzles = {}
-for row, (item, view, fn) in enumerate(FRAMES):
-    r = 0 if item == 'carbine' else 1; c = COL[view]
-    im, imask = fn()
-    name = f'{item}_{view}'
-    # walking: the game draws the walk frame's legs below CUT, so only the item stays below it here
-    cut = CUT[view]; im[cut:][~imask[cut:]] = 0
+JOBS = []
+for item, view, fn in FRAMES:
+    im0, imask = fn()
+    for f in range(4): JOBS.append((item, view, f, walk_frame(im0, imask, view, f), imask))
+for item, view, f, im, imask in JOBS:
+    r = 0 if item == 'carbine' else 1; c = COL[view] * 4 + f
+    name = f'{item}_{view}{f}'
+    recolor2.BOOT[view + str(f)] = recolor2.BOOT[view]
     g = Image.new('RGBA', (F, F), (0, 255, 0, 255)); g.alpha_composite(Image.fromarray(im, 'RGBA'))
     g.convert('RGB').save(f'/tmp/q/{name}.png')      # the layer code keys out a green background
     recolor2.BOOT[name] = recolor2.BOOT[view]
+    yyn, xxn = np.nonzero(imask)
     if view in recolor2.SEEDS: recolor2.SEEDS[name] = recolor2.SEEDS[view]; recolor2.BOX[name] = recolor2.BOX[view]
     layers.PATCH[name] = layers.PATCH[view]
     a, al, m = layers.layers(name)
@@ -102,14 +142,14 @@ for row, (item, view, fn) in enumerate(FRAMES):
     T2 = np.zeros((F, F, 3), np.uint8)
     if pf.any(): T2[..., 0][pf] = tcode(a, pf, pf)
     t2[ys, xs] = T2
-    yy, xx = np.nonzero(imask)
-    if len(xx):
+    yy, xx = yyn, xxn
+    if f == 3 and len(xx):
         far = xx >= xx.max() - 2 if view != 'back' else xx <= xx.min() + 2
-        muzzles[name] = [int(xx[far].mean()), int(yy[far].mean())]
+        muzzles[f'{item}_{view}'] = [int(xx[far].mean()), int(yy[far].mean())]
     print(name, 'item px', int(imask.sum()), 'fabric', int(fab.sum()), 'accent', int(m['accent'].sum()), 'scarf', int(m['scarf'].sum()))
 out = os.path.join(HERE, '..', '..', 'assets')
 Image.fromarray(fixed, 'RGBA').save(os.path.join(out, 'hold_fixed.png'))
 Image.fromarray(packfix, 'RGBA').save(os.path.join(out, 'hold_pack.png'))
 Image.fromarray(t1, 'RGB').save(os.path.join(out, 'hold_t1.png'))
 Image.fromarray(t2, 'RGB').save(os.path.join(out, 'hold_t2.png'))
-print('muzzles', json.dumps(muzzles), 'cut', json.dumps(CUT))
+print('muzzles', json.dumps(muzzles))

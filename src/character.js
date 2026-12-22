@@ -21,7 +21,7 @@ function rampLut(c){
 }
 let astroData={}
 function astroRead(k){let im=A[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;let b=c.getContext('2d');b.drawImage(im,0,0);let d=b.getImageData(0,0,c.width,c.height);d.width??=im.width;return d}
-// set 'astro': the 4x3 walk sheet; set 'hold': the two-handed holds (tools/holds/build_holds.py), 3x2: front, side, back x carbine, drill.
+// set 'astro': the 4x3 walk sheet; set 'hold': the two-handed holds (tools/holds/build_holds.py), 12x2: front, side, back x 4 walk frames; rows carbine, drill.
 function astroLayers(set='astro'){
  if(astroData[set])return astroData[set]
  let read=astroRead
@@ -115,8 +115,6 @@ function dress(){
  let look=lookOf(s.look)
  badge.style.background='url('+faceURL(look)+') center/cover,#1a2444'
  A.gait=astronaut(look);A.hold=astronaut(look,'hold')
- // legs for walking with a two-handed hold: the walk sheet from just above the hold's cut, without the hanging gloves
- let lg=document.createElement('canvas');lg.width=A.gait.width;lg.height=A.gait.height;let lx=lg.getContext('2d');lx.drawImage(A.gait,0,0);lx.globalCompositeOperation='destination-in';lx.drawImage(A.legs_mask,0,0,lg.width,lg.height);A.legs=lg
 }
 // Suit locker preview: the in-game explorer with the draft colours, cached per combination.
 let lookArt={},flipView=0,helmetOn=false
