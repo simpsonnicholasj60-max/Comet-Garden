@@ -11,7 +11,7 @@ function plantPylon(){
  if(wallBlock(x,y)||underStructure(x,y)||blockedOutside(x,y))return say('No room here · find open ground')
  if(pylonsHere().some(([a,b])=>Math.hypot(x-a,y-b)<60))return say('Too close to another pylon')
  s.Pylon--;s.pylons??={};(s.pylons[areaKey()]??=[]).push([x,y]);s.mapOpen=!!s.Wristmap||s.mapOpen
- say('Radar pylon planted · the map now charts this area and its resources (M)');save()
+ sfx('pylon');say('Radar pylon planted · the map now charts this area and its resources (M)');save()
 }
 function drawPylons(){
  for(let [x,y] of pylonsHere()){

@@ -2,12 +2,15 @@ const slots={Drill:0,Water:2,Core:4,Seed:5,Berry:10,Crystal:13,Scrap:16,Ice:17,S
 // Items from Mossburrow have their own icons in assets/items.png (40px each).
 const extraItems={Spear:0,MossCake:1,Salve:2,Shard:3}
 const kitIcons={Battery:0,Pylon:1,Wristmap:2}
-const itemNames={Battery:'Power cell',Pylon:'Radar pylon',Wristmap:'Wrist map',MossCake:'Moss cake',Salve:'Healing salve',Shard:'Hive shard',Spear:'Shell spear',Drill:'M-1 mining drill',Carbine:'P-7 pulse carbine'}
+// The four new crops and their seed pouches (assets/cropicons.png, tools/crop_art.py).
+const cropIcons={Glowcap:0,Snowroot:1,Emberpod:2,Starmelon:3,GlowSeed:4,RootSeed:5,EmberSeed:6,MelonSeed:7}
+const itemNames={Seed:'Frostberry seeds',GlowSeed:'Glowcap spores',RootSeed:'Snowroot seeds',EmberSeed:'Emberpod seeds',MelonSeed:'Starmelon seeds',Battery:'Power cell',Pylon:'Radar pylon',Wristmap:'Wrist map',MossCake:'Moss cake',Salve:'Healing salve',Shard:'Hive shard',Spear:'Shell spear',Drill:'M-1 mining drill',Carbine:'P-7 pulse carbine'}
 // Concept-art gear (assets/gear.png, made by tools/gear_sheet.py): 104px icon cells along the top row.
 const gearIcons={Drill:0,Carbine:1,TowerBroken:2,TowerPatched:3,Tower:4,Bench:5}
-const details={Battery:'Powers the carbine and drill · 10 shots or 12 drill uses',Pylon:'Use it (hotbar) to plant a radar pylon · reveals the map and resources around it',Wristmap:'M opens the map',Carbine:'Weapon · Space fires a pulse bolt · reaches far',Drill:'Doubles resource yield',Water:'Waters a planted bed',Core:'Powers the Hopper',Seed:'Plant in an empty bed',Berry:'F restores 45 food',Crystal:'Used in power systems',Scrap:'Build equipment',Ice:'Melt into water',Sprinkler:'Waters every bed',Spear:'Weapon · Space strikes',MossCake:'Eat · restores 35 food',Salve:'Use · restores 50 health',Shard:'Trade at the Mossburrow market'}
-const allItems=[...Object.keys(slots).sort((a,b)=>slots[a]-slots[b]),...Object.keys(extraItems),'Carbine','Battery','Pylon']
+const details={Glowcap:'Eat · +20 food and +35 O₂ · grows in 3 min',Snowroot:'Eat · +60 food · stew it in the galley for a full meal · grows in 4 min',Emberpod:'Eat · +15 food, full stamina, and warm through blizzards for a minute · grows in 2½ min',Starmelon:'Eat · +50 food and +40 health · grows in 6 min',GlowSeed:'Plant in an empty greenhouse bed · grows glowcaps',RootSeed:'Plant in an empty greenhouse bed · grows snowroots',EmberSeed:'Plant in an empty greenhouse bed · grows emberpods',MelonSeed:'Plant in an empty greenhouse bed · grows a starmelon',Battery:'Powers the pulse carbine · 10 shots per cell',Pylon:'Use it (hotbar) to plant a radar pylon · reveals the map and resources around it',Wristmap:'M opens the map',Carbine:'Weapon · Space fires a pulse bolt · reaches far',Drill:'Doubles resource yield',Water:'Waters a planted bed',Core:'Powers the Hopper',Seed:'Plant in an empty bed',Berry:'F restores 45 food',Crystal:'Used in power systems',Scrap:'Build equipment',Ice:'Melt into water',Sprinkler:'Waters every bed',Spear:'Weapon · Space strikes',MossCake:'Eat · restores 35 food',Salve:'Use · restores 50 health',Shard:'Trade at the Mossburrow market'}
+const allItems=[...Object.keys(slots).sort((a,b)=>slots[a]-slots[b]),...Object.keys(extraItems),'Carbine','Battery','Pylon',...Object.keys(cropIcons)]
 function itemArt(el,k){
+ if(k in cropIcons)return Object.assign(el.style,{backgroundImage:'url('+images.cropicons+')',backgroundRepeat:'no-repeat',backgroundSize:'800% 100%',backgroundPosition:cropIcons[k]*100/7+'% 0',imageRendering:'pixelated'})
  if(k in kitIcons)return Object.assign(el.style,{backgroundImage:'url('+images.kit+')',backgroundRepeat:'no-repeat',backgroundSize:'400% 100%',backgroundPosition:kitIcons[k]*100/3+'% 0',imageRendering:'pixelated'})
  if(k in gearIcons)return Object.assign(el.style,{backgroundImage:'url('+images.gear+')',backgroundRepeat:'no-repeat',backgroundSize:750/104*100+'% '+338/104*100+'%',backgroundPosition:gearIcons[k]*104/(750-104)*100+'% 0',imageRendering:'pixelated'})
  if(k in extraItems)return Object.assign(el.style,{backgroundImage:'url('+images.items+')',backgroundRepeat:'no-repeat',backgroundSize:'400% 100%',backgroundPosition:extraItems[k]*100/3+'% 0',imageRendering:'pixelated'})
@@ -15,7 +18,7 @@ function itemArt(el,k){
  Object.assign(el.style,{backgroundImage:'url('+images.craft+')',backgroundRepeat:'no-repeat',backgroundSize:1752/ew*100+'% '+897/eh*100+'%',backgroundPosition:sx/(1752-ew)*100+'% '+sy/(897-eh)*100+'%',imageRendering:''})
 }
 function tileArt(k,x,y,w,h){
- if(k in extraItems||k in gearIcons||k in kitIcons){let m=Math.min(w,h);x+=(w-m)/2;y+=(h-m)/2;w=h=m}
+ if(k in extraItems||k in gearIcons||k in kitIcons||k in cropIcons){let m=Math.min(w,h);x+=(w-m)/2;y+=(h-m)/2;w=h=m}
  let e=box(x,y,w,h,'',null,'crop');itemArt(e,k);e.style.pointerEvents='none';return e
 }
 // Tools worn in an equipment slot (Tool, Weapon) leave the bag. s.off lists the ones taken off.
@@ -59,7 +62,7 @@ function artPanel(x,y,sx,sy,w,h){
  Object.assign(e.style,{backgroundImage:'url('+images.craft+')',backgroundSize:1752/w*100+'% '+897/h*100+'%',backgroundPosition:sx/(1752-w)*100+'% '+sy/(897-h)*100+'%'})
  return e
 }
-const bagTabs=[['All',null],['Garden',['Seed','Water','Sprinkler']],['Tools',['Drill','Spear','Carbine','Battery']],['Ores',['Ice','Scrap','Crystal','Shard']],['Food',['Berry','MossCake','Salve','Seed']],['Machines',['Core','Sprinkler','Pylon','Battery']],['Hotbar','hot']]
+const bagTabs=[['All',null],['Garden',['Seed','GlowSeed','RootSeed','EmberSeed','MelonSeed','Water','Sprinkler']],['Tools',['Drill','Spear','Carbine','Battery']],['Ores',['Ice','Scrap','Crystal','Shard']],['Food',['Berry','Glowcap','Snowroot','Emberpod','Starmelon','MossCake','Salve']],['Machines',['Core','Sprinkler','Pylon','Battery']],['Hotbar','hot']]
 function inventoryScreen(slot=equipSel,notice=''){
  guideSeen('craft');equipSel=slot
  liveScreen(1185,897);view='inventory'
@@ -136,15 +139,14 @@ function craftScreen(i=3,notice=''){
  box(400,21,140,48,'× BACK',back,'close')
  box(20,21,230,48,'🎒 INVENTORY (I)',()=>inventoryScreen(),'close')
  let o=-592,[k,q,cost]=recipes[i],built=!multiCraft.includes(k)&&s[k]
- if(!i&&s.built?.[4])q=4
- // eight tabs, drawn over the painted tab strip: sprinkler, water, core, drill, power cell, radar pylon, upgrades, journal/carbine
+ // eight tabs, drawn over the painted tab strip: sprinkler, water, core, drill, power cell, radar pylon, research tree, journal/carbine
  box(o+619,183,518,72,'',null,'cover')
  ;[3,0,1,2,5,6,-1,s.shop?4:-2].forEach((r,j)=>{
- let n=r<0?r===-1?'Upgrades':'Field journal':recipes[r][0],x=o+621+j*64
- let fn=r<0?r===-1?upgrades.bind(null,'Select an upgrade'):atlas:()=>{qty=1;craftScreen(r)}
+ let n=r<0?r===-1?'Research tree':'Field journal':recipes[r][0],x=o+621+j*64
+ let fn=r<0?r===-1?()=>s.lab?labResearch():craftScreen(i,'Build the laboratory to open the research tree.'):atlas:()=>{qty=1;craftScreen(r)}
  hit(x,186,62,66,itemNames[n]||n,fn,'ctab'+(r===i?' active':''))
- if(r>=0)tileArt(n,x+11,189,40,38).style.zIndex=4;else box(x,190,62,36,r===-1?'⚙':'📖',null,'ctabicon')
- box(x,229,62,20,r===-1?'Upgrades':r===-2?'Journal':r===5?'Cell':r===6?'Pylon':n,null,'ctablabel')
+ if(r>=0)tileArt(n,x+11,189,40,38).style.zIndex=4;else box(x,190,62,36,r===-1?'⚗':'📖',null,'ctabicon')
+ box(x,229,62,20,r===-1?'Research':r===-2?'Journal':r===5?'Cell':r===6?'Pylon':n,null,'ctablabel')
  })
  if(i!==3){
  box(o+621,258,506,257,'',null,'ink');tileArt(k,o+774,286,202,166)

@@ -7,7 +7,7 @@ placeInfo.shop=['Workshop',-2,150,[0,0],[-66,-74,66,-6]]
 const shopNode={i:nodes.length,k:'Shop',x:400,y:610,show:()=>s.shopBuild!=null}
 nodes.push(shopNode)
 // Frames in assets/gear.png, row 1: day, night, stage 0, 1, 2 (150x110 each).
-function shopFrame(){if(!s.shop)return 2+Math.min(2,Math.floor((s.shopBuild||0)/(shopTime/3)));return Math.max(0,-Math.cos(s.t/150*6.28))>.45?1:0}
+function shopFrame(){if(!s.shop)return 2+Math.min(2,Math.floor((s.shopBuild||0)/(shopTime/3)));return Math.max(0,-Math.cos(s.t/dayLen*6.28))>.45?1:0}
 function drawShop(x,y,frame=shopFrame()){
  oval(x,y-6,70,10,'#33407155')
  g.imageSmoothingEnabled=false;g.drawImage(A.gear,frame*150,104,150,110,x-75,y-104,150,110)
@@ -29,7 +29,7 @@ function buildShop(){
 }
 function shopAction(){
  if(!s.shop)return say('Workshop · '+Math.floor(100*(s.shopBuild||0)/shopTime)+'% built')
- Object.assign(s,{inside:'shop',x:shopDoor[0],y:shopDoor[1]})
+ Object.assign(s,{inside:'shop',x:shopDoor[0],y:shopDoor[1]});sfx('door')
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=true;mark=walk=null;path=[]
  say('Workshop · E at the workbench to craft');save();draw()
 }

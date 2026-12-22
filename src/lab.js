@@ -18,6 +18,7 @@ const researchTree=[
  ['rations','Field rations','botany','lab','Berry',{Berry:2,Ice:1},'Food drains 30% slower','✿',400,770],
  ['growth','Rapid growth','botany','rations','Berry',{Berry:2,Water:2,Crystal:1},'Greenhouse crops ripen 40% faster','❀',250,720],
  ['orchard','Frost orchard','botany','growth',null,null,'Outdoor crops that survive the cold · coming later','♣',110,640],
+ ['dome','Botanical dome','botany','growth','Berry',{Scrap:6,Crystal:3},'Every greenhouse harvest gives twice as much','❁',140,790],
  ['cleats','Ice cleats','survival','lab','Ice',{Scrap:2,Ice:2},'Boots slot · full speed through blizzards','❄',380,610],
  ['thermal','Thermal lining','survival','cleats','Ice',{Scrap:3,Ice:3,Crystal:1},'Blizzards no longer drain extra oxygen','☀',240,500],
  ['skiff','Snow skiff','survival','thermal',null,null,'Fast travel across the ice fields · coming later','⛷',140,370],
@@ -46,7 +47,7 @@ function labAction(){
  }]]:[]),['Back',()=>labCostOk()||say('P.I.P. · Still needed · '+costLeft(labCost))]])
 }
 function enterLab(){
- Object.assign(s,{inside:'lab',x:labDoor[0],y:labDoor[1]})
+ Object.assign(s,{inside:'lab',x:labDoor[0],y:labDoor[1]});sfx('door')
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=true;mark=walk=null;path=[]
  say('Laboratory · E at the analyzer or the research station')
  save();draw()
@@ -220,7 +221,7 @@ function labStations(){
 function labDraw(){
  roomOpen.hidden=true
  if(!labArt)labPrepare()
- let night=Math.max(0,-Math.cos(s.t/150*6.28)),target=labTarget()
+ let night=Math.max(0,-Math.cos(s.t/dayLen*6.28)),target=labTarget()
  D(0,0,600,340,'#10172f');g.drawImage(labArt,0,0,600,340)
  let things=[[204,labStations],[s.y,()=>hero(s.x,s.y)]]
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]())

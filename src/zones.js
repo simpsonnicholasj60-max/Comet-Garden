@@ -179,6 +179,6 @@ function zoneLights(){return s.zone==='village'?[...huts.map(([k,x,y])=>[x,y-12]
 function zoneMapColor(o){return ({Trail:W,Tardi:'#ffb08a',Cache:O,Market:'#ffd56b',Board:'#9fe8ff'})[o.k]}
 function openCache(){
  if(s.seen?.cache)return say('The cargo hold is empty now.')
- openBox('Ship’s cargo hold','The hold door is buckled, but the straps held. Inside · the seed case (4 Frostberry seeds), your T.O.W.E.R. translator, a mining drill and a dented thermos of soup.<br><br>P.I.P. · “Everything from home that matters. Let’s get it back to the greenhouse.”',[['Take it all',()=>{guideSeen('cache');s.Seed+=4;s.Drill=Math.max(1,s.Drill||0);if(s.tower===undefined)s.tower=0;s.food=Math.min(100,s.food+20);say('Seeds, T.O.W.E.R. and drill recovered · the soup is still warm')}]])
+ openBox('Ship’s cargo hold','The hold door is buckled, but the straps held. Inside · the seed case (4 Frostberry seeds), your T.O.W.E.R. translator, a mining drill and a few power cells.<br><br>P.I.P. · “Everything from home that matters. Let’s get it back to the greenhouse.”',[['Take it all',()=>{guideSeen('cache');s.Seed+=4;s.Drill=Math.max(1,s.Drill||0);if(s.tower===undefined)s.tower=0;say('Seeds, T.O.W.E.R. and drill recovered')}]])
 }
 function fixZone(){if(s.zone&&!zones[s.zone])delete s.zone;if(!s.inside&&s.zone&&zoneBlocks[s.zone]?.has(tile(s.x,s.y))){let t=nodes.find(o=>o.k==='Trail'&&o.z===s.zone);s.x=t.x;s.y=t.y}}

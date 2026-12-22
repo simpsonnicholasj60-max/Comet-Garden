@@ -13,7 +13,7 @@ const premise=[
 ]
 const controls=[
  ['W A S D','Move'],['Shift','Run or walk'],['E','Interact · build · enter'],['Q','Ask P.I.P. where to go'],
- ['I','Inventory &amp; equipment'],['C','Crafting'],['1-8','Hotbar · press twice to use'],['Space','Strike with a weapon'],['Left click','Use the held tool or weapon toward the mouse (fire, strike, drill)'],['F','Eat a Frostberry'],['U','Workshop upgrades'],
+ ['I','Inventory &amp; equipment'],['C','Crafting'],['1-8','Hotbar · press twice to use'],['Space','Strike with a weapon'],['Left click','Use the held tool or weapon toward the mouse (fire, strike, drill)'],['F','Eat (your first food)'],
  ['J','Field journal'],['H','Decorate (inside the habitat)'],['Esc','Pause · field manual']
 ]
 const guideSteps=[
@@ -21,7 +21,7 @@ const guideSteps=[
  {name:'Plant a seed',hint:'Stand beside a raised bed and press E to plant a Frostberry seed.',done:()=>Object.keys(s.plots).length>0},
  {name:'Gather blue ice',hint:'Head outside (striped doorway). Press Q and P.I.P. marks the nearest blue ice. E to collect.',done:()=>s.Ice>0||s.Water>0||Object.values(s.plots).some(v=>v>=0),find:()=>closestOf('Ice')},
  {name:'Water the bed',hint:'Back in the greenhouse, melt ice at the meltwater tank, then press E at the bed to water it.',done:()=>Object.values(s.plots).some(v=>v>=0),find:()=>nodes[2]},
- {name:'Harvest Frostberries',hint:'Frostberries ripen in about 16 seconds. Press E at the ripe bed to harvest berries and new seeds.',done:()=>s.Berry>0||s.seen?.eat,find:()=>nodes[2]},
+ {name:'Harvest Frostberries',hint:'Frostberries ripen in about a minute and a half. Press E at the ripe bed to harvest berries and new seeds.',done:()=>s.Berry>0||s.seen?.eat,find:()=>nodes[2]},
  {name:'Eat to stay alive',hint:'Press F to eat a Frostberry. Each one restores 45 food.',done:()=>s.seen?.eat},
  {name:'Open your inventory',hint:'Press I for your inventory and equipment, or C for the crafting bench. Ice melts into water there.',done:()=>s.seen?.craft},
  {name:'Repair T.O.W.E.R.',hint:()=>(hasTowerCost()?'Press G (or Equipment in the inventory) and repair T.O.W.E.R. in the helmet slot.':'Gather '+costLeft()+' (Q to locate), then press G to repair T.O.W.E.R.'),done:()=>s.tower>=1,find:()=>{let m=Object.keys(towerCost).find(k=>s[k]<towerCost[k]);return m&&closestOf(m)},

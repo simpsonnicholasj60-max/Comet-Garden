@@ -8,7 +8,7 @@ function tardi(z,name,pal,a,b,o={}){
 }
 tardi('village','Elder Oolu','stone',23,10,{roam:0,scale:1.2,elder:true,word:['oolu','elder, the old one'],
  say:'The elder lowers its great head until its mouth-tube almost touches your visor, then hums a long, slow note.',
- gift:['Welcome gift','The elder rolls a moss-wrapped bundle toward you. Inside · 2 Frostberry seeds they must have gathered near our pod.',()=>{s.Seed+=2}]})
+ gift:['Welcome gift','The elder rolls a moss-wrapped bundle toward you. Inside · 2 Frostberry seeds they must have gathered near our pod, and 3 glowing glowcap spores.',()=>{s.Seed+=2;s.GlowSeed+=3}]})
 tardi('village','Moss tender','moss',15,17,{roam:56,word:['mrrb','moss, food'],
  say:'It is grazing on the moss beds, shearing the tips with its mouth-tube. It pushes a clump toward you.',
  food:true})
@@ -77,7 +77,7 @@ function drawTardi(o,alpha=1){
 }
 function speech(){let marks='⊓◇∴⊥⋔△⌂⊔⋈',w='';for(let k=0;k<11;k++)w+=k===4||k===8?' ':marks[Math.floor(R()*marks.length)];return '<span class="glyphs">'+w+'</span>'}
 function talkTardi(o){
- guideSeen('tardi')
+ guideSeen('tardi');sfx('chirp')
  if(o.onTalk?.())return
  let body=speech()+'<br>'+(typeof o.say==='function'?o.say():o.say),buttons=[['Back']]
  if(!s.tower)body+='<br><br>P.I.P. · “Our T.O.W.E.R. is still cracked, so it can’t record a word of this. Repair it from Equipment (G).”'
@@ -108,7 +108,7 @@ function drawBubbles(){
 function villageLife(){
  for(let [k,x,y] of huts){let top=y-(k==='hut'?128:94);for(let j=0;j<4;j++){let t=(tm*.25+j/4+x*.001)%1;g.globalAlpha=.4*(1-t);oval(x+(k==='hut'?-30:18)+Math.sin(tm+j)*4+t*10,top-t*46,3+t*7,2+t*5,'#eef0ff')}}
  g.globalAlpha=1
- let night=Math.max(0,-Math.cos(s.t/150*6.28))
+ let night=Math.max(0,-Math.cos(s.t/dayLen*6.28))
  for(let k=0;k<22;k++){let x=(k*233+Math.sin(tm*.4+k)*40+1280)%1280,y=180+(k*157)%620+Math.cos(tm*.6+k*1.7)*14,a=.35+night*.55+Math.sin(tm*3+k)*.2;D(x,y,2,2,'rgba('+(k%3?'170,255,220,':'255,220,150,')+a+')')}
 }
 function lexicon(){let w=Object.keys(s.words||{});return w.length?'Lexicon · '+w.length+' word'+(w.length>1?'s':'')+' · '+w.map(k=>k+' ≈ '+s.words[k]).join(' · '):''}

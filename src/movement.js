@@ -58,7 +58,7 @@ let delta=Math.hypot(s.x-x,s.y-y);moving=delta>.0001
 if(moving){
 side=Math.abs(dx)>Math.abs(dy)*.95;up=!side&&dy<0;if(dx)face=Math.sign(dx)
 let n=Math.floor(stride/16);stride+=delta
-if(Math.floor(stride/16)!==n){prints.push({x:x+(side?0:n%2?4:-4),y:y+(side?n%2?2:-2:0),t:tm});if(prints.length>32)prints.shift()}
+if(Math.floor(stride/16)!==n){prints.push({x:x+(side?0:n%2?4:-4),y:y+(side?n%2?2:-2:0),t:tm});sfx('step');if(prints.length>32)prints.shift()}
 }else if(walk&&d>0){walk=null;path=[]}
 stamina(d,running&&moving&&!walk)
 if(Math.hypot(px-s.x,py-s.y)>80){px=s.x;py=s.y}

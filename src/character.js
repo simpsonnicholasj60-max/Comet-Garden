@@ -259,6 +259,6 @@ function locker(){
 }
 function atlas(){
  screenArt('journal',1536,1024)
- ;['Garden','Field Journal','Expeditions','Upgrade','Inventory','Settings'].forEach((n,i)=>hit(10,394+48*i,216,47,n,[closeView,back,expedition,upgrades,()=>inventoryScreen(),()=>settings(false)][i]))
+ ;['Garden','Field Journal','Expeditions','Research','Inventory','Settings'].forEach((n,i)=>hit(10,394+48*i,216,47,n,[closeView,back,expedition,()=>s.lab?labResearch():say('Build the laboratory to open the research tree.'),()=>inventoryScreen(),()=>settings(false)][i]))
 }
 function expedition(){if(teaching())return lessonBoard();closeView();if(s.inside)crossDoor(false);mark=nodes[1];say(s.won?'Mycelis route plotted.':'Hopper marked · Bring 2 Frostberries and 1 core.')}

@@ -6,7 +6,11 @@ const trades=[
  ['1 crystal → 2 moss cakes',{Crystal:1},()=>s.MossCake+=2],
  ['3 Frostberries → 1 crystal',{Berry:3},()=>s.Crystal++],
  ['3 hive shards → 1 healing salve',{Shard:3},()=>s.Salve++],
- ['5 hive shards → 2 crystals',{Shard:5},()=>s.Crystal+=2]
+ ['5 hive shards → 2 crystals',{Shard:5},()=>s.Crystal+=2],
+ ['2 crystals → 3 glowcap spores',{Crystal:2},()=>s.GlowSeed+=3],
+ ['3 blue ice → 2 snowroot seeds',{Ice:3},()=>s.RootSeed+=2],
+ ['2 hive shards → 2 emberpod seeds',{Shard:2},()=>s.EmberSeed+=2],
+ ['3 crystals + 3 scrap → 1 starmelon seed',{Crystal:3,Scrap:3},()=>s.MelonSeed++]
 ]
 const canPay=cost=>Object.entries(cost).every(([k,n])=>(s[k]||0)>=n)
 const pay=cost=>{for(let [k,n] of Object.entries(cost))s[k]-=n}

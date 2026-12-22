@@ -27,7 +27,7 @@ function buildHud(){
  })
  hudParts.built=true
 }
-function clockTime(){let m=Math.floor(((s.t%150)/150*24*60+12*60)%(24*60));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function clockTime(){let m=Math.floor(((s.t%dayLen)/dayLen*24*60+12*60)%(24*60));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 // Used-up items leave the hotbar; an item you get again (or for the first time) takes the first empty slot.
 function syncHotbar(){
  let h=hotbar(),seen=hudParts.had
@@ -41,12 +41,12 @@ function hud(){
  for(let k of ['air','food','hp','sta']){let [row,fill,num]=hudParts[k],v=Math.max(0,Math.ceil(s[k]??100));fill.style.width=v+'%';num.textContent=v+'/100';row.className='vit '+k+(v<30&&k!=='sta'||k==='sta'&&s.tired?' low':'')+(k==='hp'&&tm-hurtAt<.4?' hit':'')}
  let h=hotbar(),sig=h.join()
  if(hudParts.sig!==sig){hudParts.sig=sig;h.forEach((k,j)=>{let a=hudParts['art'+j];a.style.backgroundImage='';if(k)itemArt(a,k);hudParts['hot'+j][0].title=k?itemNames[k]||k:'Empty slot'})}
- let night=Math.max(0,-Math.cos(s.t/150*6.28))>.1
+ let night=Math.max(0,-Math.cos(s.t/dayLen*6.28))>.1
  // planet and area, flashing when it changes
  let where=launch?'':(s.inside===true?'Habitat':s.inside==='greenhouse'?'Greenhouse':s.inside==='lab'?'Laboratory':s.inside==='shop'?'Workshop':zoneName())
  if(hudParts.where!==where){hudParts.where=where;hudParts.planet.textContent='CRYVORA';hudParts.area.textContent=where.toUpperCase();hudParts.locEl.className='pill loc';void hudParts.locEl.offsetWidth;hudParts.locEl.className='pill loc flash'}
  hudParts.sky.style.backgroundPosition=(storm()&&s.zone!=='cave'?6:night?5:4)*100/9+'% 0'
- hudParts.day.textContent='DAY '+(1+Math.floor(s.t/150))
+ hudParts.day.textContent='DAY '+(1+Math.floor(s.t/dayLen))
  hudParts.time.textContent=storm()?'BLIZZARD':clockTime()
  h.forEach((k,j)=>{let [b,n]=hudParts['hot'+j];n.textContent=!k?'':k in wearSlot?(s[k]?'✓':''):s[k]||'';b.className=(j===(s.hot??0)?'on ':'')+(k&&s[k]?'':'none')})
 }
@@ -67,8 +67,9 @@ function useHot(k){
  if(k==='Berry')return eat()
  if(k==='Pylon')return plantPylon()
  if(k==='Spear'||k==='Carbine')return strike()
- if(k==='MossCake'){s.MossCake--;s.food=Math.min(100,s.food+35);return say('Moss cake · +35 food')}
+ if(k in foods)return eat(k)
  if(k==='Salve'){if((s.hp??100)>=100)return say('Health is already full.');s.Salve--;s.hp=Math.min(100,(s.hp??100)+50);return say('Healing salve · +50 health')}
  if(k==='Ice'){makeRecipe(0,1);return say('Melted 1 ice into water')}
- say(({Seed:'Plant seeds at a greenhouse bed with E.',Water:'Water a planted greenhouse bed with E.',Core:'Bring the core to the Hopper to power it.',Drill:'Drill equipped · everything you gather is doubled.',Scrap:'Scrap builds equipment. Press C to craft.',Shard:'Hive shards trade at the Mossburrow market.',Sprinkler:'Built into the greenhouse · waters every bed.',Crystal:'Crystals power machines. Press C to craft.'})[k])
+ if(seedCrop[k])return say('Plant '+crops[seedCrop[k]].name.toLowerCase()+' at an empty greenhouse bed with E while it is selected.')
+ say(({Water:'Water a planted greenhouse bed with E.',Core:'Bring the core to the Hopper to power it.',Drill:'Drill equipped · everything you gather is doubled.',Scrap:'Scrap builds equipment. Press C to craft.',Shard:'Hive shards trade at the Mossburrow market.',Sprinkler:'Built into the greenhouse · waters every bed.',Crystal:'Crystals power machines. Press C to craft.'})[k])
 }

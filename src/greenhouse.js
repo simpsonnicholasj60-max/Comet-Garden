@@ -25,23 +25,53 @@ function greenTarget(){
  }
  return hit
 }
+// Crops: Frostberry plus four Cryvora crops (art: tools/crop_art.py). Seeds are items; s.crop[bed] names the crop
+// growing in a bed (Frostberry when unset). grow = seconds from watering to ripe; a Cryvora day is dayLen seconds.
+const crops={
+ Berry:{name:'Frostberry',seed:'Seed',grow:90,yield:3},
+ Emberpod:{name:'Emberpod',seed:'EmberSeed',grow:150,yield:3,row:2},
+ Glowcap:{name:'Glowcap',seed:'GlowSeed',grow:180,yield:3,row:0},
+ Snowroot:{name:'Snowroot',seed:'RootSeed',grow:240,yield:2,row:1},
+ Starmelon:{name:'Starmelon',seed:'MelonSeed',grow:360,yield:1,row:3}}
+const seedCrop=Object.fromEntries(Object.entries(crops).map(([k,c])=>[c.seed,k]))
+function cropOf(i){return s.crop?.[i]||'Berry'}
+function seedsHeld(){return Object.keys(crops).filter(k=>s[crops[k].seed]>0)}
+function timeLeft(n){n=Math.ceil(n);return n<60?n+'s':Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s'}
 function ghVerb(p){
- let v=s.plots[p.id]
- return v===undefined?'Plant seed':v===-1?'Water':v>s.t?'Growing · '+Math.ceil(v-s.t)+'s':'Harvest'
+ let v=s.plots[p.id],n=crops[cropOf(p.id)].name
+ return v===undefined?'Plant seed':v===-1?'Water '+n:v>s.t?n+' · '+timeLeft(v-s.t):'Harvest '+n
 }
 function enterGreenhouse(){
- Object.assign(s,{inside:'greenhouse',x:ghDoor[0],y:ghDoor[1]})
+ Object.assign(s,{inside:'greenhouse',x:ghDoor[0],y:ghDoor[1]});sfx('door')
  if(s.Sprinkler)irrigate()
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=true;mark=walk=null;path=[]
  say('Greenhouse · E beside a bed to plant, water and harvest')
  save();draw()
 }
+function plantCrop(i,k){
+ let c=crops[k];if(!(s[c.seed]>0))return say('No '+c.name.toLowerCase()+' seeds left.')
+ s[c.seed]--;s.crop??={};if(k==='Berry')delete s.crop[i];else s.crop[i]=k
+ s.plots[i]=s.Sprinkler?s.t+growth(i):-1;sfx('plant')
+ say(c.name+' planted'+(s.Sprinkler?' and irrigated · ripe in '+timeLeft(growth(i)):'! Press E again to water.'))
+ if(ghMark===i)ghMark=null
+ save()
+}
 function tend(i){
  let p=s.plots[i]
- if(p===undefined){if(!s.Seed)return say('No seeds · harvest a ripe bed for more.');s.Seed--;s.plots[i]=s.Sprinkler?s.t+growth():-1;say(s.Sprinkler?'Planted and irrigated!':'Planted! Press E again to water.')}
- else if(p===-1){if(!s.Water)return say('No water · melt blue ice at the tank or press C.');s.Water--;s.plots[i]=s.t+growth();ghSplash={i,t:tm};say('Watered • ripe when ready.')}
- else if(p>s.t)return say('Growing • '+Math.ceil(p-s.t)+'s left')
- else{delete s.plots[i];s.Berry+=s.built?.[2]?6:3;s.Seed+=2;say('Harvest • berries and +2 seeds')}
+ if(p===undefined){
+  let have=seedsHeld(),held=seedCrop[hotbar()[s.hot??0]]
+  if(!have.length)return say('No seeds · harvest a ripe bed or trade at the Mossburrow market.')
+  if(have.includes(held)||have.length===1)return plantCrop(i,have.includes(held)?held:have[0])
+  return openBox('Plant a seed','Which crop goes in this bed?<br><small>Tip · select a seed on the hotbar to plant it straight away.</small>',[...have.map(k=>[crops[k].name+' ×'+s[crops[k].seed]+' · '+timeLeft(crops[k].grow*(s.res?.growth?.6:1)),()=>plantCrop(i,k)]),['Back']])
+ }
+ else if(p===-1){if(!s.Water)return say('No water · melt blue ice at the tank or press C.');s.Water--;s.plots[i]=s.t+growth(i);ghSplash={i,t:tm};sfx('water');say('Watered • ripe in '+timeLeft(growth(i))+'.')}
+ else if(p>s.t)return say(crops[cropOf(i)].name+' growing • '+timeLeft(p-s.t)+' left')
+ else{
+  let k=cropOf(i),c=crops[k],n=c.yield*(s.res?.dome?2:1)
+  delete s.plots[i];if(s.crop)delete s.crop[i]
+  s[k]+=n;s[c.seed]+=2;sfx('harvest')
+  say('Harvest • '+n+' '+(itemNames[k]||c.name).toLowerCase()+' and +2 seeds')
+ }
  if(ghMark===i)ghMark=null
  save()
 }
@@ -49,7 +79,7 @@ function greenAction(){
  let o=greenTarget()
  if(o==='Exit')return crossDoor(false)
  if(o==='Tank'){
- let per=s.built?.[4]?4:2
+ let per=2
  if(!s.Ice)return openBox('Meltwater tank','Water '+s.Water+'<br><br>No blue ice to melt. Gather it outside on Cryvora.',[['Back']])
  return openBox('Meltwater tank','Each blue ice melts into '+per+' water.<br><br>Ice '+s.Ice+'   ·   Water '+s.Water,[['Melt 1 ice',()=>{makeRecipe(0,1);say('+'+per+' water')}],...(s.Ice>1?[['Melt all '+s.Ice+' ice',()=>{let n=s.Ice;makeRecipe(0,n);say('+'+n*per+' water')}]]:[]),['Back']])
  }
@@ -62,7 +92,7 @@ function greenAction(){
 }
 function greenScan(){
  let list=ghPlots(),v=p=>s.plots[p.id]
- let pick=list.find(p=>v(p)!==undefined&&v(p)>=0&&v(p)<=s.t)||(s.Water&&list.find(p=>v(p)===-1))||(s.Seed&&list.find(p=>v(p)===undefined))
+ let pick=list.find(p=>v(p)!==undefined&&v(p)>=0&&v(p)<=s.t)||(s.Water&&list.find(p=>v(p)===-1))||(seedsHeld().length&&list.find(p=>v(p)===undefined))
  if(pick){ghMark=pick.id;ghMarkUntil=tm+6;return say('P.I.P. • '+ghVerb(pick)+' here. Follow the gold marker.')}
  if(list.some(p=>v(p)===-1))return say('P.I.P. • Thirsty beds! Melt blue ice at the tank.')
  let next=list.map(v).filter(p=>p>s.t).sort((a,b)=>a-b)[0]
@@ -116,7 +146,7 @@ function ghPrepare(){
  g=keep
 }
 function ghSky(){
- let dark=Math.max(0,-Math.cos(s.t/150*6.28))
+ let dark=Math.max(0,-Math.cos(s.t/dayLen*6.28))
  g.drawImage(A.home,438,60,803,158,0,0,600,118)
  D(0,0,600,118,'rgba(9,8,67,'+(.38*dark)+')')
  if(storm())D(0,0,600,118,'#cceeff66')
@@ -134,6 +164,10 @@ function ghPlant(x,y,stage,scale=1){
  if(!ghCrops)ghCut()
  let w=[16,21,27,30][stage]*scale,[,,cw,ch]=ghStages[stage]
  g.drawImage(ghCrops[stage],x-w/2,y-w*ch/cw+2,w,w*ch/cw)
+}
+function cropPlant(row,x,y,st){
+ let sc=.78;g.imageSmoothingEnabled=false
+ g.drawImage(A.cropstages,st*48,row*42,48,42,Math.round(x-24*sc),Math.round(y-36*sc+2),Math.round(48*sc),Math.round(42*sc))
 }
 function ghBed(row){
  let y=ghRows[row],x0=ghBedX,w=ghBedW,h=ghBedH
@@ -153,8 +187,8 @@ function ghBed(row){
  if(s.Sprinkler){D(x0+2,y+3,w-4,1,'#50f5ed99');for(let j=0;j<6;j++){let r=(j*.37+tm*.8)%1;D(x0+20+j*52+Math.sin(tm*3+j)*6,y+3-r*14,2,2,'rgba(80,245,237,'+(.6*(1-r))+')')}}
  for(let p of ghPlots().filter(p=>p.row===row)){
  let v=s.plots[p.id];if(v===undefined)continue
- let st=v<0?0:v<=s.t?3:v-s.t<11?2:1
- for(let k of [-1,1])ghPlant(p.x+k*p.w*.24,y+h-7,st,1.15)
+ let st=v<0?0:v<=s.t?3:(v-s.t)/growth(p.id)<.45?2:1,row=crops[cropOf(p.id)].row
+ for(let k of [-1,1])row===undefined?ghPlant(p.x+k*p.w*.24,y+h-7,st,1.15):cropPlant(row,p.x+k*p.w*.24,y+h-7,st)
  if(st===3&&Math.sin(tm*5+p.n)>.6)D(p.x+Math.sin(p.n*3)*20,y-10+Math.cos(tm*2+p.n)*3,2,2,W)
  }
 }
@@ -187,7 +221,7 @@ function ghPlanter(y){
 }
 function ghBubble(p){
  let v=s.plots[p.id],wet=v===undefined?0:v===-1?0:4
- let grow=v===undefined?0:v===-1?1:v<=s.t?4:1+Math.min(2,Math.floor(3*(1-(v-s.t)/growth())))
+ let grow=v===undefined?0:v===-1?1:v<=s.t?4:1+Math.min(2,Math.floor(3*(1-(v-s.t)/growth(p.id))))
  let x=Math.round(p.x),y=p.top<s.y?p.top-36:p.bottom+3
  D(x-34,y,68,14,'#0d1630');D(x-33,y+1,66,12,'#18264a');D(x-34,y,68,1,'#c9b48a');D(x-34,y+13,68,1,'#c9b48a')
  if(p.top<s.y)poly('#0d1630',x-4,y+14,x+4,y+14,x,y+18);else poly('#0d1630',x-4,y,x+4,y,x,y-4)
@@ -213,7 +247,7 @@ function ghHotbar(target){
 function greenDraw(){
  roomOpen.hidden=true
  if(!ghArt)ghPrepare()
- let night=Math.max(0,-Math.cos(s.t/150*6.28)),target=greenTarget()
+ let night=Math.max(0,-Math.cos(s.t/dayLen*6.28)),target=greenTarget()
  ghSky();g.drawImage(ghArt,0,0,600,340)
  let things=[...ghRows.map((y,r)=>[y+ghBedH,()=>ghBed(r)]),[192,ghTank],[272,ghConsole],[204,()=>ghPlanter(204)],[294,()=>ghPlanter(294)],[s.y,()=>hero(s.x,s.y)]]
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]())

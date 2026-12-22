@@ -1,4 +1,4 @@
-let fresh=()=>({x:624,y:432,t:0,air:100,food:100,hp:100,Ice:0,Scrap:0,Crystal:0,Water:0,Berry:0,Seed:4,Core:0,Sprinkler:0,Drill:0,Spear:0,Carbine:0,sta:100,MossCake:0,Salve:0,Shard:0,plots:{},resp:{},won:false}),s=fresh()
+let fresh=()=>({x:624,y:432,t:0,air:100,food:100,hp:100,Ice:0,Scrap:0,Crystal:0,Water:0,Berry:0,Seed:4,Core:0,Sprinkler:0,Drill:0,Spear:0,Carbine:0,sta:100,MossCake:0,Salve:0,Shard:0,Glowcap:0,Snowroot:0,Emberpod:0,Starmelon:0,GlowSeed:0,RootSeed:0,EmberSeed:0,MelonSeed:0,plots:{},resp:{},won:false}),s=fresh()
 const slotKeys=Array.from({length:5},(_,i)=>i?key+'-slot-'+(i+1):key)
 let activeSlot=-1,activeRaw=null,requestedSlot=-1,pickingReplacement=false
 function readSlot(i){
@@ -41,6 +41,7 @@ function activate(i,data,raw,isNew){
  else if(s.inside==='greenhouse'){if(!canStand(s.x,s.y)){s.x=ghDoor[0];s.y=ghDoor[1]}}
  else if(s.inside&&(!s.room||!canStand(s.x,s.y))){s.x=300;s.y=293}
  if(s.Wristmap===undefined&&s.tower!==undefined){s.Wristmap=1;s.Battery=(s.Battery||0)+3}   // older journeys: the wrist map and spare cells came with the cargo
+ if(s.built){let r=s.res??={};if(s.built[1])r.rations=true;if(s.built[2])r.dome=true;if(s.built[5])r.growth=true;delete s.built}   // the old upgrade board's upgrades live on in the lab tree
  cropsCatchUp(data.lastSaved);if(s.won)s.hop=hopSteps.length;else if(s.hop===undefined&&s.lesson!=='pod'&&s.lesson!=='hopper')s.hop=1;applyPlaces();hopArt={};fixZone();foeArea=null;moveFrom=null
  fromTitle=fromPause=editing=false;historyHome=[];selection=filter=0;item='Berry';qty=1
  prints=[];px=s.x+22;py=s.y;mark=walk=null;path=[];moving=side=up=false;face=1;stride=0;keys={}
@@ -78,7 +79,7 @@ function confirmSlot(i,file,erase){
  if(allSlots().some(f=>f.data))slotPicker(false);else titleScreen()
  }else createSlot(i,file.raw)
  }
- openBox((erase?'Delete':'Replace')+' Journey '+n+'?',(file.data?'Cryvora · Sol '+(1+Math.floor(file.data.t/150)):'Unreadable save')+'<br>All progress in this slot will be permanently lost. Other journeys will stay intact.',[['Cancel',cancel],[erase?'Delete journey':'Replace journey',proceed]])
+ openBox((erase?'Delete':'Replace')+' Journey '+n+'?',(file.data?'Cryvora · Sol '+(1+Math.floor(file.data.t/dayLen)):'Unreadable save')+'<br>All progress in this slot will be permanently lost. Other journeys will stay intact.',[['Cancel',cancel],[erase?'Delete journey':'Replace journey',proceed]])
 }
 function slotPicker(replace=false){
  pickingReplacement=replace
@@ -90,7 +91,7 @@ function slotPicker(replace=false){
  box(325,158,1022,35,replace?'Your character is ready · Select a slot to continue':total+' / 5 slots used · Saved in this browser',null,'slotSub')
  files.forEach((f,i)=>{
  let y=219+i*112,n=i+1,d=f.data
- let caption=d?'Journey '+n+'    ·    Cryvora    ·    Sol '+(1+Math.floor(d.t/150)):f.empty?'Slot '+n+'    ·    Empty':'Slot '+n+'    ·    Unreadable'
+ let caption=d?'Journey '+n+'    ·    Cryvora    ·    Sol '+(1+Math.floor(d.t/dayLen)):f.empty?'Slot '+n+'    ·    Empty':'Slot '+n+'    ·    Unreadable'
  let action=()=>{
  if(f.blocked)return
  if(f.empty){if(replace)createSlot(i,null);else newJourney(i);return}

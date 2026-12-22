@@ -68,14 +68,14 @@ function strike(dir){
  // the carbine runs on power cells; only the spear uses stamina
  if(w==='Carbine'){if(!usePower('Carbine'))return;swingDir=dir||(side?[face,0]:up?[0,-1]:[0,1]);return fireBolt()}
  if((s.sta??100)<10)return say('Too tired · catch your breath')
- tire(10)
+ tire(10);sfx('swing')
  swingDir=dir||(side?[face,0]:up?[0,-1]:[0,1])
  swing=.3
  let [ux,uy]=swingDir,hits=0
  for(let f of alive()){
  let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,l=Math.hypot(dx,dy)
  if(l>(f.kind==='hive'?84:50)||(dx*ux+dy*uy)/(l||1)<-.25&&l>20)continue
- f.hp-=(f.kind==='hive'?15:12)*(s.res?.blade?2:1);f.hit=.25;hits++
+ f.hp-=(f.kind==='hive'?15:12)*(s.res?.blade?2:1);f.hit=.25;hits++;sfx('hit')
  if(f.kind==='shard'){f.kx=dx/(l||1)*140;f.ky=dy/(l||1)*140;f.cool=Math.max(f.cool,.6)}
  if(f.hp<=0)killFoe(f)
  }
@@ -89,12 +89,12 @@ function fireBolt(){
   let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,along=dx*ux+dy*uy,off=Math.abs(dx*uy-dy*ux)
   if(along>0&&along<far&&off<(f.kind==='hive'?32:22)){far=along;best=f}
  }
- shot={x0,y0,x1:s.x+ux*far,y1:s.y-14+uy*far,t:.16,cool:shotCool}
- if(best){best.hp-=best.kind==='hive'?12:10;best.hit=.25;if(best.kind==='shard'){best.kx=ux*120;best.ky=uy*120;best.cool=Math.max(best.cool,.5)}if(best.hp<=0)killFoe(best)}
+ shot={x0,y0,x1:s.x+ux*far,y1:s.y-14+uy*far,t:.16,cool:shotCool};sfx('shot')
+ if(best){sfx('hit');best.hp-=best.kind==='hive'?12:10;best.hit=.25;if(best.kind==='shard'){best.kx=ux*120;best.ky=uy*120;best.cool=Math.max(best.cool,.5)}if(best.hp<=0)killFoe(best)}
  else if(alive().length)say('Missed · face the shardback and fire (Space)')
 }
 function killFoe(f){
- f.hp=0;f.dead=.5
+ f.hp=0;f.dead=.5;sfx('kill')
  if(f.kind==='hive'){
  s.hive='done';s.Shard=(s.Shard||0)+4
  for(let o of foes)if(o.hp>0){o.hp=0;o.dead=.5}
@@ -126,7 +126,7 @@ function foeTick(d,calm=false){
  foes=foes.filter(f=>f.hp>0||f.dead>0)
 }
 function hurt(n,from){
- s.hp=Math.max(0,(s.hp??100)-n);hurtAt=tm
+ s.hp=Math.max(0,(s.hp??100)-n);hurtAt=tm;sfx('hurt')
  let dx=s.x-from.x,dy=s.y-from.y,l=Math.hypot(dx,dy)||1,x=s.x+dx/l*14,y=s.y+dy/l*14
  if(!blockedOutside(x,s.y))s.x=x;if(!blockedOutside(s.x,y))s.y=y
 }

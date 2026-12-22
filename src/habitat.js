@@ -180,7 +180,7 @@ function paintPiece(o){
  g.drawImage(A.furniture,...crop,-w/2,-h,w,h);g.restore()
 }
 function cryvoraWindow(){
- let dark=Math.max(0,-Math.cos(s.t/150*6.28))
+ let dark=Math.max(0,-Math.cos(s.t/dayLen*6.28))
  g.save();g.beginPath();g.roundRect(155,17,290,75,31);g.clip()
  D(154,15,292,80,'rgba(139,213,255,'+(.18*(1-dark))+')')
  D(154,15,292,80,'rgba(9,8,67,'+(.32*dark)+')')
@@ -225,7 +225,7 @@ function homeDraw(){
 
 function crossDoor(inside){
  Object.assign(s,inside?{inside:true,x:300,y:293}:s.inside==='greenhouse'?{inside:false,x:place('green')[0],y:place('green')[1]+28}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:s.inside==='shop'?{inside:false,x:exitSpot('shop')[0],y:exitSpot('shop')[1]}:{inside:false,x:place('hab')[0],y:place('hab')[1]+28})
- px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=inside;mark=walk=null;path=[]
+ px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=inside;mark=walk=null;path=[];sfx('door')
  say(inside?'Welcome home · H to decorate · E to interact':'Back on Cryvora.')
  save();draw()
 }
@@ -257,9 +257,10 @@ function homeAction(){
  switch(furnished()){
  case 'Airlock':return crossDoor(false)
  case 'Storage':return chest()
- case 'Bed':return openBox('Sleeping nook','Sleep until the next morning. Watered crops keep growing while you rest.',[['Sleep',()=>{s.t=(Math.floor(s.t/150)+1)*150;s.air=100;say('Good morning, gardener!')}],['Stay up']])
- case 'Kitchen':return openBox('Galley','Free soup restores food up to 65%. Cook one Frostberry for a full meal.',[['Soup',()=>{s.food=Math.max(s.food,65);say('Warm soup · '+Math.ceil(s.food)+'% food')}],...(s.Berry?[['Cook a Frostberry',()=>{s.Berry--;s.food=100;say('Food fully restored')}]]:[]),['Back']])
- case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/150)),[['Inventory',inv],['Crafting',craft],['Field journal',atlas],['Upgrades',()=>upgrades()],['Back']])
+ case 'Bed':return openBox('Sleeping nook','Sleep until the next morning. Watered crops keep growing while you rest.',[['Sleep',()=>{s.t=(Math.floor(s.t/dayLen)+1)*dayLen;s.air=100;say('Good morning, gardener!')}],['Stay up']])
+ case 'Kitchen':{let meals=Object.entries(cooked).filter(([k])=>s[k]>0)
+ return openBox('Galley',meals.length?'Cooking a harvest makes a bigger meal than eating it raw.':'The pantry is empty. Grow crops in the greenhouse or trade at the Mossburrow market.',[...meals.map(([k,[n,f]])=>['Cook '+n+' · +'+f+' food',()=>{s[k]--;s.food=Math.min(100,s.food+f);sfx('eat');say(n+' · food '+Math.ceil(s.food)+'%')}]),['Back']])}
+ case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/dayLen)),[['Inventory',inv],['Crafting',craft],['Field journal',atlas],['Back']])
  case 'Terrarium':{
  let crops=Object.values(s.plots)
  return openBox('Frostberry monitor','Greenhouse beds<br>Ready to harvest · '+crops.filter(v=>v>=0&&v<=s.t).length+'<br>Growing · '+crops.filter(v=>v>s.t).length+'<br>Need water · '+crops.filter(v=>v===-1).length,[['Field journal',atlas],['Back']])}

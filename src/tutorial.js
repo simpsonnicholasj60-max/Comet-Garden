@@ -197,7 +197,7 @@ function lessonHint(){
  return 'PIP · WASD to move   ·   E to gather '+(s.lesson==='habitat'?'orange hull scrap and violet crystals':'hull scrap and blue ice')+'   ·   Q to locate'
 }
 function inspectPod(){
- openBox('The ship’s cargo hold','PIP · “The hold door is buckled, but the straps held. The seed case is here, four packets from home, plus your T.O.W.E.R. translator, the mining drill with three spare power cells, and your wrist map.”<br><br>“T.O.W.E.R. took a knock in the crash. We’ll fix it once we have shelter. Our little Hopper broke loose in the crash and came down north of the ridge. That’s our ride home, and where we build camp.”',[['Recover seeds and tools',()=>{
+ openBox('The ship’s cargo hold','PIP · “The hold door is buckled, but the straps held. The seed case is here, four packets from home, plus your T.O.W.E.R. translator, the mining drill, three spare power cells and your wrist map.”<br><br>“T.O.W.E.R. took a knock in the crash. We’ll fix it once we have shelter. Our little Hopper broke loose in the crash and came down north of the ridge. That’s our ride home, and where we build camp.”',[['Recover seeds and tools',()=>{
  s.Seed+=4;s.tower=0;s.Drill=Math.max(1,s.Drill||0);s.Battery=(s.Battery||0)+3;s.Wristmap=1;guideSeen('cache');s.lesson='hopper';say('PIP · Seeds, T.O.W.E.R., drill, power cells and wrist map recovered. Follow the gold marker north to the Hopper.');save()
  }],['Back']])
 }
@@ -214,10 +214,10 @@ function finishLesson(){
  if(!task||missingMaterials().length)return
  for(let [k,n] of Object.entries(task.cost))s[k]-=n
  if(hab){s.lesson='greenhouse';s.air=100}
- else{delete s.lesson;s.built??={};s.built[0]=true;s.air=s.food=100;startGuide()}
+ else{delete s.lesson;s.air=s.food=100;startGuide()}
  let [x,y]=place(hab?'hab':'green');s.x=x;s.y=y+28
  mark=null;px=s.x+20;py=s.y;save();draw()
- openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. Press B to place the greenhouse wherever you like.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries grow in 16 seconds.<br><br>From here on Cryvora is live. <b>O₂</b> drains outdoors (faster in a blizzard) and refills at the habitat door or inside any building. <b>FOOD</b> drains everywhere. If either runs out I’ll drag you home, minus some scrap.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():guideHint())]])
+ openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. Press B to place the greenhouse wherever you like.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries ripen in about a minute and a half.<br><br>From here on Cryvora is live. <b>O₂</b> drains outdoors (faster in a blizzard) and refills at the habitat door or inside any building. <b>FOOD</b> drains everywhere. If either runs out I’ll drag you home, minus some scrap.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():guideHint())]])
 }
 function lessonInteract(o){
  if(o.i===tasks[s.lesson].site&&(s.lesson==='pod'||s.lesson==='hopper')){buildLesson();return true}

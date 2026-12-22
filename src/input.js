@@ -29,7 +29,7 @@ onkeydown=e=>{
  if(e.repeat)return
  ;if(/^[1-8]$/.test(k))return hotKey(k-1)
  if(k===' '){e.preventDefault?.();return strike()}
- ;({e:act,f:eat,q:scan,c:craft,i:inv,j:atlas,b:buildMenu,m:()=>{if(panel.hidden)toggleMap()},g:()=>{if(panel.hidden)equipment()},u:()=>upgrades()})[k]?.()
+ ;({e:act,f:eat,q:scan,c:craft,i:inv,j:atlas,b:buildMenu,m:()=>{if(panel.hidden)toggleMap()},g:()=>{if(panel.hidden)equipment()}})[k]?.()
 }
 onkeyup=e=>keys[codeKey(e)]=false
 
