@@ -1,6 +1,17 @@
 let px=s.x+22,py=s.y,walk=null,msg='',until=0,mark=null,face=1,moving=false,tm=0
 function say(t){msg=t;until=tm+4}
-function openBox(title,body,buttons){panel.style.backgroundImage='';panel.style.backgroundColor='';panel.className='';walk=null;for(let k in keys)keys[k]=false;panel.hidden=false;panel.innerHTML='<h2>'+title+'</h2><p>'+body+'</p>';for(let [t,f] of buttons){let b=document.createElement('button');b.textContent=t;b.onclick=()=>{panel.hidden=true;f?.();save();b.blur()};panel.append(b)}}
+function openBox(title,body,buttons){panel.style.backgroundImage='';panel.style.backgroundColor='';panel.className='';walk=null;for(let k in keys)keys[k]=false;panel.hidden=false;panel.innerHTML='<h2>'+title+'</h2><p>'+body+'</p>';for(let [t,f,trade] of buttons){let b=document.createElement('button');b.textContent=t;if(trade)tradeIcons(b,trade);b.onclick=()=>{panel.hidden=true;f?.();save();b.blur()};panel.append(b)}}
+// A trade button shows pictures: what you give → what you get, with counts, above its words.
+function tradeIcons(b,{cost,get,off}){
+ let row=document.createElement('span');row.className='trade'+(off?' off':'')
+ let icon=(k,n)=>{let w=document.createElement('span');w.className='ti';let i=document.createElement('span');i.className='tiart';itemArt(i,k);let c=document.createElement('b');c.textContent=n;w.append(i,c);w.title=itemNames[k]||k;return w}
+ for(let [k,n] of Object.entries(cost))row.append(icon(k,n))
+ let arrow=document.createElement('i');arrow.textContent='→';row.append(arrow)
+ if(get)row.append(icon(...get))
+ b.prepend(row);b.classList?.add('tradeBtn')
+}
+// What a trade gives, read from its words and its give function: '2 scrap → 1 Frostberry seed', ()=>s.Seed++
+function tradeSpec(name,cost,give){let m=/s\.(\w+)/.exec(String(give)),k=m?.[1]==='corePart'?'Core':m?.[1],n=+(/→\s*(\d+)/.exec(name)?.[1]||1);return {cost,get:k?[k,n]:null,off:!canPay(cost)}}
 
 const recipes=[['Water',2,{Ice:1}],['Core',1,{Scrap:5,Crystal:2}],['Drill',1,{Scrap:2,Crystal:1}],['Sprinkler',1,{Ice:2,Scrap:3}],['Carbine',1,{Scrap:6,Shard:3}],['Battery',1,{Scrap:2,Crystal:1}],['Pylon',1,{Scrap:4,Crystal:2,Battery:1}]]
 const dist=o=>Math.hypot(o.x-s.x,o.y-s.y),ready=o=>visibleNode(o)&&!(s.resp[o.i]>s.t),near=closestNode,storm=()=>{let w=s.wx;return !!w&&w.kind==='blizzard'&&w.day===dayNo()&&dayFrac()>=w.from&&dayFrac()<w.to}

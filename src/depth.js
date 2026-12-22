@@ -6,7 +6,7 @@ let paintingZone=null
 function noteOcc(z,o){(zoneOcc[z]??=[]).push(o)}
 function campOcc(){
  let out=[]
- for(let k of ['hab','green','lab','shop'])if(buildingBuilt(k)){
+ for(let k of ['hab','green','lab'])if(buildingBuilt(k)){
   let [, ,w,[ox,oy]]=placeInfo[k],at=place(k),[l,t,r,b]=buildingRect(k),x=at[0]+ox,y=at[1]+oy
   let art=k==='lab'?[at[0]-56,at[1]-96,at[0]+56,at[1]]:k==='shop'?[at[0]-75,at[1]-104,at[0]+75,at[1]+6]:[x-w/2,y-w,x+w/2,y]
   out.push({y:(t+b)/2,r:art,draw:()=>drawBuilding(k)})

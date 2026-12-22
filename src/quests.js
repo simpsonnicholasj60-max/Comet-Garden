@@ -27,7 +27,7 @@ const pay=cost=>{for(let [k,n] of Object.entries(cost))s[k]-=n}
 function openMarket(notice=''){
  let kesh=s.words?.kesh?'“Kesh?” (swap?)':'“Kesh? Kesh?”'
  openBox('Market stall',(notice?'<b>'+notice+'</b><br><br>':'')+speech()+'<br>The market keeper spreads out moss cakes, salves in little shell jars and polished crystals, then hums '+kesh+'<br><br><small>You have · '+['Scrap','Crystal','Berry','Shard'].map(k=>(s[k]||0)+' '+(itemNames[k]||k).toLowerCase()).join(' · ')+'</small>',
- [...[...(burDone('market')?stallToday():[]),...trades].map(([name,cost,give])=>[(canPay(cost)?'':'✕ ')+name,()=>{if(!canPay(cost))return openMarket('Not enough to trade for that.');pay(cost);give();s.traded=(s.traded||0)+1;openMarket('Traded · '+name.split('→ ')[1])}]),['Leave the stall']])
+ [...[...(burDone('market')?stallToday():[]),...trades].map(([name,cost,give])=>[(canPay(cost)?'':'✕ ')+name,()=>{if(!canPay(cost))return openMarket('Not enough to trade for that.');pay(cost);give();s.traded=(s.traded||0)+1;openMarket('Traded · '+name.split('→ ')[1])},tradeSpec(name,cost,give)]),['Leave the stall']])
 }
 const quests=[
  {id:'spring',name:'Ice for the spring',glyph:'⊓◇ ∴⊥ ⌂',text:'The warm spring sinks lower every night. Bring 3 blue ice for the spring keeper.',need:{Ice:3},word:['hhsu-ka','to give, a gift'],prize:['1 healing salve',()=>s.Salve++]},

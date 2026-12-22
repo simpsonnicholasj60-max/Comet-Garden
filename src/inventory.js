@@ -145,7 +145,7 @@ function craftScreen(i=3,notice=''){
  let o=-592,[k,q,cost]=recipes[i],built=!multiCraft.includes(k)&&s[k]
  // eight tabs, drawn over the painted tab strip: sprinkler, water, core, drill, power cell, radar pylon, research tree, journal/carbine
  box(o+619,183,518,72,'',null,'cover')
- ;[3,0,1,2,5,6,-1,s.shop?4:-2].forEach((r,j)=>{
+ ;[3,0,1,2,5,6,-1,s.lab?4:-2].forEach((r,j)=>{
  let n=r<0?r===-1?'Research tree':'Field journal':recipes[r][0],x=o+621+j*64
  let fn=r<0?r===-1?()=>s.lab?labResearch():craftScreen(i,'Build the laboratory to open the research tree.'):atlas:()=>{qty=1;craftScreen(r)}
  hit(x,186,62,66,itemNames[n]||n,fn,'ctab'+(r===i?' active':''))
@@ -169,7 +169,7 @@ function craftScreen(i=3,notice=''){
  qty=multiCraft.includes(k)?Math.max(1,Math.min(99,qty+j)):1;craftScreen(i,multiCraft.includes(k)?'':'Single installation')
  })
  if(built)box(o+820,751,283,70,k==='Carbine'?'CRAFTED':'INSTALLED',null,'lit')
- else if(k==='Carbine'&&s.inside!=='shop')box(o+820,751,283,70,'AT THE WORKBENCH',null,'ink')
+ else if(k==='Carbine'&&s.inside!=='lab')box(o+820,751,283,70,'AT THE LAB WORKBENCH',null,'ink')
  else hit(o+820,751,283,70,'Craft',()=>{
  if(!makeRecipe(i,qty))return craftScreen(i,'Gather more materials')
  qty=1;craftScreen(i,k+' crafted')

@@ -53,7 +53,7 @@ function drawHeld(x,y,back){
 }
 c.addEventListener?.('pointermove',e=>{if(started){let [x,y]=canvasPoint(e);aimAt={x:x+X,y:y+Y,t:performance.now()}}})
 c.addEventListener?.('pointerdown',e=>{
- if(e.button!==0||!started||reel>=0||launch||editing||placing||!panel.hidden||s.inside)return
+ if(e.button!==0||!started||fishing?.reel||reel>=0||launch||editing||placing||!panel.hidden||s.inside)return
  let [x,y]=canvasPoint(e);aimAt={x:x+X,y:y+Y,t:performance.now()}
  let k=heldItem();if(!k)return
  if(k==='Drill')return act()

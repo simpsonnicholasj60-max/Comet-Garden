@@ -5,16 +5,16 @@ const placeDefaults={hab:[624,368],green:[720,368],lab:[912,560]}
 const placeInfo={hab:['Habitat',0,151,[-28,-10],[-93,-106,34,-30]],green:['Greenhouse',1,171,[20,-11],[-56,-138,99,-34]],lab:['Laboratory',-1,100,[0,0],[-50,-86,50,-8]]}
 function place(k){s.place??={};return s.place[k]||placeDefaults[k]}
 function applyPlaces(){
- ;[[nodes[0],'hab'],[nodes[2],'green'],[labNode,'lab'],...(typeof shopNode==='object'?[[shopNode,'shop']]:[])].forEach(([o,k])=>{let [x,y]=place(k);o.x=x;o.y=y})
+ ;[[nodes[0],'hab'],[nodes[2],'green'],[labNode,'lab']].forEach(([o,k])=>{let [x,y]=place(k);o.x=x;o.y=y})
 }
-function buildingBuilt(k){return k==='hab'?shelterReady():k==='green'?!teaching():k==='shop'?s.shopBuild!=null:!!s.lab}
+function buildingBuilt(k){return k==='hab'?shelterReady():k==='green'?!teaching():k==='shop'?false:!!s.lab}
 // Where you stand after leaving a building: just south of its door.
 function exitSpot(k,at=place(k)){return [at[0],at[1]+(k==='lab'?12:28)]}
 // Walls kept close to each building's art: [left, top, right, bottom] in world pixels.
 function buildingRect(k,at=place(k)){let r=placeInfo[k][4];return [at[0]+r[0],at[1]+r[1],at[0]+r[2],at[1]+r[3]]}
 function campWalls(){
  if(s.zone)return []
- let out=['hab','green','lab','shop'].filter(buildingBuilt).filter(k=>placing?.k!==k).map(k=>buildingRect(k))
+ let out=['hab','green','lab'].filter(buildingBuilt).filter(k=>placing?.k!==k).map(k=>buildingRect(k))
  return [...out,...hopperRects()]
 }
 function inRect(x,y,[l,t,r,b]){return x>l&&x<r&&y>t&&y<b}
@@ -24,7 +24,6 @@ function drawBuilding(k,at=place(k),ghost=null){
  let [name,i,w,[ox,oy]]=placeInfo[k],x=at[0]+ox,y=at[1]+oy
  if(ghost!==null){g.globalAlpha=.6}
  if(k==='lab'){let keep=s.lab;s.lab=true;drawLab(at[0],at[1]);s.lab=keep}
- else if(k==='shop')drawShop(at[0],at[1],ghost!==null?0:shopFrame())
  else{oval(x,y-18,w*.41,11,'#33407166');sprite('props',i,x,y,w,w)}
  g.globalAlpha=1
  if(ghost!==null){let [l,t,r,b]=buildingRect(k,at);g.strokeStyle=ghost?'#7dffb0':'#ff5d6c';g.lineWidth=2;g.setLineDash?.([5,4]);g.strokeRect(l,t,r-l,b-t);g.setLineDash?.([]);D(at[0]-3,at[1]-3,6,6,ghost?'#7dffb0':'#ff5d6c')}
@@ -47,7 +46,7 @@ function placeOk(k,at){
  // and it can't cover the exit of a building already standing.
  let [ex,ey]=exitSpot(k,at),near=([a,b2,c2,d2])=>[a-12,b2-10,c2+12,d2+12]
  if(ey>800||blocks.has(tile(ex,ey))||blocks.has(tile(ex,ey+10))||campWalls().some(q=>inRect(ex,ey,near(q))))return false
- for(let o of ['hab','green','lab','shop'].filter(buildingBuilt).filter(o=>o!==k)){let [qx,qy]=exitSpot(o);if(inRect(qx,qy,near(me)))return false}
+ for(let o of ['hab','green','lab'].filter(buildingBuilt).filter(o=>o!==k)){let [qx,qy]=exitSpot(o);if(inRect(qx,qy,near(me)))return false}
  // Ice, scrap and crystal under a new building are simply built over (see buried()); signs, trails and the like must stay reachable.
  return !nodes.some(o=>visibleNode(o)&&!['Hab','Greenhouse','Lab','Hopper','Shop','Ice','Scrap','Crystal'].includes(o.k)&&inRect(o.x,o.y,pad(me)))
 }
@@ -76,9 +75,9 @@ function buildMenu(){
   if(!labCostOk())return say('Laboratory · still needed · '+costLeft(labCost))
   return startPlacing('lab',()=>{for(let k in labCost)s[k]-=labCost[k];s.lab=true;openBox('Laboratory online','P.I.P. · “Clean benches, a working scanner and heat. Let’s find out what this planet is made of.”<br><br>Press E at the lab door to step inside.',[['Got it']])})
  }
- let list=['hab','green','lab','shop'].filter(buildingBuilt)
- let extra=[...(s.lab&&s.shopBuild==null?[['Build workshop · '+Object.entries(shopCost).map(([k,n])=>n+' '+k.toLowerCase()).join(' + '),buildShop]]:[]),...machineMenuRows()]
- openBox(extra.length?'Build or move':'Move a building',(s.lab&&s.shopBuild==null?'The <b>workshop</b> holds a workbench for weapons and tools. ':'')+(machineMenuRows().length?'<b>Machines</b> are built where you stand and work overnight. ':'')+'Pick a building to move. Everything inside it comes along.',[...extra,...list.map(k=>['Move '+placeInfo[k][0].toLowerCase(),()=>startPlacing(k,()=>say(placeInfo[k][0]+' moved'))]),['Back']])
+ let list=['hab','green','lab'].filter(buildingBuilt)
+ let extra=machineMenuRows()
+ openBox(extra.length?'Build or move':'Move a building',(machineMenuRows().length?'<b>Machines</b> are built where you stand and work overnight. ':'')+'Pick a building to move. Everything inside it comes along.',[...extra,...list.map(k=>['Move '+placeInfo[k][0].toLowerCase(),()=>startPlacing(k,()=>say(placeInfo[k][0]+' moved'))]),['Back']])
 }
 // The mouse steers the ghost while placing; a click builds.
 c.addEventListener?.('pointermove',e=>{if(placing&&!editing){let [x,y]=canvasPoint(e);mouseAt={x,y,t:performance.now()}}})

@@ -155,9 +155,12 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  s.zone='cave';s.hive='done';enterDeep(1);check(s.deep===1&&foes.length>=3,'deep 1 '+foes.length);for(let f of foes)killFoe(f);check(s.deepClear[1]===dayNo(),'deep cleared');enterDeep(1);check(!alive().length,'stays clear today')
  s.deepClear[1]=-1;enterDeep(3);check(foes.some(f=>f.kind==='spit')&&foes.some(f=>f.kind==='burrow'),'new foes');for(let n=0;n<40;n++)foeTick(.05);enterDeep(0);check(!s.deep,'back up')
  s.zone=undefined;s.x=500;s.y=600;s.Scrap=9;s.Ice=4;buildMachine('jar');check(s.mach?.jar,'jar built');s.Berry=3;useMachine('jar');check(s.mach.jar.load,'jar loaded');s.t=dayLen*5+1;tick(.01);closeView();check(s.mach.jar.ready,'jar ready');useMachine('jar');check(s.Jam===2,'jam')
- s.zone='glacier';s.Rod=1;s.x=holeNode.x;s.y=holeNode.y;fish();fishing.wait=0;fishTick(.01);fish();check(['Frostfin','Glassfish','Auroraeel'].some(k=>s[k]>0),'caught a fish')
+ s.zone='glacier';s.Rod=1;s.x=holeNode.x;s.y=holeNode.y;fish();fishing.wait=0;fishTick(.01);fish();check(fishing?.reel,'reeling');reelHold=true;fishTick(.1);reelHold=false;fishing.reel.prog=.999;fishing.reel.fish=fishing.reel.hook;fishTick(.05);check(['Frostfin','Glassfish','Auroraeel'].some(k=>s[k]>0),'caught a fish')
  s.nextEvent=0;let news=[];eventsMorning(9,news,false);check(s.event&&news.length,'event '+s.event?.kind);s.zone=undefined
  s.Snowroot=1;s.inside=true;homeAction();closeView();s.inside=false
+ s.inside='lab';s.lab=true;Object.assign(s,{Scrap:20,Crystal:9,Glowcap:2,Ice:9});workbench();check(view==='bench','workbench');click('Greenhouse');click('Install');check(s.up?.green&&growth(ghIds[0])<90,'upgrade');click('Purifier');click('Install');check(recipes[0][1]===4,'purifier')
+ s.Scrap=9;s.Shard=3;s.Carbine=0;check(makeRecipe(4,1)&&s.Carbine===1,'carbine at lab bench');closeView();s.inside=false
+ s.Stew=2;s.Ice=3;s.inside=true;chest('','fridge');click('Store Stew');check(s.fridge.Stew===2&&!s.Stew,'fridge food');check(!panel.querySelectorAll('button').some(b=>(b.title||'')==='Store Ice'),'fridge no ice');closeView();s.inside=false
  startLaunch();check(launch&&s.launched,'launch');for(let n=0;n<330&&launch;n++)launchStep(.05);check(!launch&&view==='starmap'&&!panel.hidden,'star map')
  click('Mycelis · locked');click('‹ Back to Cryvora');check(panel.hidden&&!s.zone,'back from star map')
  draw();report('PASS '+logs.join(' '))

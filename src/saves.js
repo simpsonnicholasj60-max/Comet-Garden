@@ -37,7 +37,8 @@ function returnToMenu(){
 function activate(i,data,raw,isNew){
  activeSlot=i;activeRaw=raw;s={...fresh(),...data}
  if(s.inside==='lab'){if(!labStand(s.x,s.y)){s.x=labDoor[0];s.y=labDoor[1]}}
- if(s.inside==='shop'&&(!s.shop||!shopStand(s.x,s.y))){if(s.shop){s.x=shopDoor[0];s.y=shopDoor[1]}else Object.assign(s,{inside:false,x:place('hab')[0],y:place('hab')[1]+28})}
+ if(s.inside==='shop')Object.assign(s,{inside:false,x:place('hab')[0],y:place('hab')[1]+28})   // the workshop is gone: its workbench is in the lab now
+ if(s.res?.dome){s.up??={};s.up.dome=true}   // the botanical dome moved from the lab tree to the workbench upgrades
  else if(s.inside==='greenhouse'){if(!canStand(s.x,s.y)){s.x=ghDoor[0];s.y=ghDoor[1]}}
  else if(s.inside&&(!s.room||!canStand(s.x,s.y))){s.x=300;s.y=293}
  if(s.Wristmap===undefined&&s.tower!==undefined){s.Wristmap=1;s.Battery=(s.Battery||0)+3}   // older journeys: the wrist map and spare cells came with the cargo
@@ -102,7 +103,7 @@ function slotPicker(replace=false){
  activate(i,d,f.raw,false)
  }
  let b=box(332,y,862,98,'',!replace&&f.broken?null:action,'saveRow'+(d?'':' vacant'),d?(replace?'Replace ':'Resume ')+'Journey '+n:'New Journey '+n)
- let detail=d?(d.inside==='greenhouse'?'Greenhouse':d.inside==='lab'?'Laboratory':d.inside==='shop'?'Workshop':d.inside?'Habitat':'Outdoors')+'   ·   '+(Number.isFinite(d.lastSaved)?new Date(d.lastSaved).toLocaleString():'Original save'):''
+ let detail=d?(d.inside==='greenhouse'?'Greenhouse':d.inside==='lab'?'Laboratory':d.inside?'Habitat':'Outdoors')+'   ·   '+(Number.isFinite(d.lastSaved)?new Date(d.lastSaved).toLocaleString():'Original save'):''
  b.innerHTML='<span>'+caption+'</span><small>'+detail+'</small><b>'+(f.empty?'+ New':replace?'Replace':d?'Play ›':'')+'</b>'
  if(d){
  let portrait=box(344,y+10,78,78,'',null,'slotFace')

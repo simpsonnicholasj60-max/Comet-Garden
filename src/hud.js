@@ -43,7 +43,7 @@ function hud(){
  if(hudParts.sig!==sig){hudParts.sig=sig;h.forEach((k,j)=>{let a=hudParts['art'+j];a.style.backgroundImage='';if(k)itemArt(a,k);hudParts['hot'+j][0].title=k?itemNames[k]||k:'Empty slot'})}
  let night=nightLevel()>.1
  // planet and area, flashing when it changes
- let where=launch?'':(s.inside===true?'Habitat':s.inside==='greenhouse'?'Greenhouse':s.inside==='lab'?'Laboratory':s.inside==='shop'?'Workshop':zoneName())
+ let where=launch?'':(s.inside===true?'Habitat':s.inside==='greenhouse'?'Greenhouse':s.inside==='lab'?'Laboratory':zoneName())
  if(hudParts.where!==where){hudParts.where=where;hudParts.planet.textContent='CRYVORA';hudParts.area.textContent=where.toUpperCase();hudParts.locEl.className='pill loc';void hudParts.locEl.offsetWidth;hudParts.locEl.className='pill loc flash'}
  hudParts.sky.style.backgroundPosition=(storm()&&s.zone!=='cave'?6:night?5:4)*100/9+'% 0'
  hudParts.day.textContent='DAY '+(1+Math.floor(s.t/dayLen))

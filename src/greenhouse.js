@@ -67,7 +67,7 @@ function tend(i){
  else if(p===-1){if(!s.Water)return say('No water · melt blue ice at the tank or press C.');s.Water--;s.plots[i]=s.t+growth(i);ghSplash={i,t:tm};sfx('water');say('Watered • ripe in '+timeLeft(growth(i))+'.')}
  else if(p>s.t)return say(crops[cropOf(i)].name+' growing • '+timeLeft(p-s.t)+' left')
  else{
-  let k=cropOf(i),c=crops[k],n=c.yield*(s.res?.dome?2:1)
+  let k=cropOf(i),c=crops[k],n=c.yield*(s.res?.dome||s.up?.dome?2:1)
   delete s.plots[i];if(s.crop)delete s.crop[i]
   s[k]+=n;s[c.seed]+=2;sfx('harvest')
   say('Harvest • '+n+' '+(itemNames[k]||c.name).toLowerCase()+' and +2 seeds')
@@ -79,7 +79,7 @@ function greenAction(){
  let o=greenTarget()
  if(o==='Exit')return crossDoor(false)
  if(o==='Tank'){
- let per=2
+ let per=recipes[0][1]
  if(!s.Ice)return openBox('Meltwater tank','Water '+s.Water+'<br><br>No blue ice to melt. Gather it outside on Cryvora.',[['Back']])
  return openBox('Meltwater tank','Each blue ice melts into '+per+' water.<br><br>Ice '+s.Ice+'   ·   Water '+s.Water,[['Melt 1 ice',()=>{makeRecipe(0,1);say('+'+per+' water')}],...(s.Ice>1?[['Melt all '+s.Ice+' ice',()=>{let n=s.Ice;makeRecipe(0,n);say('+'+n*per+' water')}]]:[]),['Back']])
  }

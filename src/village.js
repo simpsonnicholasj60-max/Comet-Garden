@@ -236,7 +236,9 @@ function questLog(note=''){
 function pinnedLine(){
  if(!hudParts.pin){let e=document.createElement('div');e.className='pinned';hudEl.parentNode?.append?.(e);hudParts.pin=e}
  let t='',p=s.pin||''
- if(teaching()||!started)t=''
+ if(!started)t=''
+ else if(teaching())t='Tutorial · '+tasks[s.lesson].name+(requirements()?' · '+requirements():'')
+ else if(guideActive()&&!p)t='Tutorial '+(s.guide+1)+'/'+guideSteps.length+' · '+guideStep().name
  else if(p.startsWith('story:')){let l=letterFor(p.slice(6));t=l&&s.story?.[l.id]!=='done'?l.name+' · '+(s.story[l.id]==='wait'?'wait until day '+(s.waitUntil[l.id]+1):l.goal):''}
  else if(p==='req'&&s.req&&!s.req.done)t=reqPlain(s.req)
  else if(p==='big'&&s.big&&!s.big.done){let j=bigJobs[s.big.n];t=j.name+' · '+Object.entries(j.need).map(([k,n])=>Math.min(n,s[k]||0)+'/'+n+' '+(itemNames[k]||k).toLowerCase()).join(', ')}
@@ -258,7 +260,7 @@ function portrait(n){
  if(!portraits[n]){let cv=document.createElement('canvas');cv.width=72;cv.height=52;let b=cv.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(A.tardigrade,4*72,tardiPal[o.pal]*52,72,52,0,0,72,52);portraits[n]=cv.toDataURL?.()||''}
  return portraits[n]?'<img class="portrait" src="'+portraits[n]+'" alt="'+n+'">':''
 }
-function spotArt(name,x,y,sc=1){let i=spotNames.indexOf(name);if(i<0||!A.machines?.width)return;g.imageSmoothingEnabled=false;g.drawImage(A.machines,i*56,0,56,56,Math.round(x-28*sc),Math.round(y-50*sc),Math.round(56*sc),Math.round(56*sc))}
+function spotArt(name,x,y,sc=1){let i=spotNames.indexOf(name);if(i<0||!A.machines?.width)return;g.imageSmoothingEnabled=false;g.drawImage(A.machines,i*112,0,112,112,Math.round(x-28*sc),Math.round(y-50*sc),Math.round(56*sc),Math.round(56*sc))}
 const spotNames=['jar','jarReady','rack','rackReady','press','pressReady','hole','chest','chestOpen','meteor','statue','down','up','sparkle','mound','pebble']
 // The courier's pebble by the habitat door, while a letter is unread.
 const pebbleNode={i:nodes.length,k:'Pebble',x:0,y:0,label:'Carved pebble (letter)',show:()=>letters.some(l=>s.story?.[l.id]==='mail'),draw:(x,y)=>spotArt('pebble',x,y,.7),act:()=>questLog()};nodes.push(pebbleNode)

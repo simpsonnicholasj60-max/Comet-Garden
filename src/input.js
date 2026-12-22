@@ -24,6 +24,7 @@ onkeydown=e=>{
  if(!e.repeat&&/^picture/.test(panel.className)&&({inventory:['i','g'],crafting:['c'],tree:['u'],journal:['j']})[view]?.includes(k))back()
  return
  }
+ if(fishing?.reel&&(k==='e'||k===' ')){e.preventDefault?.();reelHold=true;return}
  if(placing&&(k==='e'||k==='enter')){if(!e.repeat)confirmPlace();return}
  if(['w','a','s','d','shift'].includes(k)){keys[k]=true;e.preventDefault();return}
  if(e.repeat)return
@@ -31,7 +32,9 @@ onkeydown=e=>{
  if(k===' '){e.preventDefault?.();return strike()}
  ;({e:act,f:eat,q:scan,c:craft,i:inv,j:atlas,b:buildMenu,m:()=>{if(panel.hidden)toggleMap()},l:()=>{if(panel.hidden)questLog()},g:()=>{if(panel.hidden)equipment()}})[k]?.()
 }
-onkeyup=e=>keys[codeKey(e)]=false
+onkeyup=e=>{let k=codeKey(e);keys[k]=false;if(k==='e'||k===' ')reelHold=false}
+c.addEventListener?.('pointerdown',e=>{if(fishing?.reel)reelHold=true})
+onpointerup=()=>{reelHold=false}
 
 
 init().catch(e=>{tip.textContent=e.message;console.error(e)})

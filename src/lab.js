@@ -18,7 +18,6 @@ const researchTree=[
  ['rations','Field rations','botany','lab','Berry',{Berry:2,Ice:1},'Food drains 30% slower','✿',400,770],
  ['growth','Rapid growth','botany','rations','Berry',{Berry:2,Water:2,Crystal:1},'Greenhouse crops ripen 40% faster','❀',250,720],
  ['orchard','Frost orchard','botany','growth',null,null,'Outdoor crops that survive the cold · coming later','♣',110,640],
- ['dome','Botanical dome','botany','growth','Berry',{Scrap:6,Crystal:3},'Every greenhouse harvest gives twice as much','❁',140,790],
  ['cleats','Ice cleats','survival','lab','Ice',{Scrap:2,Ice:2},'Boots slot · full speed through blizzards','❄',380,610],
  ['thermal','Thermal lining','survival','cleats','Ice',{Scrap:3,Ice:3,Crystal:1},'Blizzards no longer drain extra oxygen','☀',240,500],
  ['skiff','Snow skiff','survival','thermal',null,null,'Fast travel across the ice fields · coming later','⛷',140,370],
@@ -52,13 +51,14 @@ function enterLab(){
  say('Laboratory · E at the analyzer or the research station')
  save();draw()
 }
-function labObstacles(){return [[40,184,140,204],[408,556,140,210],[236,364,222,258]]}
+function labObstacles(){return [[40,184,140,204],[408,556,140,210],[226,374,222,258]]}
 function labStand(x,y){return x>=16&&x<=584&&y>=124&&y<=326&&!labObstacles().some(([l,r,t,b])=>x>l-3&&x<r+3&&y>t-3&&y<b+3)}
 function labTarget(){
  let x=s.x,y=s.y
  if(y>=306&&Math.abs(x-labDoor[0])<38)return 'Exit'
  if(ghGap(x,y,40,184,140,204)<20)return 'Research'
  if(ghGap(x,y,408,556,140,210)<20)return 'Analyzer'
+ if(ghGap(x,y,226,374,222,258)<20)return 'Bench'
  return null
 }
 function labActionInside(){
@@ -66,7 +66,8 @@ function labActionInside(){
  if(o==='Exit')return crossDoor(false)
  if(o==='Research')return labResearch()
  if(o==='Analyzer')return analyzer()
- say('Move beside the analyzer or the research station.')
+ if(o==='Bench')return workbench()
+ say('Move beside the analyzer, the research station or the workbench.')
 }
 // Analyzer: one sample at a time, timed in seconds of play (s.scan = {k, left}). It floats over the running lab.
 function scanItems(){return samples.filter(([k])=>k!=='Shard'||s.Shard||s.analyzed?.Shard)}
@@ -193,11 +194,7 @@ function labPrepare(){
  for(let x=240;x<350;x+=12)poly('#f3b43a',x,340,x+6,340,x+16,329,x+10,329)
  g.restore()
  D(256,320,8,20,'#e9dcc0');D(336,320,8,20,'#e9dcc0');D(257,325,6,3,T);D(337,325,6,3,T)
- // centre bench with microscope and sample jars
- oval(300,258,64,6,'#1e1a3055')
- D(236,226,128,28,'#c97a32');D(238,222,124,8,'#ecdfc2');D(238,228,124,22,'#8a5530')
- D(262,204,6,18,'#3a3f55');D(258,200,14,6,'#5d6680');D(266,196,4,8,'#3a3f55');D(256,220,18,3,'#3a3f55')
- for(let j=0;j<4;j++){D(300+j*14,208,9,14,'#c9d4e6');D(301+j*14,213,7,8,['#50f5ed','#c58bff','#79e075','#f58939'][j])}
+ // (the workbench stands in the middle of the room: drawn live by drawLabBench)
  g=keep
 }
 function labStations(){
@@ -223,14 +220,14 @@ function labDraw(){
  if(!labArt)labPrepare()
  let night=nightLevel(),target=labTarget()
  D(0,0,600,340,'#10172f');g.drawImage(labArt,0,0,600,340)
- let things=[[204,labStations],[s.y,()=>hero(s.x,s.y)]]
+ let things=[[204,labStations],[258,drawLabBench],[s.y,()=>hero(s.x,s.y)]]
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]())
  D(0,0,600,340,'rgba(19,18,92,'+night*.15+')')
- if(target)label(s.x,s.y-58,'E · '+(target==='Exit'?'Exit to Cryvora':target==='Research'?'Research station':'Materials analyzer'))
- label(112,128,'RESEARCH');label(482,120,'ANALYZER')
+ if(target)label(s.x,s.y-58,'E · '+(target==='Exit'?'Exit to Cryvora':target==='Research'?'Research station':target==='Bench'?'Workbench':'Materials analyzer'))
+ label(112,128,'RESEARCH');label(482,120,'ANALYZER');label(300,128,'WORKBENCH')
  clock.textContent='CRYVORA / LABORATORY'
  vitals.textContent='O₂ 100%   FOOD '+Math.ceil(s.food)+'%'
  goal.textContent=goalLine()
  bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')
- tip.textContent=tm<until?msg:guideActive()?guideHint():'E · Analyzer or research station    Exit at the striped doorway'
+ tip.textContent=tm<until?msg:guideActive()?guideHint():'E · Analyzer, research station or workbench    Exit at the striped doorway'
 }

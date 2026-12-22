@@ -19,7 +19,7 @@ function inv(){if(panel.hidden){qty=1;inventoryScreen()}}
 const multiCraft=['Water','Battery','Pylon']
 function makeRecipe(i,n){
 let [k,q,cost]=recipes[i]
-if(k==='Carbine'&&s.inside!=='shop')return false
+if(k==='Carbine'&&s.inside!=='lab')return false
 if(!Number.isInteger(n)||n<1||n>99||!multiCraft.includes(k)&&(s[k]||n!==1)||Object.entries(cost).some(([a,b])=>s[a]<b*n))return false
 for(let a in cost)s[a]-=cost[a]*n
 if(k==='Carbine'){s.wield='Carbine';onHotbar('Carbine')}

@@ -6,7 +6,7 @@ const pieces=[
  ['Grow shelves',540,255,78,88,[963,8,270,304],30,'Terrarium'],
  ['Counter',395,175,76,54,[3,380,305,218],29,'Kitchen'],
  ['Stove',465,175,61,77,[347,315,241,297],30,'Kitchen'],
- ['Fridge',535,175,60,92,[687,317,194,293],32,'Kitchen'],
+ ['Fridge',535,175,60,92,[687,317,194,293],32,'Fridge'],
  ['Dining table',425,250,92,62,[943,383,310,215],34,'Kitchen'],
  ['Armchair',165,255,59,58,[15,646,279,273],32],
  ['Fern',55,310,43,44,[319,636,296,296],16],
@@ -32,7 +32,7 @@ function insideFoot(x,y,o,pad=0){
  let [l,r,t,b]=bounds(o)
  return x>l-pad&&x<r+pad&&y>t-pad&&y<b+pad
 }
-function canStand(x,y){return s.inside==='shop'?shopStand(x,y):s.inside==='lab'?labStand(x,y):s.inside==='greenhouse'?greenStand(x,y):!solids().some(o=>insideFoot(x,y,o,6))}
+function canStand(x,y){return s.inside==='lab'?labStand(x,y):s.inside==='greenhouse'?greenStand(x,y):!solids().some(o=>insideFoot(x,y,o,6))}
 function nearestPart(x,y,o){
  let [l,r,t,b]=bounds(o)
  return Math.hypot(Math.max(l-x,x-r,0),Math.max(t-y,y-b,0))
@@ -224,40 +224,42 @@ function homeDraw(){
 }
 
 function crossDoor(inside){
- Object.assign(s,inside?{inside:true,x:300,y:293}:s.inside==='greenhouse'?{inside:false,x:place('green')[0],y:place('green')[1]+28}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:s.inside==='shop'?{inside:false,x:exitSpot('shop')[0],y:exitSpot('shop')[1]}:{inside:false,x:place('hab')[0],y:place('hab')[1]+28})
+ Object.assign(s,inside?{inside:true,x:300,y:293}:s.inside==='greenhouse'?{inside:false,x:place('green')[0],y:place('green')[1]+28}:s.inside==='lab'?{inside:false,x:labNode.x,y:labNode.y+12}:s.inside==='shop'?{inside:false,x:place('hab')[0],y:place('hab')[1]+28}:{inside:false,x:place('hab')[0],y:place('hab')[1]+28})
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=inside;mark=walk=null;path=[];sfx('door')
  say(inside?'Welcome home · H to decorate · E to interact':'Back on Cryvora.')
  save();draw()
 }
 // Storage chest: a 25-cell grid beside the bag, over the running room. Click a stack to move all of it across.
 const stashable=k=>!['Drill','Spear','Sprinkler'].includes(k)
-function chest(notice=''){
- s.stash??={}
+// The storage chest holds anything but tools; the fridge (same grid) holds only food.
+function chest(notice='',kind='chest'){
+ let fridge=kind==='fridge',store=fridge?(s.fridge??={}):(s.stash??={}),fits=k=>stashable(k)&&(!fridge||k in foods)
  liveScreen(1185,897);view='storage'
  box(1040,21,130,48,'× DONE',closeView,'close')
  box(12,114,596,748,'',null,'equipFrame')
- box(150,124,320,46,'▣  STORAGE CHEST',null,'equipTitle')
+ box(150,124,320,46,fridge?'❄  FRIDGE':'▣  STORAGE CHEST',null,'equipTitle')
  artPanel(625,113,625,113,561,751)
  let grid=(ox,keys,count,move,label)=>{for(let j=0;j<25;j++){
  let k=keys[j],x=ox+j%5*104.3,y=247+Math.floor(j/5)*77.1
  box(x,y,96,71,'',null,'icell')
  if(!k)continue
  tileArt(k,x+9,y+3,78,62);box(x+54,y+44,39,25,count(k),null,'num')
- hit(x,y,96,71,label+' '+k,()=>{move(k);chest((itemNames[k]||k)+(label==='Store'?' stored':' taken'))})
+ hit(x,y,96,71,label+' '+k,()=>{move(k);chest((itemNames[k]||k)+(label==='Store'?' stored':' taken'),kind)})
  }}
- let stored=allItems.filter(k=>s.stash[k]>0)
- grid(50,stored,k=>s.stash[k],k=>{s[k]+=s.stash[k];s.stash[k]=0},'Take')
- grid(654,bagLayout().map(k=>k&&stashable(k)?k:null),k=>s[k],k=>{s.stash[k]=(s.stash[k]||0)+s[k];s[k]=0},'Store')
- box(50,650,516,170,'Click a stack in the chest to take it.\nClick a stack in your bag to store it.\nTools stay with you.',null,'einfo').style.whiteSpace='pre-line'
+ let stored=allItems.filter(k=>store[k]>0)
+ grid(50,stored,k=>store[k],k=>{s[k]+=store[k];store[k]=0},'Take')
+ grid(654,bagLayout().map(k=>k&&fits(k)?k:null),k=>s[k],k=>{store[k]=(store[k]||0)+s[k];s[k]=0},'Store')
+ box(50,650,516,170,fridge?'Click a stack in the fridge to take it.\nClick food in your bag to store it.\nOnly food keeps in the fridge.':'Click a stack in the chest to take it.\nClick a stack in your bag to store it.\nTools stay with you.',null,'einfo').style.whiteSpace='pre-line'
  box(660,669,490,159,'',null,'cover')
- box(684,700,442,90,stored.length?stored.length+' kind'+(stored.length>1?'s':'')+' of item in the chest':'The chest is empty',null,'ink')
+ box(684,700,442,90,stored.length?stored.length+' kind'+(stored.length>1?'s':'')+' of '+(fridge?'food in the fridge':'item in the chest'):fridge?'The fridge is empty':'The chest is empty',null,'ink')
  if(notice)box(300,70,580,40,notice,null,'ink')
 }
 function homeAction(){
  switch(furnished()){
  case 'Airlock':return crossDoor(false)
  case 'Storage':return chest()
- case 'Bed':return openBox('Sleeping nook','Sleep until the next morning. Watered crops keep growing while you rest.',[['Sleep',()=>{s.t=(Math.floor(s.t/dayLen)+1)*dayLen;s.air=100;say('Good morning, gardener!')}],['Stay up']])
+ case 'Fridge':return chest('','fridge')
+ case 'Bed':return openBox('Sleeping nook','Sleep until the next morning. Watered crops keep growing while you rest.',[['Sleep',()=>{s.t=(Math.floor(s.t/dayLen)+1)*dayLen;s.air=100;if(s.up?.quarters){s.hp=100;s.sta=100}say('Good morning, gardener!')}],['Stay up']])
  case 'Kitchen':{let meals=Object.entries(cooked).filter(([k])=>s[k]>0)
  return openBox('Galley',meals.length?'Cook a harvest into a meal to carry. Meals fill you up more than raw crops, and villagers love them as gifts.':'The pantry is empty. Snowroots, glowcaps, emberpods and starmelons can be cooked.',[...meals.map(([k,m])=>['Cook '+foods[m][0].toLowerCase()+' (1 '+foods[k][0].toLowerCase()+') · +'+foods[m][1]+' food',()=>{s[k]--;s[m]=(s[m]||0)+1;sfx('craft');say(foods[m][0]+' cooked · it’s in your pack')}]),['Back']])}
  case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/dayLen)),[['Inventory',inv],['Crafting',craft],['Field journal',atlas],['Back']])

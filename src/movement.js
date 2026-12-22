@@ -36,6 +36,7 @@ function stamina(d,sprinting){
  if(s.tired&&s.sta>=30)s.tired=false
 }
 function move(d){
+if(fishing?.reel){keys.w=keys.a=keys.s=keys.d=false;walk=null}
 let dx=Number(!!keys.d)-Number(!!keys.a),dy=Number(!!keys.s)-Number(!!keys.w)
 if(dx||dy){walk=null;path=[]}
 let length=Math.hypot(dx,dy)
@@ -47,7 +48,7 @@ if(gap<(walk.k?11:1)){let o=walk;walk=path.shift()||null;if(o.k)action(o);moving
 dx=walk.x-s.x;dy=walk.y-s.y;length=gap;pace=Math.min(pace,gap)}
 let x=s.x,y=s.y,r=pace/(length||1)
 if(s.inside){
- let [l,rr,t,b]=s.inside==='shop'?[14,586,176,334]:s.inside==='greenhouse'||s.inside==='lab'?[16,584,124,326]:[23,577,150,313],xx=Math.max(l,Math.min(rr,x+dx*r)),yy=Math.max(t,Math.min(b,y+dy*r))
+ let [l,rr,t,b]=s.inside==='greenhouse'||s.inside==='lab'?[16,584,124,326]:[23,577,150,313],xx=Math.max(l,Math.min(rr,x+dx*r)),yy=Math.max(t,Math.min(b,y+dy*r))
  if(canStand(xx,y))s.x=xx
  if(canStand(s.x,yy))s.y=yy
 }else{

@@ -103,21 +103,52 @@ function machineBlock(x,y){return !s.zone&&Object.values(s.mach||{}).some(m=>Mat
 
 // ---------- ice fishing (Glimmer Glacier; the ice grazer gives you the bone rod)
 const holeNode=zoneNode('glacier','Hole',18,15,{label:'Ice-fishing hole',show:()=>true,draw:(x,y)=>{spotArt('hole',x,y,.8);if(fishing){let bob=fishing.bite?Math.sin(tm*30)*2:Math.sin(tm*3);D(x-2,y-14+bob,4,4,fishing.bite?'#ff5a7a':'#ffffff')}},act:()=>fish()})
-let fishing=null
+// Cast with E, wait for the bite, press E again to hook it, then reel: hold E (or Space, or the mouse button) to
+// lift the green catch bar and let go to let it sink. Keep the fish inside the bar until the line meter fills.
+let fishing=null,reelHold=false
+const fishKinds={Frostfin:{speed:.55,time:1.1,zone:.16,gain:.34},Glassfish:{speed:.85,time:.8,zone:.13,gain:.3},Auroraeel:{speed:1.25,time:.55,zone:.11,gain:.26}}
 function fish(){
  if(!s.Rod)return say('A hole in the ice. You need something to fish with · the ice grazer might help')
+ if(fishing?.reel)return
  if(!fishing){fishing={wait:3+R()*4,bite:0};sfx('swing');return say('Line in the water · press E when it bites')}
  if(fishing.bite>0){
   let k=s.wx?.kind==='aurora'&&R()<.6?'Auroraeel':nightLevel()>.4&&R()<.6?'Glassfish':'Frostfin'
-  s[k]=(s[k]||0)+1;fishing=null;sfx('harvest');learnItem(k);save();return say('Caught a '+(itemNames[k]||k).toLowerCase()+'!')
+  fishing={reel:{k,hook:.6,hv:0,fish:.5,goal:.5,timer:.4,prog:.3}};reelHold=false;walk=null;path=[];for(let q in keys)keys[q]=false;sfx('hit')
+  return say('Hooked! Hold E to lift the bar · keep the fish inside it')
  }
  fishing=null;say('Too early · the fish got away')
 }
 function fishTick(d){
  if(!fishing)return
  if(s.zone!=='glacier'||Math.hypot(s.x-holeNode.x,s.y-holeNode.y)>70){fishing=null;return}
+ let r=fishing.reel
+ if(r){
+  let F=fishKinds[r.k]
+  r.hv+=(reelHold?-3.4:2.6)*d;r.hv=Math.max(-1.3,Math.min(1.3,r.hv));r.hook+=r.hv*d
+  if(r.hook<F.zone){r.hook=F.zone;r.hv=Math.max(0,r.hv)}if(r.hook>1-F.zone){r.hook=1-F.zone;r.hv=Math.min(0,r.hv)*-.3}
+  r.timer-=d;if(r.timer<=0){r.goal=.06+R()*.88;r.timer=F.time*(.5+R())}
+  let dx=r.goal-r.fish;r.fish+=Math.sign(dx)*Math.min(Math.abs(dx),F.speed*d)
+  let inside=Math.abs(r.fish-r.hook)<F.zone
+  r.prog=Math.max(0,Math.min(1,r.prog+(inside?F.gain:-.22)*d));r.inside=inside
+  if(r.prog>=1){let k=r.k;s[k]=(s[k]||0)+1;fishing=null;sfx('harvest');learnItem(k);save();return say('Caught a '+(itemNames[k]||k).toLowerCase()+'!')}
+  if(r.prog<=0){fishing=null;sfx('hurt');return say('The line went slack · it got away')}
+  return
+ }
  if(fishing.bite>0){fishing.bite-=d;if(fishing.bite<=0){fishing=null;say('It got away · try again')}return}
  fishing.wait-=d;if(fishing.wait<=0){fishing.bite=.8;sfx('chirp');say('Bite! Press E!')}
+}
+// The reel meter, drawn on screen (view space 600x340) beside the explorer.
+function drawFishing(){
+ let r=fishing?.reel;if(!r)return
+ let F=fishKinds[r.k],x=492,y=74,h=186,w=30
+ D(x-6,y-24,w+40,h+44,'#0a1430ee');D(x-6,y-24,w+40,2,'#f3dfaf');D(x-6,y+h+18,w+40,2,'#f3dfaf');D(x-6,y-24,2,h+44,'#f3dfaf');D(x+w+32,y-24,2,h+44,'#f3dfaf')
+ g.fillStyle='#f3dfaf';g.font='bold 9px monospace';g.textAlign='center';g.fillText('HOLD E',x+w/2+12,y-11)
+ D(x,y,w,h,'#123a66');for(let k=0;k<h;k+=12)D(x+2,y+k+((tm*20)%12),w-4,1,'#1d5288')
+ let zt=y+(r.hook-F.zone)*h,zh=F.zone*2*h
+ D(x+1,zt,w-2,zh,r.inside?'#7dffb0aa':'#7dffb055');D(x+1,zt,w-2,2,'#bfffd6');D(x+1,zt+zh-2,w-2,2,'#3fae6e')
+ let fy=y+r.fish*h,i=goodsIcons[r.k]
+ if(A.goods?.width){g.imageSmoothingEnabled=false;g.drawImage(A.goods,i*48,0,48,48,x+w/2-14+Math.sin(tm*12)*1.5,fy-14,28,28)}
+ D(x+w+8,y,12,h,'#1a1530');let ph=r.prog*h;D(x+w+9,y+h-ph,10,ph,r.prog>.66?'#7dffb0':r.prog>.33?'#ffd166':'#ff7a6b')
 }
 
 // ---------- surprise events, some mornings (every 3 or 4 days)
@@ -131,7 +162,7 @@ const cacheNode={i:nodes.length,k:'Cache',x:0,y:0,label:'Fresh dig',show:()=>s.e
 function trader(){
  let d=dayNo(),pool=[['3 scrap → 1 starmelon seed',{Scrap:3},()=>s.MelonSeed++],['2 crystals → 1 sky-metal core piece (2 make a core)',{Crystal:2},()=>{s.corePart=(s.corePart||0)+1;if(s.corePart>=2){s.corePart=0;s.Core++}}],['1 frostfin → 2 power cells',{Frostfin:1},()=>s.Battery+=2],['4 ice → 2 healing salves',{Ice:4},()=>s.Salve+=2],['2 emberpods → 1 radar pylon',{Emberpod:2},()=>s.Pylon++],['1 prism → 8 crystals',{Prism:1},()=>s.Crystal+=8]]
  let offers=[0,1,2].map(k=>pool[(d+k*2)%pool.length])
- openBox('Traveling trader',speech()+'<br>A grey, dusty tardigrade with a pack of oddments. It is only here today.',[...offers.map(([n,cost,give])=>[(canPay(cost)?'':'✕ ')+n,()=>{if(!canPay(cost))return say('Not enough for that');pay(cost);give();sfx('craft');save();trader()}]),['Back']])
+ openBox('Traveling trader',speech()+'<br>A grey, dusty tardigrade with a pack of oddments. It is only here today.',[...offers.map(([n,cost,give])=>[(canPay(cost)?'':'✕ ')+n,()=>{if(!canPay(cost))return say('Not enough for that');pay(cost);give();sfx('craft');save();trader()},tradeSpec(n,cost,give)]),['Back']])
 }
 function eventsMorning(d,news,first){
  if(first||d<3||d<(s.nextEvent??3))return

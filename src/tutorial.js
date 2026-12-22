@@ -186,7 +186,7 @@ function closestNode(){
  if(target&&dist(target)<33)return target
  }
  // Standing at a building's door, E opens the door even if a rock or scrap pile is a little closer.
- let list=nodes.filter(ready).sort((a,b)=>dist(a)-dist(b)),door=list.find(o=>['Hab','Greenhouse','Lab','Shop'].includes(o.k)&&dist(o)<reach(o))
+ let list=nodes.filter(ready).sort((a,b)=>dist(a)-dist(b)),door=list.find(o=>['Hab','Greenhouse','Lab'].includes(o.k)&&dist(o)<reach(o))
  return door||list[0]
 }
 function lessonHint(){
