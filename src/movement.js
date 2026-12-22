@@ -5,8 +5,14 @@ oval(px,py,14,4,'#292b5855');oval(x,y,14,4,'#292b5866')
 g.save();g.translate(px,py);g.scale(face,1);sprite('sprites',up?5:side?4:3,0,5+Math.sin(tm*4),36,36);g.restore()
 drawHeld(x,y,true)
 g.save();g.translate(x,y);g.scale(side?face:1,1)
-let a=A.gait,u=a.width/4,v=a.height/3,f=moving?Math.floor(stride/8)%4:1
-g.drawImage(a,u*f,(up?2:side?1:0)*v,u,v,-28,-51+(moving?0:Math.sin(tm*3)*.6),56,56);g.restore()
+let a=A.gait,u=a.width/4,v=a.height/3,f=moving?Math.floor(stride/8)%4:1,row=up?2:side?1:0,by=-51+(moving?0:Math.sin(tm*3)*.6),k=heldItem()
+if(A.hold&&(k==='Carbine'||k==='Drill')){
+ // two-handed hold: the walk cycle's legs below the cut, the posed body, arms and item above it
+ let cf=holdCut[row]/362,h=A.hold,hu=h.width/3,hv=h.height/2
+ g.drawImage(a,u*f,row*v+v*cf,u,v*(1-cf),-28,by+56*cf,56,56*(1-cf))
+ g.drawImage(h,row*hu,(k==='Carbine'?0:1)*hv,hu,hv,-28,by,56,56)
+}else g.drawImage(a,u*f,row*v,u,v,-28,by,56,56)
+g.restore()
 drawHeld(x,y,false)
 }
 // Stamina (s.sta, 0-100): running and attacks spend it; it refills after a short rest, slower when hungry.

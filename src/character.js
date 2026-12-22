@@ -19,15 +19,16 @@ function rampLut(c){
  for(let n=1;n<256;n++){let t=(n-1)/254,k=t<=.22?0:t<=.5?1:t<=.78?2:3,f=(t-rampStops[k])/(rampStops[k+1]-rampStops[k]);for(let j=0;j<3;j++)lut[n*3+j]=r[k][j]+(r[k+1][j]-r[k][j])*f}
  return lut
 }
-let astroData=null
+let astroData={}
 function astroRead(k){let im=A[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;let b=c.getContext('2d');b.drawImage(im,0,0);let d=b.getImageData(0,0,c.width,c.height);d.width??=im.width;return d}
-function astroLayers(){
- if(astroData)return astroData
+// set 'astro': the 4x3 walk sheet; set 'hold': the two-handed holds (tools/holds/build_holds.py), 3x2: front, side, back x carbine, drill.
+function astroLayers(set='astro'){
+ if(astroData[set])return astroData[set]
  let read=astroRead
- return astroData={w:A.astro_fixed.width,h:A.astro_fixed.height,fixed:read('astro_fixed'),pack:read('astro_pack'),t1:read('astro_t1').data,t2:read('astro_t2').data}
+ return astroData[set]={w:A[set+'_fixed'].width,h:A[set+'_fixed'].height,fixed:read(set+'_fixed'),pack:read(set+'_pack'),t1:read(set+'_t1').data,t2:read(set+'_t2').data}
 }
-function astronaut(look){
- let [,suit=0,accent=0,scarf=0,pack=0]=look,L=astroLayers(),c=document.createElement('canvas');c.width=L.w;c.height=L.h
+function astronaut(look,set='astro'){
+ let [,suit=0,accent=0,scarf=0,pack=0]=look,L=astroLayers(set),c=document.createElement('canvas');c.width=L.w;c.height=L.h
  let b=c.getContext('2d'),out=b.getImageData(0,0,L.w,L.h),d=out.data,pk=L.pack.data,t1=L.t1,t2=L.t2
  if(!d.length)return c
  d.set(L.fixed.data)
@@ -113,7 +114,7 @@ function lookOf(l){
 function dress(){
  let look=lookOf(s.look)
  badge.style.background='url('+faceURL(look)+') center/cover,#1a2444'
- A.gait=astronaut(look)
+ A.gait=astronaut(look);A.hold=astronaut(look,'hold')
 }
 // Suit locker preview: the in-game explorer with the draft colours, cached per combination.
 let lookArt={},flipView=0,helmetOn=false

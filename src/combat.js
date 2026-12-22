@@ -34,10 +34,16 @@ const handAt=(x,y)=>[x+(side?face*5:up?-9:10),y-14]
 // The carbine and drill are held in both hands, fixed across the body (a low ready, like Nick's reference photo):
 // facing you, slanted across the chest with the muzzle low to the right; from the side, level at the chest;
 // from behind, mostly hidden by the body. The spear stands upright in one hand.
+// Two-handed holds come from the hold sheets (character.js); these are their cut rows and muzzle points (362px frames).
+const holdCut=[258,260,258],holdMuzzle={Carbine:[[251,229],[314,211],[87,233]],Drill:[[282,266],[340,265],[90,263]]}
 function heldPose(){return side?{x:face*3,y:-15,a:.2,flip:face<0}:up?{x:1,y:-15,a:-.35,flip:true}:{x:1,y:-13,a:.35,flip:false}}
-function muzzle(x,y){let p=heldPose();return [x+p.x+(p.flip?-1:1)*14*Math.cos(p.a),y+p.y+14*Math.sin(p.a)]}
+function muzzle(x,y){
+ let k=heldItem(),m=holdMuzzle[k]?.[up?2:side?1:0]
+ if(m&&A.hold)return [x+(side?face:1)*(m[0]/362*56-28),y+m[1]/362*56-51]
+ let p=heldPose();return [x+p.x+(p.flip?-1:1)*14*Math.cos(p.a),y+p.y+14*Math.sin(p.a)]
+}
 function drawHeld(x,y,back){
- let k=heldItem();if(!k||k==='Spear'&&swing>0||back!==(up&&!side))return
+ let k=heldItem();if(!k||k==='Spear'&&swing>0||back!==(up&&!side)||A.hold&&k!=='Spear')return
  g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
  if(k==='Spear'){let [hx,hy]=handAt(x,y);g.translate(Math.round(hx),Math.round(hy));g.rotate(-.785+(side?face*.3:0));g.drawImage(A.items,0,0,40,40,-14,-14,28,28)}
  else{let p=heldPose();g.translate(Math.round(x+p.x),Math.round(y+p.y));if(p.flip)g.scale(-1,1);g.rotate(p.a);g.drawImage(A.gear,k==='Carbine'?104:0,26,104,52,-12,-7,26,13)}
