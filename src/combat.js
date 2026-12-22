@@ -35,7 +35,8 @@ const handAt=(x,y)=>[x+(side?face*5:up?-9:10),y-14]
 // facing you, slanted across the chest with the muzzle low to the right; from the side, level at the chest;
 // from behind, mostly hidden by the body. The spear stands upright in one hand.
 // Two-handed holds come from the hold sheets (character.js); these are their cut rows and muzzle points (362px frames).
-const holdCut=[258,260,258],holdMuzzle={Carbine:[[251,229],[314,211],[87,233]],Drill:[[282,266],[340,265],[90,263]]}
+// holdShift: the walk sheet's body drifts sideways from frame to frame; the hold frame (made from walk frame 4) follows it
+const holdShift=[[[13,0],[8,0],[4,0],[0,0]],[[14,0],[8,0],[4,2],[0,0]],[[13,0],[8,0],[4,0],[0,0]]],holdCut=[258,260,258],holdMuzzle={Carbine:[[251,229],[314,211],[87,233]],Drill:[[282,266],[340,265],[90,263]]}
 function heldPose(){return side?{x:face*3,y:-15,a:.2,flip:face<0}:up?{x:1,y:-15,a:-.35,flip:true}:{x:1,y:-13,a:.35,flip:false}}
 function muzzle(x,y){
  let k=heldItem(),m=holdMuzzle[k]?.[up?2:side?1:0]

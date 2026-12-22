@@ -8,9 +8,10 @@ g.save();g.translate(x,y);g.scale(side?face:1,1)
 let a=A.gait,u=a.width/4,v=a.height/3,f=moving?Math.floor(stride/8)%4:1,row=up?2:side?1:0,by=-51+(moving?0:Math.sin(tm*3)*.6),k=heldItem()
 if(A.hold&&(k==='Carbine'||k==='Drill')){
  // two-handed hold: the walk cycle's legs below the cut, the posed body, arms and item above it
- let cf=holdCut[row]/362,h=A.hold,hu=h.width/3,hv=h.height/2
- g.drawImage(a,u*f,row*v+v*cf,u,v*(1-cf),-28,by+56*cf,56,56*(1-cf))
- g.drawImage(h,row*hu,(k==='Carbine'?0:1)*hv,hu,hv,-28,by,56,56)
+ let h=A.hold,hu=h.width/3,hv=h.height/2
+ g.drawImage(A.legs,u*f,row*v,u,v,-28,by,56,56)
+ let [sx,sy]=holdShift[row][f]
+ g.drawImage(h,row*hu,(k==='Carbine'?0:1)*hv,hu,hv,-28+sx*56/362,by+sy*56/362,56,56)
 }else g.drawImage(a,u*f,row*v,u,v,-28,by,56,56)
 g.restore()
 drawHeld(x,y,false)
