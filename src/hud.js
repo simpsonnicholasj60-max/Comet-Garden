@@ -65,6 +65,7 @@ function hotKey(j){
 function useHot(k){
  if(!s[k])return say('No '+(itemNames[k]||k).toLowerCase()+' in your pack.')
  if(k==='Berry')return eat()
+ if(k==='Pylon')return plantPylon()
  if(k==='Spear'||k==='Carbine')return strike()
  if(k==='MossCake'){s.MossCake--;s.food=Math.min(100,s.food+35);return say('Moss cake · +35 food')}
  if(k==='Salve'){if((s.hp??100)>=100)return say('Health is already full.');s.Salve--;s.hp=Math.min(100,(s.hp??100)+50);return say('Healing salve · +50 health')}

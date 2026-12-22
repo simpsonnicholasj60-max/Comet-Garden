@@ -153,7 +153,7 @@ function pipDirection(){
 function visibleNode(o){
  if(o.k==='Bed')return false
  if(!inZone(o)||o.show&&!o.show())return false
- if(!s.zone&&buried(o))return false
+ if(buried(o))return false
  if(o.k==='Trail'||o.z)return !teaching()||(s.lesson==='pod'?o===cache:o.k==='Trail'&&o.z==='wreck')
  if(o.k==='Ruin')return ruinVisible()
  if(o.k==='Lab')return labNodeVisible()
@@ -197,8 +197,8 @@ function lessonHint(){
  return 'PIP · WASD to move   ·   E to gather '+(s.lesson==='habitat'?'orange hull scrap and violet crystals':'hull scrap and blue ice')+'   ·   Q to locate'
 }
 function inspectPod(){
- openBox('The ship’s cargo hold','PIP · “The hold door is buckled, but the straps held. The seed case is here, four packets from home, plus your T.O.W.E.R. translator and the mining drill.”<br><br>“T.O.W.E.R. took a knock in the crash. We’ll fix it once we have shelter. Our little Hopper broke loose in the crash and came down north of the ridge. That’s our ride home, and where we build camp.”',[['Recover seeds and tools',()=>{
- s.Seed+=4;s.tower=0;s.Drill=Math.max(1,s.Drill||0);guideSeen('cache');s.lesson='hopper';say('PIP · Seeds, T.O.W.E.R. and drill recovered. Follow the gold marker north to the Hopper.');save()
+ openBox('The ship’s cargo hold','PIP · “The hold door is buckled, but the straps held. The seed case is here, four packets from home, plus your T.O.W.E.R. translator, the mining drill with three spare power cells, and your wrist map.”<br><br>“T.O.W.E.R. took a knock in the crash. We’ll fix it once we have shelter. Our little Hopper broke loose in the crash and came down north of the ridge. That’s our ride home, and where we build camp.”',[['Recover seeds and tools',()=>{
+ s.Seed+=4;s.tower=0;s.Drill=Math.max(1,s.Drill||0);s.Battery=(s.Battery||0)+3;s.Wristmap=1;guideSeen('cache');s.lesson='hopper';say('PIP · Seeds, T.O.W.E.R., drill, power cells and wrist map recovered. Follow the gold marker north to the Hopper.');save()
  }],['Back']])
 }
 function buildLesson(){

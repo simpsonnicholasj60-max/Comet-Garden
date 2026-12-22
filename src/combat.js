@@ -65,11 +65,11 @@ function strike(dir){
  let h=heldItem(),w=h==='Spear'||h==='Carbine'?h:weaponNow()
  if(!w)return say(s.Spear||s.Carbine?'No weapon equipped · drag one into the Weapon slot (I)':alive().length?'You have no weapon! The shell guard in Mossburrow has spears.':'No weapon equipped.')
  if(swing>0||shot)return
- let cost=w==='Carbine'?6:10
- if((s.sta??100)<cost)return say('Too tired · catch your breath')
- tire(cost)
+ // the carbine runs on power cells; only the spear uses stamina
+ if(w==='Carbine'){if(!usePower('Carbine'))return;swingDir=dir||(side?[face,0]:up?[0,-1]:[0,1]);return fireBolt()}
+ if((s.sta??100)<10)return say('Too tired · catch your breath')
+ tire(10)
  swingDir=dir||(side?[face,0]:up?[0,-1]:[0,1])
- if(w==='Carbine')return fireBolt()
  swing=.3
  let [ux,uy]=swingDir,hits=0
  for(let f of alive()){
@@ -89,7 +89,7 @@ function fireBolt(){
   let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,along=dx*ux+dy*uy,off=Math.abs(dx*uy-dy*ux)
   if(along>0&&along<far&&off<(f.kind==='hive'?32:22)){far=along;best=f}
  }
- shot={x0,y0,x1:s.x+ux*far,y1:s.y-14+uy*far,t:.16,cool:.42}
+ shot={x0,y0,x1:s.x+ux*far,y1:s.y-14+uy*far,t:.16,cool:shotCool}
  if(best){best.hp-=best.kind==='hive'?12:10;best.hit=.25;if(best.kind==='shard'){best.kx=ux*120;best.ky=uy*120;best.cool=Math.max(best.cool,.5)}if(best.hp<=0)killFoe(best)}
  else if(alive().length)say('Missed · face the shardback and fire (Space)')
 }

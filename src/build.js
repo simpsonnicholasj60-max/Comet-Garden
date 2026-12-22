@@ -18,7 +18,7 @@ function campWalls(){
  return [...out,...hopperRects()]
 }
 function inRect(x,y,[l,t,r,b]){return x>l&&x<r&&y>t&&y<b}
-function buried(o){return !o.z&&['Ice','Scrap','Crystal'].includes(o.k)&&campWalls().some(q=>inRect(o.x,o.y,[q[0]-6,q[1]-6,q[2]+6,q[3]+6]))}
+function buried(o){return ['Ice','Scrap','Crystal'].includes(o.k)&&(!o.z&&campWalls().some(q=>inRect(o.x,o.y,[q[0]-6,q[1]-6,q[2]+6,q[3]+6]))||underStructure(o.x,o.y))}
 function wallBlock(x,y){return campWalls().some(q=>inRect(x,y,q))}
 function drawBuilding(k,at=place(k),ghost=null){
  let [name,i,w,[ox,oy]]=placeInfo[k],x=at[0]+ox,y=at[1]+oy

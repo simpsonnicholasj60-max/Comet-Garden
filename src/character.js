@@ -115,6 +115,46 @@ function dress(){
  let look=lookOf(s.look)
  badge.style.background='url('+faceURL(look)+') center/cover,#1a2444'
  A.gait=astronaut(look);A.hold=astronaut(look,'hold')
+ ;[A.gaitBody,A.gaitScarf]=splitScarf(A.gait,'astro');[A.holdBody,A.holdScarf]=splitScarf(A.hold,'hold')
+ A.bare=bareSheet(look)
+}
+// The scarf on its own (shading code layer B), so it can flutter while you walk; and the sheet without it.
+function splitScarf(sheet,set){
+ let w=sheet.width,h=sheet.height,L=astroLayers(set),mk=()=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+ let body=mk(),scarf=mk(),bc=body.getContext('2d'),sc=scarf.getContext('2d');bc.drawImage(sheet,0,0)
+ let bi=bc.getImageData(0,0,w,h),si=sc.getImageData(0,0,w,h),bd=bi.data,sd=si.data,t1=L.t1
+ if(!bd.length||!t1.length)return [sheet,null]
+ for(let i=0;i<bd.length;i+=4)if(t1[i+2]){sd[i]=bd[i];sd[i+1]=bd[i+1];sd[i+2]=bd[i+2];sd[i+3]=bd[i+3];bd[i+3]=0}
+ bc.putImageData(bi,0,0);sc.putImageData(si,0,0);return [body,scarf]
+}
+// Helmet off (indoors): the walk sheet with the helmet taken out and your own head on top. Frames are 362 x 406:
+// 44 extra rows above for the head. The heads are drawn facing you; from behind you see the back of the head,
+// painted in your hair colour.
+const bareTop=44
+function bareSheet(look){
+ let L=astroLayers(),F=362,FH=F+bareTop,c=document.createElement('canvas');c.width=F*4;c.height=FH*3
+ let b=c.getContext('2d'),src=document.createElement('canvas');src.width=A.gait.width;src.height=A.gait.height
+ let sb=src.getContext('2d');sb.drawImage(A.gait,0,0)
+ let im=sb.getImageData(0,0,src.width,src.height),d=im.data
+ if(!d.length||!L.t1.length)return null
+ for(let r=0;r<3;r++)for(let y=r*F;y<r*F+170;y++)for(let x=0;x<src.width;x++){let i=(y*src.width+x)*4;if(!(L.t1[i+2]&&y-r*F>=135))d[i+3]=0}
+ sb.putImageData(im,0,0)
+ let h0=headTile(look,0),h1=headTile(look,1),h2=look[5]===1&&look[12]?headTile(look,2):null
+ let back=document.createElement('canvas');back.width=181;back.height=211;let kb=back.getContext('2d')
+ kb.drawImage(h0,0,0);kb.drawImage(h1,0,0);kb.globalCompositeOperation='source-atop'
+ let bc=look[5]===2?races[look[9]][2][look[10]][1]:(look[7]===17||look[7]===0?skinTones[look[6]][1]:hairColors[look[8]][1]),br=ramp5(bc),rgb=v=>'rgb('+v.join()+')'
+ kb.fillStyle=rgb(br[0]);kb.fillRect(0,0,181,211);kb.fillStyle=rgb(br[2]);kb.beginPath();kb.ellipse(90,72,54,60,0,0,7);kb.fill()
+ kb.fillStyle=rgb(br[3]);kb.beginPath();kb.ellipse(78,48,26,18,-.4,0,7);kb.fill()
+ kb.fillStyle=rgb(br[1]);for(let x=40;x<150;x+=13)kb.fillRect(x,70,2,120)
+ b.imageSmoothingEnabled=false
+ for(let r=0;r<3;r++)for(let f=0;f<4;f++){
+  let x=f*F,y=r*FH,dx=holdShift[r][f][0]-(r===1?6:0)
+  b.save();b.beginPath();b.rect(x,y,F,FH);b.clip()
+  if(r===2){b.drawImage(src,f*F,r*F,F,F,x,y+bareTop,F,F);b.save();b.beginPath();b.rect(x,y,F,bareTop+190);b.clip();b.drawImage(back,x+dx,y+headDrop+bareTop-60,362,422);b.restore()}
+  else{b.drawImage(h0,x+dx,y+headDrop+bareTop-60,362,422);b.drawImage(src,f*F,r*F,F,F,x,y+bareTop,F,F);b.drawImage(h1,x+dx,y+headDrop+bareTop-60,362,422);if(h2)b.drawImage(h2,x+dx,y+headDrop+bareTop-60,362,422)}
+  b.restore()
+ }
+ return c
 }
 // Suit locker preview: the in-game explorer with the draft colours, cached per combination.
 let lookArt={},flipView=0,helmetOn=false

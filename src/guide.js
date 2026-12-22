@@ -7,7 +7,7 @@ const premise=[
  ['SURVIVE','Keep O₂ and food above zero. Shelter in the habitat, grow Frostberries in the greenhouse.'],
  ['EXPLORE','Cryvora is far bigger than our crash site. Salvage, mine and map the ice fields.'],
  ['MEET THE INHABITANTS','We are not alone. Something has been leaving tracks around the pod.'],
- ['REPAIR T.O.W.E.R.','Your wrist translator, the Translingual Operative Word Engine &amp; Recognition, cracked in the crash. Fix it, then feed it alien voices and ancient ruin texts to piece their language together.'],
+ ['REPAIR T.O.W.E.R.','Your helmet translator, the Translingual Operative Word Engine &amp; Recognition, cracked in the crash. Fix it, then feed it alien voices and ancient ruin texts to piece their language together.'],
  ['BUILD A LABORATORY','Analyze Cryvora’s ice, crystals and salvage to unlock new equipment and the way off this planet.'],
  ['MAKE IT HOME','Repair the Hopper, cross from planet to planet, and bring us back to Urath.']
 ]
@@ -24,8 +24,8 @@ const guideSteps=[
  {name:'Harvest Frostberries',hint:'Frostberries ripen in about 16 seconds. Press E at the ripe bed to harvest berries and new seeds.',done:()=>s.Berry>0||s.seen?.eat,find:()=>nodes[2]},
  {name:'Eat to stay alive',hint:'Press F to eat a Frostberry. Each one restores 45 food.',done:()=>s.seen?.eat},
  {name:'Open your inventory',hint:'Press I for your inventory and equipment, or C for the crafting bench. Ice melts into water there.',done:()=>s.seen?.craft},
- {name:'Repair T.O.W.E.R.',hint:()=>(hasTowerCost()?'Press G (or Equipment in the inventory) and repair T.O.W.E.R. in the wrist slot.':'Gather '+costLeft()+' (Q to locate), then press G to repair T.O.W.E.R.'),done:()=>s.tower>=1,find:()=>{let m=Object.keys(towerCost).find(k=>s[k]<towerCost[k]);return m&&closestOf(m)},
-  intro:['Your translator','P.I.P. · “That wrist gadget from the cargo hold is <b>T.O.W.E.R.</b>, the Translingual Operative Word Engine &amp; Recognition. The crash cracked it.”<br><br>Gear lives on the <b>Equipment</b> side of your inventory. Press I (or G). Repair T.O.W.E.R. for 2 scrap + 1 crystal so it can start recording the inhabitants’ language.']},
+ {name:'Repair T.O.W.E.R.',hint:()=>(hasTowerCost()?'Press G (or Equipment in the inventory) and repair T.O.W.E.R. in the helmet slot.':'Gather '+costLeft()+' (Q to locate), then press G to repair T.O.W.E.R.'),done:()=>s.tower>=1,find:()=>{let m=Object.keys(towerCost).find(k=>s[k]<towerCost[k]);return m&&closestOf(m)},
+  intro:['Your translator','P.I.P. · “That helmet gadget from the cargo hold is <b>T.O.W.E.R.</b>, the Translingual Operative Word Engine &amp; Recognition. The crash cracked it.”<br><br>Gear lives on the <b>Equipment</b> side of your inventory. Press I (or G). Repair T.O.W.E.R. for 2 scrap + 1 crystal so it can start recording the inhabitants’ language.']},
  {name:'Build the laboratory',hint:()=>(labCostOk()?'Press B to choose where the lab goes, anywhere near camp. Click or press E to build.':'Gather '+costLeft(labCost)+' (Q to locate), then press B to place the lab.'),done:()=>s.lab,find:()=>{let m=Object.keys(labCost).find(k=>s[k]<labCost[k]);return m?closestOf(m):null},
   intro:['A place to learn','P.I.P. · “To leave Cryvora we need to understand it. A laboratory lets us study what this planet is made of.”<br><br>Put it wherever you like near camp: press B once you have 4 scrap + 2 crystals.']}
 ]

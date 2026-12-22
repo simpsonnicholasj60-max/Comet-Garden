@@ -5,17 +5,25 @@ oval(px,py,14,4,'#292b5855');oval(x,y,14,4,'#292b5866')
 g.save();g.translate(px,py);g.scale(face,1);sprite('sprites',up?5:side?4:3,0,5+Math.sin(tm*4),36,36);g.restore()
 drawHeld(x,y,true)
 g.save();g.translate(x,y);g.scale(side?face:1,1)
-let a=A.gait,u=a.width/4,v=a.height/3,f=moving?Math.floor(stride/8)%4:1,row=up?2:side?1:0,by=-51+(moving?0:Math.sin(tm*3)*.6),k=heldItem()
-if(A.hold&&(k==='Carbine'||k==='Drill')){
+let a=A.gaitBody||A.gait,u=a.width/4,v=a.height/3,f=moving?Math.floor(stride/8)%4:1,row=up?2:side?1:0,by=-51+(moving?0:Math.sin(tm*3)*.6),k=heldItem()
+if(s.inside&&A.bare){let b=A.bare,bu=b.width/4,bv=b.height/3;g.drawImage(b,bu*f,row*bv,bu,bv,-28,by-bareTop*56/362,56,56*bv/362)}
+else if(A.hold&&(k==='Carbine'||k==='Drill')){
  // two-handed hold: one posed frame per walk frame (legs and hips from the walk). The body above the hips
  // bobs with the step: down on the planted frames, up as the legs pass.
- let h=A.hold,hu=h.width/12,hv=h.height/2,sx=-28+holdShift[row][f][0]*56/362,sy=by+holdShift[row][f][1]*56/362,hy=holdHip[row]+12,col=row*4+f,ry=(k==='Carbine'?0:1)*hv
+ let h=A.holdBody||A.hold,hu=h.width/12,hv=h.height/2,sx=-28+holdShift[row][f][0]*56/362,sy=by+holdShift[row][f][1]*56/362,hy=holdHip[row]+12,col=row*4+f,ry=(k==='Carbine'?0:1)*hv
  let bob=moving?[3,-3,3,-3][f]*56/362:0
  g.drawImage(h,col*hu,ry+hy,hu,hv-hy,sx,sy+hy*56/362,56,56-hy*56/362)
  g.drawImage(h,col*hu,ry,hu,hy+6,sx,sy+bob,56,(hy+6)*56/362)
-}else g.drawImage(a,u*f,row*v,u,v,-28,by,56,56)
+ if(A.holdScarf)scarfStrips(A.holdScarf,col*hu,ry,hu,hv,sx,sy+bob)
+}else{g.drawImage(a,u*f,row*v,u,v,-28,by,56,56);if(A.gaitScarf)scarfStrips(A.gaitScarf,u*f,row*v,u,v,-28,by)}
 g.restore()
 drawHeld(x,y,false)
+}
+// The scarf flutters while you walk: drawn in thin bands that ripple sideways, more toward its tail (the lower bands).
+function scarfStrips(sc,sx,sy,sw,sh,dx,dy){
+ let k=56/362,top=120,bot=262
+ if(!moving){g.drawImage(sc,sx,sy+top,sw,bot-top,dx,dy+top*k,56,(bot-top)*k);return}
+ for(let y=top;y<bot;y+=8){let t=(y-top)/(bot-top),ox=Math.sin(tm*11-y*.09)*(.4+t*1.4)-(side?.6:0)*t;g.drawImage(sc,sx,sy+y,sw,8,dx+ox,dy+y*k,56,8*k)}
 }
 // Stamina (s.sta, 0-100): running and attacks spend it; it refills after a short rest, slower when hungry.
 // Run dry and you can't run again until it is back to 30.

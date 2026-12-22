@@ -75,9 +75,14 @@ function zoneGround(){
 function withCanvas(w,h,f){let c=document.createElement('canvas');c.width=w;c.height=h;let keep=g;g=c.getContext('2d');try{f()}finally{g=keep}return c}
 // Speckled patch: small pixel squares scattered in an ellipse, for moss, scorch and frost.
 function speckle(x,y,rx,ry,colors,n,size=2){for(let k=0;k<n;k++){let t=roll()*6.283,r=Math.sqrt(roll());D(x+Math.cos(t)*r*rx,y+Math.sin(t)*r*ry,size,size,colors[k%colors.length])}}
-function sheetPart(name,x,bottom){let [u,v,w,h]=areaSheet[name];g.drawImage(A.areas,u,v,w,h,Math.round(x-w/2),bottom-h,w,h)}
+function sheetPart(name,x,bottom){let [u,v,w,h]=areaSheet[name],l=Math.round(x-w/2);g.drawImage(A.areas,u,v,w,h,l,bottom-h,w,h)
+ if(paintingZone&&!flatParts.includes(name))noteOcc(paintingZone,{y:bottom-Math.min(18,h*.22),r:[l,bottom-h,l+w,bottom],draw:()=>g.drawImage(A.areas,u,v,w,h,l,bottom-h,w,h)})}
 function paintZone(z){
  if(z==='cave')return paintCave()
+ paintingZone=z;zoneOcc[z]=[]
+ try{return paintZoneArt(z)}finally{paintingZone=null}
+}
+function paintZoneArt(z){
  return withCanvas(1280,896,()=>{
  let [fx,fy]=zones[z].flip
  g.save();g.translate(fx?1280:0,fy?896:0);g.scale(fx?-1:1,fy?-1:1);g.drawImage(A.terrain,0,0,1280,896);g.restore()
@@ -93,7 +98,9 @@ function paintZone(z){
  let a=A.debris,w=a.width/2
  g.imageSmoothingEnabled=true
  g.drawImage(a,0,0,w,a.height,656-125,420-232,250,250)
- for(let [x,y,size] of [[960,600,80],[300,330,64],[1040,250,56]])g.drawImage(a,w,0,w,a.height,x-size/2,y-size,size,size)
+ noteOcc(z,{y:350,r:[531,188,781,438],draw:()=>{g.imageSmoothingEnabled=true;g.drawImage(a,0,0,w,a.height,531,188,250,250);g.imageSmoothingEnabled=false}})
+ for(let [x,y,size] of [[960,600,80],[300,330,64],[1040,250,56]]){g.drawImage(a,w,0,w,a.height,x-size/2,y-size,size,size)
+  noteOcc(z,{y:y-size*.2,r:[x-size/2,y-size,x+size/2,y],draw:()=>{g.imageSmoothingEnabled=true;g.drawImage(a,w,0,w,a.height,x-size/2,y-size,size,size);g.imageSmoothingEnabled=false}})}
  g.imageSmoothingEnabled=false
  }
  if(z==='village'){
