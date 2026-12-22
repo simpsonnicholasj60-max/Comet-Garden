@@ -78,23 +78,60 @@ def grow(m, n):
     for _ in range(n):
         b = m.copy(); b[1:] |= m[:-1]; b[:-1] |= m[1:]; b[:, 1:] |= m[:, :-1]; b[:, :-1] |= m[:, 1:]; m = b
     return m
+def gloves(acc):
+    """the walk frame's hanging gloves: big accent blobs between chest and knee (not the knee stripes or boots)"""
+    lab = np.zeros(acc.shape, int); keep = np.zeros_like(acc); n = 0
+    for y0, x0 in zip(*np.nonzero(acc)):
+        if lab[y0, x0]: continue
+        n += 1; st = [(y0, x0)]; lab[y0, x0] = n; pts = []
+        while st:
+            a, b = st.pop(); pts.append((a, b))
+            for c, d in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                if 0 <= c < F and 0 <= d < F and acc[c, d] and not lab[c, d]: lab[c, d] = n; st.append((c, d))
+        p = np.array(pts)
+        if len(p) >= 300 and p[:, 0].min() >= 185 and p[:, 0].max() <= 268: keep[p[:, 0], p[:, 1]] = True
+    return keep
 def walk_frame(im, imask, view, f):
     r = ['front', 'side', 'back'].index(view); dx, dy = SHIFT[view][f]
     g = gaitf[view, f].copy(); base = gaitf[view, 3]
     gl = t1g[r * F:(r + 1) * F, f * F:(f + 1) * F, 1] > 0
     gs = np.zeros_like(gl); gs[max(0, -dy):F - max(0, dy), max(0, -dx):F - max(0, dx)] = gl[max(0, dy):F - max(0, -dy), max(0, dx):F - max(0, -dx)]
     yy = np.arange(F)[:, None] * np.ones((1, F), int)
-    glove = grow(gs & (yy < HIP[view] + 40), 4)
+    glove = grow(gloves(gs), 3)
     # posed pixels: whatever the pose changed from walk frame 4 (arms, hands, the item and the cloth behind them)
     d = np.abs(im[..., :3].astype(int) - base[..., :3].astype(int)).max(-1)
     posed = ((im[..., 3] > 0) != (base[..., 3] > 0)) | ((im[..., 3] > 0) & (d > 30)) | imask
+    g3 = t1g[r * F:(r + 1) * F, 3 * F:4 * F, 1] > 0      # posed gloves drawn over the old ones match them in colour
+    ga = im[..., :3].astype(int); orange = (ga[..., 0] > ga[..., 2] + 60) & (ga[..., 0] > 120)
+    posed |= (im[..., 3] > 0) & orange & grow(g3, 2)
     out = im.copy()
     low = yy >= HIP[view]
     out[low] = 0
     legs = low & (g[..., 3] > 0) & ~glove
     out[legs] = g[legs]
-    hole = low & glove & (g[..., 3] > 0) & (im[..., 3] > 0); out[hole] = im[hole]
-    top = low & posed & (im[..., 3] > 0) & (yy < HIP[view] + 40); out[top] = im[top]
+    # where the walk's hanging glove was: inside the leg's own span on that row, carry the neighbouring leg pixels
+    # across (so the leg never breaks); outside it, leave it empty. Then give the new edges an outline.
+    gone = low & glove & (g[..., 3] > 0)
+    for y in np.nonzero(gone.any(1))[0]:
+        keep = np.nonzero(legs[y])[0]
+        if len(keep) < 2: continue
+        for x in np.nonzero(gone[y])[0]:
+            if keep[0] < x < keep[-1]:
+                l = keep[keep < x]; rr = keep[keep > x]
+                src = l[-1] if x - l[-1] <= rr[0] - x else rr[0]
+                out[y, x] = g[y, src] if g[y, src, :3].max() > 90 or True else g[y, src]
+    filled = gone & (out[..., 3] > 0)
+    al = out[..., 3] > 0
+    edge = al & low & ~(np.roll(al, 1, 0) & np.roll(al, -1, 0) & np.roll(al, 1, 1) & np.roll(al, -1, 1))
+    near = grow(gone, 1)
+    out[edge & near & ~imask] = (24, 12, 20, 255)
+    arms = grow(imask | (posed & (yy < HIP[view])), 0)
+    reach = posed.copy()
+    for _ in range(40):          # posed pixels joined to the arms above the hip or to the item
+        reach2 = reach & grow(arms, 1); 
+        if (reach2 == (arms & reach)).all(): break
+        arms = arms | reach2
+    top = low & arms & (im[..., 3] > 0); out[top] = im[top]
     out[imask] = im[imask]
     return out
 STOPS = np.array([0, .22, .5, .78, 1.0])
