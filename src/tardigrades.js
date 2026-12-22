@@ -91,6 +91,7 @@ function talkTardi(o){
  }
  if(o.gift&&!s.gifts?.[o.name])buttons.unshift([o.gift[0],()=>{s.gifts??={};s.gifts[o.name]=true;o.gift[2]();openBox(o.gift[0],o.gift[1],[['Thank them']])}])
  if(friends[o.name]&&heartScene(o))return
+ if(friends[o.name]&&furnitureScene(o))return
  body+=villagerTalk(o,buttons)
  if(o.food)buttons.unshift(['Share the moss cake',()=>{if((s.mossAt??-99)>s.t-60)return say('The moss tender is still chewing. Come back later.');s.mossAt=s.t;s.food=Math.min(100,s.food+35);say('Moss cake · +35 food. Chewy, a little minty.')}])
  openBox(o.name,body,buttons)

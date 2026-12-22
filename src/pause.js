@@ -1,4 +1,4 @@
-let pref={run:false,snow:true,tracks:true,map:true,sound:true,music:true,vol:.7},fromTitle=false,fromPause=false,stride=0,prints=[],running=false
+let pref={run:false,snow:true,tracks:true,map:true,sound:true,music:true,amb:true,vol:.7},fromTitle=false,fromPause=false,stride=0,prints=[],running=false
 try{Object.assign(pref,JSON.parse(localStorage.getItem('cgOptions')||'{}'))}catch{}
 function toggle(k){if(k==='vol')pref.vol=[.25,.5,.7,1][([.25,.5,.7,1].indexOf(pref.vol)+1)%4];else pref[k]=!pref[k];soundLevels();try{localStorage.setItem('cgOptions',JSON.stringify(pref))}catch{}settings(fromTitle)}
 function page(type,html){
@@ -12,7 +12,7 @@ page('pause','<div class="pmenu"><div class="plogo">COMET<br>GARDEN<small>JOURNE
 }
 function settings(title=false){
 fromTitle=title
-page('options','<div class="card"><small>COMET GARDEN</small><h2>Settings</h2>'+Object.entries({run:'Always run',snow:'Snow particles',tracks:'Footprints'}).map(([k,t])=>'<button onclick="toggle(\''+k+'\')">'+t+' <b>'+(pref[k]?'ON':'OFF')+'</b></button>').join('')+'<button onclick="toggle(\'sound\')">Sound effects <b>'+(pref.sound?'ON':'OFF')+'</b></button><button onclick="toggle(\'music\')">Music &amp; ambience <b>'+(pref.music?'ON':'OFF')+'</b></button><button onclick="toggle(\'vol\')">Volume <b>'+Math.round((pref.vol??.7)*100)+'%</b></button><button onclick="controlsCard(false,true)">Controls <b>›</b></button><button onclick="back()">‹ Back</button></div>')
+page('options','<div class="card"><small>COMET GARDEN</small><h2>Settings</h2>'+Object.entries({run:'Always run',snow:'Snow particles',tracks:'Footprints'}).map(([k,t])=>'<button onclick="toggle(\''+k+'\')">'+t+' <b>'+(pref[k]?'ON':'OFF')+'</b></button>').join('')+'<button onclick="toggle(\'sound\')">Sound effects <b>'+(pref.sound?'ON':'OFF')+'</b></button><button onclick="toggle(\'music\')">Music <b>'+(pref.music?'ON':'OFF')+'</b></button><button onclick="toggle(\'amb\')">Ambience · wind and hum <b>'+(pref.amb!==false?'ON':'OFF')+'</b></button><button onclick="toggle(\'vol\')">Volume <b>'+Math.round((pref.vol??.7)*100)+'%</b></button><button onclick="controlsCard(false,true)">Controls <b>›</b></button><button onclick="back()">‹ Back</button></div>')
 }
 function back(){
 if(panel.className==='title')return

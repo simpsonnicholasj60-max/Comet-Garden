@@ -1,7 +1,7 @@
 // Basic sound, all synthesized with Web Audio (no sound files): effects through sfx(name), plus a quiet bed of
 // ambience (wind outdoors, louder in blizzards; a soft hum indoors) and slow, sparse music notes.
-// Settings (pause > Settings): pref.sound, pref.music, pref.vol. Audio starts on the first key or click.
-let audio=null,sfxBus=null,musicBus=null,windGain=null,windFilter=null,humGain=null,nextNote=0,noiseBuf=null,stepSide=0
+// Settings (pause > Settings): pref.sound, pref.music, pref.amb (ambience), pref.vol. Audio starts on the first key or click.
+let audio=null,sfxBus=null,musicBus=null,ambBus=null,windGain=null,windFilter=null,humGain=null,nextNote=0,noiseBuf=null,stepSide=0
 function soundOn(){return pref.sound!==false}
 function startAudio(){
  if(audio||typeof AudioContext==='undefined')return
@@ -9,15 +9,16 @@ function startAudio(){
  let master=audio.createGain();master.gain.value=1;master.connect(audio.destination)
  sfxBus=audio.createGain();sfxBus.connect(master)
  musicBus=audio.createGain();musicBus.connect(master)
+ ambBus=audio.createGain();ambBus.connect(master)
  noiseBuf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate)
  let d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1
  // wind: looping noise through a moving low-pass filter
  let wind=audio.createBufferSource();wind.buffer=noiseBuf;wind.loop=true
  windFilter=audio.createBiquadFilter();windFilter.type='lowpass';windFilter.frequency.value=420;windFilter.Q.value=.7
  windGain=audio.createGain();windGain.gain.value=0
- wind.connect(windFilter);windFilter.connect(windGain);windGain.connect(musicBus);wind.start()
+ wind.connect(windFilter);windFilter.connect(windGain);windGain.connect(ambBus);wind.start()
  // indoor hum: two quiet low sines
- humGain=audio.createGain();humGain.gain.value=0;humGain.connect(musicBus)
+ humGain=audio.createGain();humGain.gain.value=0;humGain.connect(ambBus)
  for(let f of [55,82.5]){let o=audio.createOscillator();o.frequency.value=f;o.connect(humGain);o.start()}
  soundLevels()
 }
@@ -26,6 +27,7 @@ function soundLevels(){
  let v=pref.vol??.7
  sfxBus.gain.value=soundOn()?v:0
  musicBus.gain.value=pref.music===false?0:v*.8
+ ambBus.gain.value=pref.amb===false?0:v*.8
 }
 // A short tone: type, start and end pitch (Hz), length (s), volume, delay (s).
 function tone(type,f0,f1,len,vol=.2,at=0,bus=sfxBus){

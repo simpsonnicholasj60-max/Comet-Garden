@@ -13,30 +13,57 @@ const benchPlans=[
 function upBuilt(k){return k==='irrig'?!!(s.up?.irrig||s.Sprinkler):!!s.up?.[k]}
 function applyUpgrades(){let w=recipes.find(r=>r[0]==='Water');if(w)w[1]=s.up?.purif?4:2}
 function upgradeGrowth(){return (s.up?.green?.8:1)*(s.up?.hydro?.65:1)}
-function workbench(note='Select an available upgrade.'){
- screenArt('bench',1239,857);panel.className='picture live';view='bench'
- box(110,10,440,40,'WORKBENCH · UPGRADES',null,'benchTitle')
- box(860,0,180,34,'⚒ CRAFT',()=>{qty=1;craftScreen(s.Carbine?3:4,s.Carbine?'':'Workbench · the P-7 pulse carbine is built here')},'close')
- box(1050,0,180,34,'× BACK',closeView,'close')
- let info=box(74,800,700,40,note.toUpperCase(),null,'benchInfo')
- hit(1108,795,126,48,'Back',closeView)
- hit(176,122,270,175,'Seed shelter',()=>{info.textContent='SEED SHELTER · YOUR HABITAT · ONLINE'})
- hit(789,122,270,175,'Hand pump',()=>{info.textContent='HAND PUMP · THE MELTWATER TANK · ONLINE'})
- for(let [k,name,cost,effect,[x,y,w,h],needs] of benchPlans){
-  let built=upBuilt(k),locked=needs&&!needs.every(upBuilt),costText=Object.entries(cost).map(([a,n])=>n+' '+(itemNames[a]||a).toLowerCase()).join(' + ')
-  let hint=built?name+' · online · '+effect:locked?name+' · build both upgrades above it first':name+' · '+costText
-  box(x+w-53,y+h-79,49,50,built?'✓':locked?'🔒':'+',null,built?'benchBadge lit':locked?'benchBadge locked':'benchBadge')
-  let b=hit(x,y,w,h,name,()=>{
-   if(built||locked){info.textContent=hint.toUpperCase();return}
-   let ok=canPay(cost),have=Object.entries(cost).map(([a,n])=>(itemNames[a]||a)+' '+Math.min(n,s[a]||0)+'/'+n).join(' · ')
-   openBox(name,effect+'<br><br>'+have+(ok?'':'<br><br>Gather more materials.'),[...(ok?[['Install',()=>{
-    pay(cost);s.up??={};s.up[k]=true
-    if(k==='irrig'){s.Sprinkler=1;irrigate()}
-    applyUpgrades();sfx('craft');save();workbench(name+' installed')
-   }]]:[]),['Back',()=>workbench()]])
+// The workbench screen, in the same framed-panel style as the inventory and crafting screens, over the live game.
+// Each upgrade is a card with its picture from Nick's tree art; the panel below shows the selected one's cost.
+const benchRoots={green:['Seed shelter','Your habitat · online',[176,122,270,175]],irrig:['Hand pump','The meltwater tank · online',[789,122,270,175]]}
+let benchSel='green'
+// Nick's art has a label and a badge along the bottom of each picture; the cards show only the building above them.
+function benchCrop([x,y,w,h]){return [x,y,w,Math.round(h*.66)]}
+// One building picture, fitted inside the given area without stretching.
+function benchImg(x,y,mw,mh,rect){
+ let [px,py,pw,ph]=benchCrop(rect),k=Math.min(mw/pw,mh/ph),w=pw*k,h=ph*k
+ let e=box(x+(mw-w)/2,y+(mh-h)/2,w,h,'',null,'crop');e.style.pointerEvents='none'
+ Object.assign(e.style,{backgroundImage:'url('+images.bench+')',backgroundRepeat:'no-repeat',imageRendering:'pixelated',backgroundSize:1239/pw*100+'% '+857/ph*100+'%',backgroundPosition:px/(1239-pw)*100+'% '+py/(857-ph)*100+'%'})
+ return e
+}
+function benchCard(x,y,w,h,rect,label,badge,cls,fn){
+ let c=box(x,y,w,h,'',null,'icell bCard '+cls),el=hit(x,y,w,h,label,fn,cls.includes('sel')?'active':'')
+ benchImg(x+6,y+6,w-12,h-36,rect)
+ box(x,y+h-30,w,28,label,null,'bLabel')
+ if(badge)box(x+w-34,y+6,28,28,badge,null,'benchBadge small'+(badge==='✓'?' lit':badge==='🔒'?' locked':''))
+ return el
+}
+function workbench(note=''){
+ liveScreen(1185,897);view='bench'
+ box(40,92,1105,500,'',null,'jPanel')
+ box(392,62,400,58,'⚒  WORKBENCH',null,'bTitle')
+ box(830,21,200,48,'⚒ CRAFTING (C)',()=>{qty=1;craftScreen(s.Carbine?3:4,s.Carbine?'':'Workbench · the P-7 pulse carbine is built here')},'close')
+ box(1040,21,130,48,'× BACK',closeView,'close')
+ for(let [side,ox,title,root,keys] of [[0,64,'🌱  HABITATS','green',['green','quarters','dome']],[1,606,'⚙  MACHINERY','irrig',['irrig','purif','hydro']]]){
+  box(ox,132,516,36,title,null,'bHead')
+  let [rn,rt,rpic]=benchRoots[root]
+  benchCard(ox+183,176,150,112,rpic,rn,'✓','',()=>workbench(rn+' · '+rt))
+  let pos=[[ox+40,318,170,118],[ox+306,318,170,118],[ox+143,452,230,122]]
+  box(ox+257,288,2,16,'',null,'bLine');box(ox+125,302,268,2,'',null,'bLine');box(ox+125,302,2,16,'',null,'bLine');box(ox+391,302,2,16,'',null,'bLine')
+  box(ox+125,436,268,2,'',null,'bLine');box(ox+257,436,2,16,'',null,'bLine')
+  keys.forEach((k,i)=>{
+   let P=benchPlans.find(q=>q[0]===k),[,name,cost,effect,pic,needs]=P,built=upBuilt(k),locked=needs&&!needs.every(upBuilt),[x,y,w,h]=pos[i]
+   benchCard(x,y,w,h,pic,name,built?'✓':locked?'🔒':canPay(cost)?'+':'',benchSel===k?'sel':'',()=>{benchSel=k;workbench()})
   })
-  b.onfocus=b.onmouseenter=()=>info.textContent=hint.toUpperCase()
  }
+ // The detail panel: picture, effect, what it costs against what you carry, and Install.
+ let P=benchPlans.find(q=>q[0]===benchSel)||benchPlans[0],[k,name,cost,effect,pic,needs]=P,built=upBuilt(k),locked=needs&&!needs.every(upBuilt),ok=canPay(cost)
+ box(40,610,1105,250,'',null,'jPanel')
+ let pv=box(70,632,250,200,'',null,'icell');pv.style.pointerEvents='none'
+ benchImg(78,640,234,184,pic)
+ box(350,630,520,40,name.toUpperCase()+(built?' · ONLINE':locked?' · LOCKED':''),null,'bName')
+ box(350,672,770,56,'',null,'bText').innerHTML='<span>'+(note?'<b>'+note+'</b><br>':'')+effect+(locked?'<br><i>Install both upgrades above it first.</i>':'')+'</span>'
+ Object.entries(cost).forEach(([a,n],i)=>{let x=350+i*150,have=s[a]||0;box(x,740,140,96,'',null,'icell'+(have>=n?'':' dim'));tileArt(a,x+30,744,80,58);box(x,806,140,28,(itemNames[a]||a)+' '+Math.min(have,n)+'/'+n,null,'bCost'+(have>=n?' ok':''))})
+ if(!built&&!locked)box(960,764,170,64,ok?'INSTALL':'NEED MORE',ok?()=>{
+  pay(cost);s.up??={};s.up[k]=true
+  if(k==='irrig'){s.Sprinkler=1;irrigate()}
+  applyUpgrades();sfx('craft');save();workbench(name+' installed')
+ }:()=>say('Gather more materials for '+name.toLowerCase()),ok?'bInstall':'bInstall off')
 }
 // The bench itself: the concept-art workbench (assets/gear.png's workshop interior), standing mid-room in the lab.
 function drawLabBench(){

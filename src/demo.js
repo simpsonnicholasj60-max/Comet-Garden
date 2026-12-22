@@ -126,6 +126,26 @@ function lockedSay(k){
  return say({journal:'P.I.P. · Meet a creature first and I’ll start the field journal.',lexicon:'P.I.P. · The lexicon opens once T.O.W.E.R. is repaired and hears its first word.'}[k])
 }
 
+// ---------- furniture gifts: at 3 hearts each friend brings you something for the habitat (the garden gives a moss pouf)
+const furnByFriend={
+ 'Elder Oolu':['Story screen','The elder has woven the story of Mossburrow into a screen, with your Hopper in the last row.'],
+ 'Spring keeper':['Spring basin','A little stone basin, filled from the warm spring. It still steams.'],
+ 'Shell guard':['Shell stool','An old guard shell, polished smooth and turned into a stool. “Sit. Rest. Watch the door.”'],
+ 'Crystal carver':['Crystal sculpture','Three violet crystals, carved to look like the Hopper taking off.'],
+ 'Tikka':['Lichen lamp','A glowing mushroom lamp, a little lopsided. Tikka grew it all by itself.']
+}
+function giveFurniture(name){
+ let id=pieces.findIndex(p=>p[0]===name);if(id<0||layout().some(o=>o.id===id))return false
+ layout().push({id,x:pieces[id][1],y:pieces[id][2],finish:0,flip:false,packed:true});return true
+}
+function furnitureScene(o){
+ let f=furnByFriend[o.name];if(!f||hearts(o.name)<3)return false
+ let id=pieces.findIndex(p=>p[0]===f[0]);if(layout().some(q=>q.id===id))return false
+ giveFurniture(f[0]);sfx('harvest');save()
+ openBox('A gift · '+f[0],portrait(o.name)+'<br>'+speech()+'<br>'+f[1]+'<br><br><b>'+f[0]+'</b> is in your habitat’s storage. Inside the habitat, press <b>H</b> to decorate and place it.',[['Thank them']])
+ return true
+}
+
 // ---------- farewell: the five friends gather at the Hopper before launch
 const farewellLines=[
  ['Elder Oolu','oolu-mo vesh kaa','Every story in Mossburrow will have you in it now. Go and find your home, little star-walker.'],
@@ -249,7 +269,7 @@ function padTick(d){
  }else{
   for(let [k,on] of [['a',L],['d',Rt],['w',U],['s',Dn]])if(on!==!!pad.held[k]){padKey(k,on);pad.held[k]=on}
   let run=b(10)||b(6);if(run!==!!pad.held.shift){padKey('shift',run,'ShiftLeft');pad.held.shift=run}
-  if(fishing?.reel){reelHold=b(0)}else if(edge(0))padKey('e',true)
+  if(fishing?.reel){if(edge(0))reelTap()}else if(edge(0))padKey('e',true)
   if(edge(1)&&placing)padKey('escape',true,'Escape')
   if(edge(2))padKey(' ',true,'Space')
   if(edge(3))padKey('i',true)

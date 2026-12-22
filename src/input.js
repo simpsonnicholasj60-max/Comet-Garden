@@ -24,7 +24,7 @@ onkeydown=e=>{
  if(!e.repeat&&/^picture/.test(panel.className)&&({inventory:['i','g'],crafting:['c'],tree:['u'],journal:['j','k']})[view]?.includes(k))back()
  return
  }
- if(fishing?.reel&&(k==='e'||k===' ')){e.preventDefault?.();reelHold=true;return}
+ if(fishing?.reel&&(k==='e'||k===' ')){e.preventDefault?.();if(!e.repeat)reelTap();return}
  if(placing&&(k==='e'||k==='enter')){if(!e.repeat)confirmPlace();return}
  if(['w','a','s','d','shift'].includes(k)){keys[k]=true;e.preventDefault();return}
  if(e.repeat)return
@@ -33,7 +33,7 @@ onkeydown=e=>{
  ;({e:act,f:eat,q:scan,c:craft,i:inv,j:()=>unlocked('journal')?atlas():lockedSay('journal'),k:()=>{if(panel.hidden)unlocked('lexicon')?lexiconScreen():lockedSay('lexicon')},b:buildMenu,m:()=>{if(panel.hidden)toggleMap()},l:()=>{if(panel.hidden)questLog()},g:()=>{if(panel.hidden)equipment()}})[k]?.()
 }
 onkeyup=e=>{let k=codeKey(e);keys[k]=false;if(k==='e'||k===' ')reelHold=false}
-c.addEventListener?.('pointerdown',e=>{if(fishing?.reel)reelHold=true})
+c.addEventListener?.('pointerdown',e=>{if(fishing?.reel&&panel.hidden)reelTap()})
 onpointerup=()=>{reelHold=false}
 
 

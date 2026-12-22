@@ -103,52 +103,92 @@ function machineBlock(x,y){return !s.zone&&Object.values(s.mach||{}).some(m=>Mat
 
 // ---------- ice fishing (Glimmer Glacier; the ice grazer gives you the bone rod)
 const holeNode=zoneNode('glacier','Hole',18,15,{label:'Ice-fishing hole',show:()=>true,draw:(x,y)=>{spotArt('hole',x,y,.8);if(fishing){let bob=fishing.bite?Math.sin(tm*30)*2:Math.sin(tm*3);D(x-2,y-14+bob,4,4,fishing.bite?'#ff5a7a':'#ffffff')}},act:()=>fish()})
-// Cast with E, wait for the bite, press E again to hook it, then reel: hold E (or Space, or the mouse button) to
-// lift the green catch bar and let go to let it sink. Keep the fish inside the bar until the line meter fills.
+// Cast with E, wait for the bite, press E again to hook it. Then the reel dial: a needle sweeps around a ring with
+// green sweet spots. Tap E (Space, a click or the controller's A) as it passes over one to pull the fish closer.
+// A miss strains the line; the small gold critical zone in a spot either stuns the fish or brings up bonus treasure.
+// Each fish has its own tempo: frostfin are slow and steady, glassfish shift their spots, aurora eels change direction.
 let fishing=null,reelHold=false,fishLand=null
-const fishKinds={Frostfin:{speed:.55,time:1.1,zone:.16,gain:.34},Glassfish:{speed:.85,time:.8,zone:.13,gain:.3},Auroraeel:{speed:1.25,time:.55,zone:.11,gain:.26}}
+const fishKinds={
+ Frostfin:{tempo:.42,spots:3,width:.12,crit:.03,gain:.26,drift:0,flip:0},
+ Glassfish:{tempo:.62,spots:3,width:.09,crit:.024,gain:.23,drift:.06,flip:0},
+ Auroraeel:{tempo:.82,spots:2,width:.08,crit:.02,gain:.21,drift:.03,flip:1}
+}
+const fishTreasure=[['Crystal',2,'2 crystals'],['Scrap',3,'3 scrap'],['Battery',1,'a power cell'],['GlowSeed',2,'2 glowcap spores'],['Shard',1,'a hive shard']]
+function wrap1(a){return (a%1+1)%1}
+function newSpot(r,F){
+ for(let n=0;n<20;n++){let a=R(),far=r.spots.every(q=>Math.abs(wrap1(q.a-a+.5)-.5)>F.width*1.4)&&Math.abs(wrap1(r.ang-a+.5)-.5)>.12;if(far)return {a,c:(R()-.5)*F.width*.5}}
+ return {a:R(),c:0}
+}
 function fish(){
  if(!s.Rod)return say('A hole in the ice. You need something to fish with · the ice grazer might help')
- if(fishing?.reel)return
+ if(fishing?.reel)return reelTap()
  if(!fishing){fishing={wait:3+R()*4,bite:0,cast:tm};face=holeNode.x>=s.x?1:-1;side=true;up=false;fishLand=null;sfx('swing');return say('Line in the water · press E when it bites')}
  if(fishing.bite>0){
-  let k=s.wx?.kind==='aurora'&&R()<.6?'Auroraeel':nightLevel()>.4&&R()<.6?'Glassfish':'Frostfin'
-  fishing={reel:{k,hook:.6,hv:0,fish:.5,goal:.5,timer:.4,prog:.3}};reelHold=false;walk=null;path=[];for(let q in keys)keys[q]=false;sfx('hit')
-  return say('Hooked! Hold E to lift the bar · keep the fish inside it')
+  let k=s.wx?.kind==='aurora'&&R()<.6?'Auroraeel':nightLevel()>.4&&R()<.6?'Glassfish':'Frostfin',F=fishKinds[k]
+  let r={k,ang:0,dir:1,spots:[],line:1,pull:.15,stun:0,cool:0,flipT:1.5+R(),loot:[],flash:0,miss:0}
+  for(let i=0;i<F.spots;i++)r.spots.push(newSpot(r,F))
+  fishing={reel:r};reelHold=false;walk=null;path=[];for(let q in keys)keys[q]=false;sfx('hit')
+  return say('Hooked! Tap E as the needle crosses a green spot · gold is a critical hit')
  }
  fishing=null;say('Too early · the fish got away')
+}
+// One tap on the dial.
+function reelTap(){
+ let r=fishing?.reel;if(!r||r.cool>0)return
+ let F=fishKinds[r.k];r.cool=.14
+ let hit=r.spots.findIndex(q=>Math.abs(wrap1(r.ang-q.a+.5)-.5)<F.width/2)
+ if(hit<0){r.line-=.26;r.miss=.35;sfx('hurt');if(r.line<=0){fishing=null;say('Snap! The line broke · the fish got away')}return}
+ let q=r.spots[hit],crit=Math.abs(wrap1(r.ang-(q.a+q.c)+.5)-.5)<F.crit/2
+ r.pull=Math.min(1,r.pull+F.gain*(crit?1.6:1));r.flash=.3;r.crit=crit?.6:0
+ if(crit){if(R()<.5){r.stun=1.4;say('Critical! The fish is stunned')}else{let tr=fishTreasure[Math.floor(R()*fishTreasure.length)];r.loot.push(tr);say('Critical! Something shiny came up with the line')}}
+ sfx(crit?'harvest':'gather')
+ r.spots[hit]=newSpot(r,F)
+ if(r.pull>=1){
+  let k=r.k;s[k]=(s[k]||0)+1;for(let [it,n] of r.loot)s[it]=(s[it]||0)+n
+  let bonus=r.loot.length?' · bonus: '+r.loot.map(x=>x[2]).join(', '):''
+  fishing=null;fishLand={t:tm,k};sfx('harvest');learnItem(k);save();say('Caught a '+(itemNames[k]||k).toLowerCase()+'!'+bonus)
+ }
 }
 function fishTick(d){
  if(!fishing)return
  if(s.zone!=='glacier'||Math.hypot(s.x-holeNode.x,s.y-holeNode.y)>70){fishing=null;return}
  let r=fishing.reel
  if(r){
-  let F=fishKinds[r.k]
-  r.hv+=(reelHold?-3.4:2.6)*d;r.hv=Math.max(-1.3,Math.min(1.3,r.hv));r.hook+=r.hv*d
-  if(r.hook<F.zone){r.hook=F.zone;r.hv=Math.max(0,r.hv)}if(r.hook>1-F.zone){r.hook=1-F.zone;r.hv=Math.min(0,r.hv)*-.3}
-  r.timer-=d;if(r.timer<=0){r.goal=.06+R()*.88;r.timer=F.time*(.5+R())}
-  let dx=r.goal-r.fish;r.fish+=Math.sign(dx)*Math.min(Math.abs(dx),F.speed*d)
-  let inside=Math.abs(r.fish-r.hook)<F.zone
-  r.prog=Math.max(0,Math.min(1,r.prog+(inside?F.gain:-.22)*d));r.inside=inside
-  if(r.prog>=1){let k=r.k;s[k]=(s[k]||0)+1;fishing=null;fishLand={t:tm,k};sfx('harvest');learnItem(k);save();return say('Caught a '+(itemNames[k]||k).toLowerCase()+'!')}
-  if(r.prog<=0){fishing=null;sfx('hurt');return say('The line went slack · it got away')}
+  let F=fishKinds[r.k],slow=r.stun>0?.3:1
+  r.cool-=d;r.stun-=d;r.flash-=d;r.miss-=d;r.crit-=d
+  r.ang=wrap1(r.ang+r.dir*F.tempo*slow*d)
+  if(F.drift)for(let q of r.spots)q.a=wrap1(q.a+F.drift*slow*d*(q.c>0?1:-1))
+  if(F.flip&&r.stun<=0){r.flipT-=d;if(r.flipT<=0){r.dir*=-1;r.flipT=1.2+R()*1.6}}
+  // The fish fights back slowly, unless it is stunned.
+  if(r.stun<=0)r.pull=Math.max(0,r.pull-.035*d)
   return
  }
  if(fishing.bite>0){fishing.bite-=d;if(fishing.bite<=0){fishing=null;say('It got away · try again')}return}
  fishing.wait-=d;if(fishing.wait<=0){fishing.bite=.8;sfx('chirp');say('Bite! Press E!')}
 }
-// The reel meter, drawn on screen (view space 600x340) beside the explorer.
+// The reel dial, drawn on screen (view space 600x340) beside the explorer.
+function arc(cx,cy,rad,a0,a1,w,col){g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(cx,cy,rad,a0*6.2832-1.5708,a1*6.2832-1.5708);g.stroke()}
 function drawFishing(){
  let r=fishing?.reel;if(!r)return
- let F=fishKinds[r.k],x=492,y=74,h=186,w=30
- D(x-6,y-24,w+40,h+44,'#0a1430ee');D(x-6,y-24,w+40,2,'#f3dfaf');D(x-6,y+h+18,w+40,2,'#f3dfaf');D(x-6,y-24,2,h+44,'#f3dfaf');D(x+w+32,y-24,2,h+44,'#f3dfaf')
- g.fillStyle='#f3dfaf';g.font='bold 9px monospace';g.textAlign='center';g.fillText('HOLD E',x+w/2+12,y-11)
- D(x,y,w,h,'#123a66');for(let k=0;k<h;k+=12)D(x+2,y+k+((tm*20)%12),w-4,1,'#1d5288')
- let zt=y+(r.hook-F.zone)*h,zh=F.zone*2*h
- D(x+1,zt,w-2,zh,r.inside?'#7dffb0aa':'#7dffb055');D(x+1,zt,w-2,2,'#bfffd6');D(x+1,zt+zh-2,w-2,2,'#3fae6e')
- let fy=y+r.fish*h,i=goodsIcons[r.k]
- if(A.goods?.width){g.imageSmoothingEnabled=false;g.drawImage(A.goods,i*48,0,48,48,x+w/2-14+Math.sin(tm*12)*1.5,fy-14,28,28)}
- D(x+w+8,y,12,h,'#1a1530');let ph=r.prog*h;D(x+w+9,y+h-ph,10,ph,r.prog>.66?'#7dffb0':r.prog>.33?'#ffd166':'#ff7a6b')
+ let F=fishKinds[r.k],cx=430,cy=128,rad=46,x=cx-64,y=cy-74,w=128,h=184
+ D(x,y,w,h,'#0a1430ee');for(let [a,b,c,e] of [[x,y,w,2],[x,y+h-2,w,2],[x,y,2,h],[x+w-2,y,2,h]])D(a,b,c,e,'#f3dfaf')
+ g.fillStyle='#f3dfaf';g.font='bold 9px monospace';g.textAlign='center';g.fillText(pad.on?'TAP A':'TAP E',cx,y+13)
+ if(r.crit>0){g.fillStyle='#ffd166';g.font='bold 9px monospace';g.fillText('CRITICAL!',cx,y+24)}else{g.fillStyle='#9bf4e8';g.font='8px monospace';g.fillText((itemNames[r.k]||r.k).toUpperCase(),cx,y+24)}
+ arc(cx,cy,rad,0,1,9,r.miss>0?'#5a2030':'#123a66')
+ for(let q of r.spots){arc(cx,cy,rad,q.a-F.width/2,q.a+F.width/2,9,r.flash>0?'#bfffd6':'#5fe39a');arc(cx,cy,rad,q.a+q.c-F.crit/2,q.a+q.c+F.crit/2,9,'#ffd166')}
+ let a=r.ang*6.2832-1.5708
+ g.strokeStyle=r.stun>0?'#9bf4e8':'#fff6da';g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(rad+8),cy+Math.sin(a)*(rad+8));g.stroke()
+ oval(cx,cy,5,5,'#f58939')
+ let i=goodsIcons[r.k],sh=r.stun>0?0:Math.sin(tm*12)*1.5
+ if(A.goods?.width){g.imageSmoothingEnabled=false;g.globalAlpha=r.stun>0?.6:1;g.drawImage(A.goods,i*48,0,48,48,cx-14+sh,cy-30,28,28);g.globalAlpha=1}
+ if(r.stun>0){g.fillStyle='#9bf4e8';g.font='bold 8px monospace';g.fillText('STUNNED',cx,cy+22)}
+ // Catch progress and line strength.
+ let by=cy+rad+16
+ g.textAlign='left';g.fillStyle='#f3dfaf';g.font='8px monospace';g.fillText('CATCH',x+8,by+6);g.fillText('LINE',x+8,by+20)
+ D(x+40,by,w-48,8,'#1a1530');D(x+40,by,(w-48)*r.pull,8,'#7dffb0')
+ D(x+40,by+14,w-48,8,'#1a1530');D(x+40,by+14,(w-48)*Math.max(0,r.line),8,r.line>.5?'#9bf4e8':r.line>.25?'#ffd166':'#ff7a6b')
+ if(r.loot.length){g.fillStyle='#ffd166';g.fillText('+'+r.loot.length+' treasure',x+8,by+34)}
+ g.textAlign='left'
 }
 
 // ---------- surprise events, some mornings (every 3 or 4 days)

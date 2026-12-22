@@ -139,7 +139,7 @@ function burContribute(b){
  save();restoration(gave?'Gave '+gave+' item'+(gave>1?'s':'')+' to the '+b.name.toLowerCase()+'.':'You have nothing the '+b.name.toLowerCase()+' still needs.')
 }
 function burFinished(b){
- addFr('Elder Oolu',120);sfx('harvest');save()
+ addFr('Elder Oolu',120);sfx('harvest');if(b.id==='garden')giveFurniture('Moss pouf');save()
  openBox('✓ '+b.name+' restored',speech()+'<br>The villagers gather around and hum together.<br><br><b>'+b.effect+'.</b>'+(b.id==='hall'?'<br><br>The elder reads the three ruin fragments aloud, slowly, while T.O.W.E.R. translates: a long ship, a fire in the sky, and strangers who walked north across the glacier and never came back.<br><br>P.I.P. · “Another crash. Before ours.”':''),[['Back',()=>restoration()]])
 }
 function restoration(note=''){

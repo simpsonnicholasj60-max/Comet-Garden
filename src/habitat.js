@@ -15,12 +15,19 @@ const pieces=[
  ['Bookshelf',185,175,72,82,[15,939,287,314],23],
  ['Radio',550,310,46,43,[332,968,272,260],18],
  ['Berry planter',440,310,74,53,[624,973,312,259],20],
- ['Sprout plush',170,310,32,38,[973,956,238,297],15]
+ ['Sprout plush',170,310,32,38,[973,956,238,297],15],
+ // Furniture gifts from Mossburrow (assets/gifts.png, tools/gift_art.py): never in a fresh room, given stored.
+ ['Moss pouf',300,300,52,40,[36, 108, 188, 140],22,null,'gifts'],
+ ['Lichen lamp',300,300,38,60,[300, 36, 172, 220],14,null,'gifts'],
+ ['Shell stool',300,300,40,40,[556, 116, 172, 140],20,null,'gifts'],
+ ['Crystal sculpture',300,300,36,60,[828, 20, 140, 228],16,null,'gifts'],
+ ['Spring basin',300,300,54,44,[1052, 52, 204, 196],22,null,'gifts'],
+ ['Story screen',300,300,50,62,[1308, 20, 200, 228],14,null,'gifts'],
 ]
 const finishes=['Original','Jade','Ocean','Lilac','Rose','Amber','Silver']
 const shaders=['none','hue-rotate(108deg)','hue-rotate(189deg)','hue-rotate(245deg)','hue-rotate(310deg)','sepia(.58) saturate(1.55)','grayscale(.9)']
 let editing=false,selection=0,pointer=null,historyHome=[],hintHome='',hintTime=0
-const freshRoom=()=>pieces.map(([name,x,y],id)=>({id,x,y,finish:0,flip:false,packed:false}))
+const freshRoom=()=>pieces.filter(p=>p[8]!=='gifts').map(([name,x,y],id)=>({id,x,y,finish:0,flip:false,packed:false}))
 function layout(){return s.room??=freshRoom()}
 function selectedPiece(){return layout()[selection]}
 function solids(){return layout().filter(o=>!o.packed&&o.id!==11)}
@@ -170,14 +177,14 @@ function drawOrder(){return layout().filter(o=>!o.packed).sort((a,b)=>(a.id===11
 function paintPiece(o){
  let [,,,w,h,crop]=pieces[o.id]
  if(o.id!==11)oval(o.x,o.y-2,w*.52,5,'#16152c66')
- if(o.id===10){
+ if(o.id===10||pieces[o.id][0]==='Lichen lamp'){
  let light=g.createRadialGradient(o.x,o.y-40,1,o.x,o.y-40,56)
  light.addColorStop(0,'#ffc557aa');light.addColorStop(1,'#ffad3500')
  D(o.x-56,o.y-96,112,112,light)
  }
  g.save();g.translate(o.x,o.y);if(o.flip)g.scale(-1,1)
  g.filter=shaders[o.finish]
- g.drawImage(A.furniture,...crop,-w/2,-h,w,h);g.restore()
+ g.drawImage(A[pieces[o.id][8]||'furniture'],...crop,-w/2,-h,w,h);g.restore()
 }
 function cryvoraWindow(){
  let dark=nightLevel()
