@@ -10,14 +10,24 @@ const trades=[
  ['2 crystals → 3 glowcap spores',{Crystal:2},()=>s.GlowSeed+=3],
  ['3 blue ice → 2 snowroot seeds',{Ice:3},()=>s.RootSeed+=2],
  ['2 hive shards → 2 emberpod seeds',{Shard:2},()=>s.EmberSeed+=2],
- ['3 crystals + 3 scrap → 1 starmelon seed',{Crystal:3,Scrap:3},()=>s.MelonSeed++]
+ ['3 crystals + 3 scrap → 1 starmelon seed',{Crystal:3,Scrap:3},()=>s.MelonSeed++],
+ ['2 glowcaps → 1 crystal',{Glowcap:2},()=>s.Crystal++],
+ ['2 snowroots → 4 scrap',{Snowroot:2},()=>s.Scrap+=4],
+ ['3 emberpods → 1 power cell',{Emberpod:3},()=>s.Battery++],
+ ['1 starmelon → 3 crystals',{Starmelon:1},()=>s.Crystal+=3]
 ]
+// The second stall (once the market burrow is restored): three offers that change every day.
+const stallPool=[
+ ['1 prism → 1 sky-metal core',{Prism:1},()=>s.Core++],['2 jam → 3 starmelon seeds',{Jam:2},()=>s.MelonSeed+=3],['2 frostfin → 2 power cells',{Frostfin:2},()=>s.Battery+=2],
+ ['1 glassfish → 3 crystals',{Glassfish:1},()=>s.Crystal+=3],['3 dried glowcaps → 2 healing salves',{DriedCap:3},()=>s.Salve+=2],['4 scrap → 1 radar pylon',{Scrap:4},()=>s.Pylon++],
+ ['1 aurora eel → 1 sky-metal core',{Auroraeel:1},()=>s.Core++],['2 stews → 5 crystals',{Stew:2},()=>s.Crystal+=5],['3 crystals → 4 emberpod seeds',{Crystal:3},()=>s.EmberSeed+=4]]
+function stallToday(){let d=dayNo(),out=[];for(let k=0;k<3;k++)out.push(stallPool[(d*7+k*4)%stallPool.length]);return out}
 const canPay=cost=>Object.entries(cost).every(([k,n])=>(s[k]||0)>=n)
 const pay=cost=>{for(let [k,n] of Object.entries(cost))s[k]-=n}
 function openMarket(notice=''){
  let kesh=s.words?.kesh?'“Kesh?” (swap?)':'“Kesh? Kesh?”'
  openBox('Market stall',(notice?'<b>'+notice+'</b><br><br>':'')+speech()+'<br>The market keeper spreads out moss cakes, salves in little shell jars and polished crystals, then hums '+kesh+'<br><br><small>You have · '+['Scrap','Crystal','Berry','Shard'].map(k=>(s[k]||0)+' '+(itemNames[k]||k).toLowerCase()).join(' · ')+'</small>',
- [...trades.map(([name,cost,give])=>[(canPay(cost)?'':'✕ ')+name,()=>{if(!canPay(cost))return openMarket('Not enough to trade for that.');pay(cost);give();s.traded=(s.traded||0)+1;openMarket('Traded · '+name.split('→ ')[1])}]),['Leave the stall']])
+ [...[...(burDone('market')?stallToday():[]),...trades].map(([name,cost,give])=>[(canPay(cost)?'':'✕ ')+name,()=>{if(!canPay(cost))return openMarket('Not enough to trade for that.');pay(cost);give();s.traded=(s.traded||0)+1;openMarket('Traded · '+name.split('→ ')[1])}]),['Leave the stall']])
 }
 const quests=[
  {id:'spring',name:'Ice for the spring',glyph:'⊓◇ ∴⊥ ⌂',text:'The warm spring sinks lower every night. Bring 3 blue ice for the spring keeper.',need:{Ice:3},word:['hhsu-ka','to give, a gift'],prize:['1 healing salve',()=>s.Salve++]},
@@ -43,7 +53,9 @@ function questBoard(notice=''){
  if(!st)buttons.push(['Accept · '+q.name,()=>{s.quests[q.id]='on';questBoard('Accepted · '+q.name)}])
  else if(questReady(q))buttons.push(['Complete · '+q.name,()=>finishQuest(q)])
  }
- openBox('Quest stone',(notice?'<b>'+notice+'</b><br><br>':'')+'Each finished task is carved with a new word. More words let T.O.W.E.R. read more of the stone.<br><br>'+rows.join('<br>'),[...buttons,['Back']])
+ let r=s.req
+ if(r&&!r.accepted&&!r.done&&dayNo()<=r.until)buttons.unshift(['Accept today’s request',()=>{r.accepted=true;s.pin??='req';save();questBoard('Request accepted · see the quest log (L)')}])
+ openBox('Quest stone',(notice?'<b>'+notice+'</b><br><br>':'')+requestBoard()+'<br><br>Each finished task is carved with a new word. More words let T.O.W.E.R. read more of the stone.<br><br>'+rows.join('<br>'),[...buttons,['Quest log',()=>questLog()],['Back']])
 }
 function finishQuest(q){
  if(q.need)pay(q.need)

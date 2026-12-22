@@ -1,4 +1,4 @@
-let fresh=()=>({x:624,y:432,t:0,air:100,food:100,hp:100,Ice:0,Scrap:0,Crystal:0,Water:0,Berry:0,Seed:4,Core:0,Sprinkler:0,Drill:0,Spear:0,Carbine:0,sta:100,MossCake:0,Salve:0,Shard:0,Glowcap:0,Snowroot:0,Emberpod:0,Starmelon:0,GlowSeed:0,RootSeed:0,EmberSeed:0,MelonSeed:0,plots:{},resp:{},won:false}),s=fresh()
+let fresh=()=>({x:624,y:432,t:0,air:100,food:100,hp:100,Ice:0,Scrap:0,Crystal:0,Water:0,Berry:0,Seed:4,Core:0,Sprinkler:0,Drill:0,Spear:0,Carbine:0,sta:100,MossCake:0,Salve:0,Shard:0,Glowcap:0,Snowroot:0,Emberpod:0,Starmelon:0,GlowSeed:0,RootSeed:0,EmberSeed:0,MelonSeed:0,Stew:0,Broth:0,Roast:0,Tart:0,Jam:0,DriedCap:0,Prism:0,Frostfin:0,Glassfish:0,Auroraeel:0,Rod:0,Chip:0,Chart:0,Trinket:0,Battery:0,Pylon:0,plots:{},resp:{},won:false}),s=fresh()
 const slotKeys=Array.from({length:5},(_,i)=>i?key+'-slot-'+(i+1):key)
 let activeSlot=-1,activeRaw=null,requestedSlot=-1,pickingReplacement=false
 function readSlot(i){

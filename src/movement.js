@@ -32,7 +32,7 @@ function stamina(d,sprinting){
  s.sta??=100
  if(sprinting&&d>0)return tire(18*d)
  if((s.staWait=(s.staWait||0)-d)>0)return
- s.sta=Math.min(100,s.sta+((s.food??100)<20?7:15)*d)
+ s.sta=Math.min(100,s.sta+((s.food??100)<20?7:15)*(s.perk?.ember?2:1)*d)
  if(s.tired&&s.sta>=30)s.tired=false
 }
 function move(d){
@@ -40,7 +40,7 @@ let dx=Number(!!keys.d)-Number(!!keys.a),dy=Number(!!keys.s)-Number(!!keys.w)
 if(dx||dy){walk=null;path=[]}
 let length=Math.hypot(dx,dy)
 running=!!keys.shift!==pref.run&&!s.tired
-let pace=(running?170:102)*(!s.inside&&storm()&&!s.res?.cleats?.59:1)*d
+let pace=(running?170:102)*(!s.inside&&storm()&&!s.res?.cleats&&!s.perk?.boots?.59:1)*d
 if(walk){
 let gap=dist(walk)
 if(gap<(walk.k?11:1)){let o=walk;walk=path.shift()||null;if(o.k)action(o);moving=false;return}

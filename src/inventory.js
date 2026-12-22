@@ -4,13 +4,16 @@ const extraItems={Spear:0,MossCake:1,Salve:2,Shard:3}
 const kitIcons={Battery:0,Pylon:1,Wristmap:2}
 // The four new crops and their seed pouches (assets/cropicons.png, tools/crop_art.py).
 const cropIcons={Glowcap:0,Snowroot:1,Emberpod:2,Starmelon:3,GlowSeed:4,RootSeed:5,EmberSeed:6,MelonSeed:7}
-const itemNames={Seed:'Frostberry seeds',GlowSeed:'Glowcap spores',RootSeed:'Snowroot seeds',EmberSeed:'Emberpod seeds',MelonSeed:'Starmelon seeds',Battery:'Power cell',Pylon:'Radar pylon',Wristmap:'Wrist map',MossCake:'Moss cake',Salve:'Healing salve',Shard:'Hive shard',Spear:'Shell spear',Drill:'M-1 mining drill',Carbine:'P-7 pulse carbine'}
+// Meals, fish, machine goods and quest items (assets/goods.png, 40px each, tools/village_art.py).
+const goodsIcons={Stew:0,Broth:1,Roast:2,Tart:3,Jam:4,DriedCap:5,Prism:6,Frostfin:7,Glassfish:8,Auroraeel:9,Rod:10,Chip:11,Chart:12,Trinket:13}
+const itemNames={Stew:'Snowroot stew',Broth:'Glowcap broth',Roast:'Roast emberpod',Tart:'Starmelon tart',Jam:'Frostberry jam',DriedCap:'Dried glowcaps',Prism:'Prism',Frostfin:'Frostfin',Glassfish:'Glassfish',Auroraeel:'Aurora eel',Rod:'Bone fishing rod',Chip:'P.I.P.’s memory chip',Chart:'Star chart piece',Trinket:'Villager’s keepsake',Seed:'Frostberry seeds',GlowSeed:'Glowcap spores',RootSeed:'Snowroot seeds',EmberSeed:'Emberpod seeds',MelonSeed:'Starmelon seeds',Battery:'Power cell',Pylon:'Radar pylon',Wristmap:'Wrist map',MossCake:'Moss cake',Salve:'Healing salve',Shard:'Hive shard',Spear:'Shell spear',Drill:'M-1 mining drill',Carbine:'P-7 pulse carbine'}
 // Concept-art gear (assets/gear.png, made by tools/gear_sheet.py): 104px icon cells along the top row.
 const gearIcons={Drill:0,Carbine:1,TowerBroken:2,TowerPatched:3,Tower:4,Bench:5}
-const details={Glowcap:'Eat · +20 food and +35 O₂ · grows in 3 min',Snowroot:'Eat · +60 food · stew it in the galley for a full meal · grows in 4 min',Emberpod:'Eat · +15 food, full stamina, and warm through blizzards for a minute · grows in 2½ min',Starmelon:'Eat · +50 food and +40 health · grows in 6 min',GlowSeed:'Plant in an empty greenhouse bed · grows glowcaps',RootSeed:'Plant in an empty greenhouse bed · grows snowroots',EmberSeed:'Plant in an empty greenhouse bed · grows emberpods',MelonSeed:'Plant in an empty greenhouse bed · grows a starmelon',Battery:'Powers the pulse carbine · 10 shots per cell',Pylon:'Use it (hotbar) to plant a radar pylon · reveals the map and resources around it',Wristmap:'M opens the map',Carbine:'Weapon · Space fires a pulse bolt · reaches far',Drill:'Doubles resource yield',Water:'Waters a planted bed',Core:'Powers the Hopper',Seed:'Plant in an empty bed',Berry:'F restores 45 food',Crystal:'Used in power systems',Scrap:'Build equipment',Ice:'Melt into water',Sprinkler:'Waters every bed',Spear:'Weapon · Space strikes',MossCake:'Eat · restores 35 food',Salve:'Use · restores 50 health',Shard:'Trade at the Mossburrow market'}
-const allItems=[...Object.keys(slots).sort((a,b)=>slots[a]-slots[b]),...Object.keys(extraItems),'Carbine','Battery','Pylon',...Object.keys(cropIcons)]
+const details={Stew:'Eat · +100 food · Elder Oolu loves it',Broth:'Eat · +35 food and +50 O₂',Roast:'Eat · +25 food, full stamina, warm through blizzards',Tart:'Eat · +70 food and +60 health',Jam:'Eat · +40 food and +20 health · made in the jam jar',DriedCap:'Eat · +15 food and +30 O₂ · made on the drying rack',Prism:'A pressed crystal prism · the crystal carver loves these · trade at the market',Frostfin:'Eat · +30 food · caught ice fishing',Glassfish:'Eat · +45 food and +20 O₂ · bites at night',Auroraeel:'Eat · +60 food and +40 health · bites under the aurora',Rod:'Fish at the hole on Glimmer Glacier’s lake',Chip:'Bring it back to P.I.P.',Chart:'Part of a route off Cryvora',Trinket:'Return it to the villager who lost it',Glowcap:'Eat · +20 food and +35 O₂ · grows in 3 min',Snowroot:'Eat · +60 food · stew it in the galley for a full meal · grows in 4 min',Emberpod:'Eat · +15 food, full stamina, and warm through blizzards for a minute · grows in 2½ min',Starmelon:'Eat · +50 food and +40 health · grows in 6 min',GlowSeed:'Plant in an empty greenhouse bed · grows glowcaps',RootSeed:'Plant in an empty greenhouse bed · grows snowroots',EmberSeed:'Plant in an empty greenhouse bed · grows emberpods',MelonSeed:'Plant in an empty greenhouse bed · grows a starmelon',Battery:'Powers the pulse carbine · 10 shots per cell',Pylon:'Use it (hotbar) to plant a radar pylon · reveals the map and resources around it',Wristmap:'M opens the map',Carbine:'Weapon · Space fires a pulse bolt · reaches far',Drill:'Doubles resource yield',Water:'Waters a planted bed',Core:'Powers the Hopper',Seed:'Plant in an empty bed',Berry:'F restores 45 food',Crystal:'Used in power systems',Scrap:'Build equipment',Ice:'Melt into water',Sprinkler:'Waters every bed',Spear:'Weapon · Space strikes',MossCake:'Eat · restores 35 food',Salve:'Use · restores 50 health',Shard:'Trade at the Mossburrow market'}
+const allItems=[...Object.keys(slots).sort((a,b)=>slots[a]-slots[b]),...Object.keys(extraItems),'Carbine','Battery','Pylon',...Object.keys(cropIcons),...Object.keys(goodsIcons)]
 function itemArt(el,k){
  if(k in cropIcons)return Object.assign(el.style,{backgroundImage:'url('+images.cropicons+')',backgroundRepeat:'no-repeat',backgroundSize:'800% 100%',backgroundPosition:cropIcons[k]*100/7+'% 0',imageRendering:'pixelated'})
+ if(k in goodsIcons)return Object.assign(el.style,{backgroundImage:'url('+images.goods+')',backgroundRepeat:'no-repeat',backgroundSize:'1500% 100%',backgroundPosition:goodsIcons[k]*100/14+'% 0',imageRendering:'pixelated'})
  if(k in kitIcons)return Object.assign(el.style,{backgroundImage:'url('+images.kit+')',backgroundRepeat:'no-repeat',backgroundSize:'400% 100%',backgroundPosition:kitIcons[k]*100/3+'% 0',imageRendering:'pixelated'})
  if(k in gearIcons)return Object.assign(el.style,{backgroundImage:'url('+images.gear+')',backgroundRepeat:'no-repeat',backgroundSize:750/104*100+'% '+338/104*100+'%',backgroundPosition:gearIcons[k]*104/(750-104)*100+'% 0',imageRendering:'pixelated'})
  if(k in extraItems)return Object.assign(el.style,{backgroundImage:'url('+images.items+')',backgroundRepeat:'no-repeat',backgroundSize:'400% 100%',backgroundPosition:extraItems[k]*100/3+'% 0',imageRendering:'pixelated'})
@@ -18,7 +21,7 @@ function itemArt(el,k){
  Object.assign(el.style,{backgroundImage:'url('+images.craft+')',backgroundRepeat:'no-repeat',backgroundSize:1752/ew*100+'% '+897/eh*100+'%',backgroundPosition:sx/(1752-ew)*100+'% '+sy/(897-eh)*100+'%',imageRendering:''})
 }
 function tileArt(k,x,y,w,h){
- if(k in extraItems||k in gearIcons||k in kitIcons||k in cropIcons){let m=Math.min(w,h);x+=(w-m)/2;y+=(h-m)/2;w=h=m}
+ if(k in extraItems||k in gearIcons||k in kitIcons||k in cropIcons||k in goodsIcons){let m=Math.min(w,h);x+=(w-m)/2;y+=(h-m)/2;w=h=m}
  let e=box(x,y,w,h,'',null,'crop');itemArt(e,k);e.style.pointerEvents='none';return e
 }
 // Tools worn in an equipment slot (Tool, Weapon) leave the bag. s.off lists the ones taken off.
@@ -62,7 +65,7 @@ function artPanel(x,y,sx,sy,w,h){
  Object.assign(e.style,{backgroundImage:'url('+images.craft+')',backgroundSize:1752/w*100+'% '+897/h*100+'%',backgroundPosition:sx/(1752-w)*100+'% '+sy/(897-h)*100+'%'})
  return e
 }
-const bagTabs=[['All',null],['Garden',['Seed','GlowSeed','RootSeed','EmberSeed','MelonSeed','Water','Sprinkler']],['Tools',['Drill','Spear','Carbine','Battery']],['Ores',['Ice','Scrap','Crystal','Shard']],['Food',['Berry','Glowcap','Snowroot','Emberpod','Starmelon','MossCake','Salve']],['Machines',['Core','Sprinkler','Pylon','Battery']],['Hotbar','hot']]
+const bagTabs=[['All',null],['Garden',['Seed','GlowSeed','RootSeed','EmberSeed','MelonSeed','Water','Sprinkler']],['Tools',['Drill','Spear','Carbine','Battery','Rod']],['Ores',['Ice','Scrap','Crystal','Shard']],['Food',['Berry','Glowcap','Snowroot','Emberpod','Starmelon','MossCake','Salve','Stew','Broth','Roast','Tart','Jam','DriedCap','Frostfin','Glassfish','Auroraeel']],['Machines',['Core','Sprinkler','Pylon','Battery','Prism','Chip','Chart','Trinket']],['Hotbar','hot']]
 function inventoryScreen(slot=equipSel,notice=''){
  guideSeen('craft');equipSel=slot
  liveScreen(1185,897);view='inventory'
@@ -111,7 +114,7 @@ function equipPanel(){
  let [x,y]=slotsAt[slot],k=slot==='Weapon'?weaponNow()||(s.Carbine?'Carbine':'Spear'):slot==='Tool'?'Drill':null,has=k&&worn(k)
  box(x,y,92,92,'',null,'icell gcell')
  if(has)tileArt(k,x+8,y+12,76,60)
- else if(slot==='Wrist'&&s.Wristmap)tileArt('Wristmap',x+8,y+12,76,64)
+ else if(slot==='Wrist'&&s.Wristmap){let e=tileArt('Wristmap',x+8,y+12,76,64);if(s.mapBroken)e.style.filter='grayscale(.8) brightness(.75)'}
  else if(slot==='Helmet'&&s.tower!==undefined)tileArt(s.tower?'Tower':hasTowerCost()?'TowerPatched':'TowerBroken',x+8,y+12,76,64)
  else box(x,y+14,92,52,state==='empty'?'＋':glyph[slot],null,'gglyph'+(state==='empty'?' dim':''))
  let el=hit(x,y,92,92,slot+' · '+name,()=>inventoryScreen(slot),'eslot gslot '+state+(slot===equipSel?' active':''))
@@ -130,6 +133,7 @@ function equipPanel(){
  if(slot==='Helmet'&&s.tower!==undefined)tileArt(s.tower?'Tower':hasTowerCost()?'TowerPatched':'TowerBroken',440,586,140,140)
  if(slot==='Weapon'&&s.Spear&&s.Carbine)box(150,712,320,48,'⇄ Swap to '+(weaponNow()==='Carbine'?'shell spear':'pulse carbine'),()=>wear(weaponNow()==='Carbine'?'Spear':'Carbine',true),'ink')
  if(k&&s[k]>0)box(150,770,320,54,worn(k)?'⇩ Put in pack':'⇧ Equip '+(itemNames[k]||k).toLowerCase(),()=>wear(k,!worn(k)),'ink')
+ if(slot==='Wrist'&&state==='broken')box(150,770,320,54,'Repair · '+Object.entries(mapCost).map(([k,n])=>n+' '+k.toLowerCase()).join(' + '),repairMap,canPay(mapCost)?'lit':'ink')
  if(slot==='Helmet'&&state==='broken')box(150,770,320,54,'Repair · '+Object.entries(towerCost).map(([k,n])=>n+' '+k.toLowerCase()).join(' + '),()=>repairTower(true),hasTowerCost()?'lit':'ink')
 }
 function craftScreen(i=3,notice=''){

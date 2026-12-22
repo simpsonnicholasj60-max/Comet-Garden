@@ -221,7 +221,7 @@ function labStations(){
 function labDraw(){
  roomOpen.hidden=true
  if(!labArt)labPrepare()
- let night=Math.max(0,-Math.cos(s.t/dayLen*6.28)),target=labTarget()
+ let night=nightLevel(),target=labTarget()
  D(0,0,600,340,'#10172f');g.drawImage(labArt,0,0,600,340)
  let things=[[204,labStations],[s.y,()=>hero(s.x,s.y)]]
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]())

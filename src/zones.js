@@ -48,7 +48,7 @@ function routed(o){
  return trailTo(nextArea(here,there))
 }
 function inZone(o){return (o.z||'')===(s.zone||'')}
-function zoneName(){return s.zone?zones[s.zone].name:'Camp'}
+function zoneName(){return s.zone?zones[s.zone].name+(s.zone==='cave'&&s.deep?' · Depth '+s.deep:''):'Camp'}
 function zoneBase(z){
  let set=new Set
  if(z==='cave'){for(let i=0;i<1120;i++)if(!caveFloor(i%40,Math.floor(i/40)))set.add(i);return set}
@@ -150,7 +150,7 @@ function zoneLandscape(){
  for(let [x,y] of villageLamps){let p=.7+Math.sin(tm*2+x)*.3;D(x-3,y-38,6,6,'rgba(184,255,245,'+p+')')}
  }
  if(s.zone==='glacier')for(let k=0;k<5;k++){let x=470+(k*97+tm*8)%360,y=360+k*26;D(x,y,2,2,'#ffffffaa')}
- for(let o of nodes)if(o.k==='Trail'&&inZone(o))trailSign(o)
+ for(let o of nodes)if(o.k==='Trail'&&inZone(o)&&!(s.deep&&o.z==='cave'))trailSign(o)
 }
 // A trodden path leading off the edge of the map, with a signpost.
 function trailSign(o){
@@ -174,7 +174,7 @@ function travel(o){
  if(to==='village'&&!s.seen?.village)arriveVillage()
  save()
 }
-function airHere(){return s.zone==='village'?Math.hypot((s.x-spring.x)/1.9,s.y-spring.y)<60:!s.zone&&dist(nodes[0])<35}
+function airHere(){return s.zone==='village'?burDone('spring')||Math.hypot((s.x-spring.x)/1.9,s.y-spring.y)<60:!s.zone&&dist(nodes[0])<35}
 function zoneLights(){return s.zone==='village'?[...huts.map(([k,x,y])=>[x,y-12]),...villageLamps.map(([x,y])=>[x,y-36])]:s.zone==='cave'?caveCrystals.map(([a,b])=>[a*32+16,b*32+10]):[]}
 function zoneMapColor(o){return ({Trail:W,Tardi:'#ffb08a',Cache:O,Market:'#ffd56b',Board:'#9fe8ff'})[o.k]}
 function openCache(){

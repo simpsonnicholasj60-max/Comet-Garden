@@ -139,6 +139,25 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  hotbar()[2]=null;setHotbar(2,k0);check(hotbar()[2]===k0,'hotbar add');setHotbar(2,k0);check(hotbar()[2]===null,'hotbar remove');closeView();s.hot=2;key('3');hud()
  s.inside=true;s.Ice=2;s.stash={};chest();click('Store Ice');check(s.stash.Ice===2&&!s.Ice,'store');click('Take Ice');check(s.Ice===2&&!s.stash.Ice,'take');closeView();s.inside=false
  s.MossCake=0;hotbar()[3]='MossCake';hud();check(!hotbar().includes('MossCake'),'used up leaves hotbar');s.Salve=0;hud();s.Salve=1;hud();check(hotbar().includes('Salve'),'new item joins hotbar')
+ // Days, letters, requests, friendship, burrows, deep hollow, machines, fishing, events
+ closeView();Object.assign(s,{zone:undefined,inside:false,seen:{...s.seen,village:1}});s.t=dayLen*3+1;s.dayNo=2;tick(.01)
+ check(s.dayNo===3&&s.wx&&s.story?.neighbors==='mail'&&s.req,'new day '+JSON.stringify(s.wx));click('Let’s go')
+ key('l');check(panel.querySelectorAll('button').some(b=>b.textContent.includes('Read')),'quest log');click('✉ Read · Eight-legged neighbours');check(s.story.neighbors==='on'&&s.pin==='story:neighbors','letter read');click('Got it')
+ hud();check(hudParts.pin&&hudParts.pinText.includes('villagers'),'pinned '+hudParts.pinText)
+ let oolu=tardis.find(o=>o.name==='Elder Oolu');s.zone='village';s.Stew=1
+ for(let n of ['Elder Oolu','Spring keeper','Shell guard','Crystal carver','Tikka']){talkTardi(tardis.find(o=>o.name===n));closeView()}
+ storyTick();check(s.story.neighbors==='done'&&s.GlowSeed>=3,'letter done');closeView()
+ talkTardi(oolu);click('Give a gift');click('Snowroot stew ×1');check(fp('Elder Oolu')===100&&!s.Stew,'gift '+fp('Elder Oolu'));closeView()
+ s.fr['Elder Oolu']=510;talkTardi(oolu);check(s.seenH['Elder Oolu2']&&s.MelonSeed>0,'heart scene');closeView()
+ rollRequest(dayNo());s.req.kind='deliver';s.req.item='Glowcap';s.req.n=2;s.req.from='Tikka';s.req.accepted=true;s.Glowcap=2
+ check(reqText(s.req).length>5,'req text');talkTardi(tardis.find(o=>o.name==='Tikka'));click('Hand over 2 glowcap');check(s.req.done&&!s.Glowcap,'request done');closeView()
+ Object.assign(s,{Ice:10,Emberpod:3,Crystal:5});talkTardi(oolu);click('Restore Mossburrow');click('Give to the spring basin');check(burDone('spring')&&airHere(),'spring basin');closeView()
+ s.zone='cave';s.hive='done';enterDeep(1);check(s.deep===1&&foes.length>=3,'deep 1 '+foes.length);for(let f of foes)killFoe(f);check(s.deepClear[1]===dayNo(),'deep cleared');enterDeep(1);check(!alive().length,'stays clear today')
+ s.deepClear[1]=-1;enterDeep(3);check(foes.some(f=>f.kind==='spit')&&foes.some(f=>f.kind==='burrow'),'new foes');for(let n=0;n<40;n++)foeTick(.05);enterDeep(0);check(!s.deep,'back up')
+ s.zone=undefined;s.x=500;s.y=600;s.Scrap=9;s.Ice=4;buildMachine('jar');check(s.mach?.jar,'jar built');s.Berry=3;useMachine('jar');check(s.mach.jar.load,'jar loaded');s.t=dayLen*5+1;tick(.01);closeView();check(s.mach.jar.ready,'jar ready');useMachine('jar');check(s.Jam===2,'jam')
+ s.zone='glacier';s.Rod=1;s.x=holeNode.x;s.y=holeNode.y;fish();fishing.wait=0;fishTick(.01);fish();check(['Frostfin','Glassfish','Auroraeel'].some(k=>s[k]>0),'caught a fish')
+ s.nextEvent=0;let news=[];eventsMorning(9,news,false);check(s.event&&news.length,'event '+s.event?.kind);s.zone=undefined
+ s.Snowroot=1;s.inside=true;homeAction();closeView();s.inside=false
  startLaunch();check(launch&&s.launched,'launch');for(let n=0;n<330&&launch;n++)launchStep(.05);check(!launch&&view==='starmap'&&!panel.hidden,'star map')
  click('Mycelis · locked');click('‹ Back to Cryvora');check(panel.hidden&&!s.zone,'back from star map')
  draw();report('PASS '+logs.join(' '))

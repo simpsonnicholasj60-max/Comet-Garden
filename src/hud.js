@@ -27,7 +27,7 @@ function buildHud(){
  })
  hudParts.built=true
 }
-function clockTime(){let m=Math.floor(((s.t%dayLen)/dayLen*24*60+12*60)%(24*60));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function clockTime(){let m=Math.floor((dayFrac()*24*60+6*60)%(24*60));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 // Used-up items leave the hotbar; an item you get again (or for the first time) takes the first empty slot.
 function syncHotbar(){
  let h=hotbar(),seen=hudParts.had
@@ -41,13 +41,13 @@ function hud(){
  for(let k of ['air','food','hp','sta']){let [row,fill,num]=hudParts[k],v=Math.max(0,Math.ceil(s[k]??100));fill.style.width=v+'%';num.textContent=v+'/100';row.className='vit '+k+(v<30&&k!=='sta'||k==='sta'&&s.tired?' low':'')+(k==='hp'&&tm-hurtAt<.4?' hit':'')}
  let h=hotbar(),sig=h.join()
  if(hudParts.sig!==sig){hudParts.sig=sig;h.forEach((k,j)=>{let a=hudParts['art'+j];a.style.backgroundImage='';if(k)itemArt(a,k);hudParts['hot'+j][0].title=k?itemNames[k]||k:'Empty slot'})}
- let night=Math.max(0,-Math.cos(s.t/dayLen*6.28))>.1
+ let night=nightLevel()>.1
  // planet and area, flashing when it changes
  let where=launch?'':(s.inside===true?'Habitat':s.inside==='greenhouse'?'Greenhouse':s.inside==='lab'?'Laboratory':s.inside==='shop'?'Workshop':zoneName())
  if(hudParts.where!==where){hudParts.where=where;hudParts.planet.textContent='CRYVORA';hudParts.area.textContent=where.toUpperCase();hudParts.locEl.className='pill loc';void hudParts.locEl.offsetWidth;hudParts.locEl.className='pill loc flash'}
  hudParts.sky.style.backgroundPosition=(storm()&&s.zone!=='cave'?6:night?5:4)*100/9+'% 0'
  hudParts.day.textContent='DAY '+(1+Math.floor(s.t/dayLen))
- hudParts.time.textContent=storm()?'BLIZZARD':clockTime()
+ hudParts.time.textContent=storm()?'BLIZZARD':clockTime();pinnedLine()
  h.forEach((k,j)=>{let [b,n]=hudParts['hot'+j];n.textContent=!k?'':k in wearSlot?(s[k]?'✓':''):s[k]||'';b.className=(j===(s.hot??0)?'on ':'')+(k&&s[k]?'':'none')})
 }
 function hotKey(j){

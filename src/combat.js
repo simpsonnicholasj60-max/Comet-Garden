@@ -8,15 +8,16 @@ function shardback(x,y){return {kind:'shard',x,y,hx:x,hy:y,hp:30,max:30,face:-1,
 function resetFoes(){
  foes=[];foeArea=s.zone||''
  if(s.zone==='village'&&s.raid==='on')for(let j=0;j<(s.raidLeft??4);j++)foes.push(shardback(880+j%2*90,170+Math.floor(j/2)*70))
+ if(s.zone==='cave'&&s.deep){foes=deepFoes(s.deep);return}
  if(s.zone==='cave'&&s.hive!=='done'){
  foes.push({kind:'hive',x:hive.x,y:hive.y,hp:150,max:150,spawn:8,hit:0})
  for(let [a,b] of [[14,13],[11,15],[27,13],[30,15],[17,7],[24,7]])foes.push(shardback(a*32+16,b*32+16))
  }
 }
 const alive=()=>foes.filter(f=>f.hp>0)
-function foeBlocked(x,y){return blocked(x,y)||Math.hypot((x-hive.x)/56,(y-hive.y)/22)<1&&s.zone==='cave'&&s.hive!=='done'}
+function foeBlocked(x,y){return blocked(x,y)||Math.hypot((x-hive.x)/56,(y-hive.y)/22)<1&&s.zone==='cave'&&s.hive!=='done'&&!s.deep}
 // Keep the explorer out of the hive's body.
-function foeBlock(x,y){return s.zone==='cave'&&s.hive!=='done'&&Math.hypot((x-hive.x)/56,(y-hive.y+4)/24)<1}
+function foeBlock(x,y){return s.zone==='cave'&&s.hive!=='done'&&!s.deep&&Math.hypot((x-hive.x)/56,(y-hive.y+4)/24)<1}
 function startRaid(){
  s.raid='on';s.raidLeft=4;s.Spear=Math.max(1,s.Spear||0);s.lent=true;onHotbar('Spear')
  if(s.zone==='village')resetFoes()
@@ -72,11 +73,11 @@ function strike(dir){
  swingDir=dir||(side?[face,0]:up?[0,-1]:[0,1])
  swing=.3
  let [ux,uy]=swingDir,hits=0
- for(let f of alive()){
+ for(let f of alive().filter(canHit)){
  let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,l=Math.hypot(dx,dy)
  if(l>(f.kind==='hive'?84:50)||(dx*ux+dy*uy)/(l||1)<-.25&&l>20)continue
- f.hp-=(f.kind==='hive'?15:12)*(s.res?.blade?2:1);f.hit=.25;hits++;sfx('hit')
- if(f.kind==='shard'){f.kx=dx/(l||1)*140;f.ky=dy/(l||1)*140;f.cool=Math.max(f.cool,.6)}
+ f.hp-=(f.kind==='hive'?15:12)*(s.res?.blade?2:1)*dmgMul();f.hit=.25;hits++;sfx('hit')
+ if(f.kind!=='hive'){f.kx=dx/(l||1)*140;f.ky=dy/(l||1)*140;f.cool=Math.max(f.cool,.6)}
  if(f.hp<=0)killFoe(f)
  }
  if(!hits&&alive().length)say('Missed · face the shardback and strike (Space)')
@@ -85,12 +86,12 @@ function strike(dir){
 let shot=null
 function fireBolt(){
  let [ux,uy]=swingDir,[x0,y0]=muzzle(s.x,s.y),best=null,far=190
- for(let f of alive()){
+ for(let f of alive().filter(canHit)){
   let dx=f.x-s.x,dy=f.y-(f.kind==='hive'?14:4)-s.y,along=dx*ux+dy*uy,off=Math.abs(dx*uy-dy*ux)
   if(along>0&&along<far&&off<(f.kind==='hive'?32:22)){far=along;best=f}
  }
  shot={x0,y0,x1:s.x+ux*far,y1:s.y-14+uy*far,t:.16,cool:shotCool};sfx('shot')
- if(best){sfx('hit');best.hp-=best.kind==='hive'?12:10;best.hit=.25;if(best.kind==='shard'){best.kx=ux*120;best.ky=uy*120;best.cool=Math.max(best.cool,.5)}if(best.hp<=0)killFoe(best)}
+ if(best){sfx('hit');best.hp-=(best.kind==='hive'?12:10)*dmgMul();best.hit=.25;if(best.kind!=='hive'){best.kx=ux*120;best.ky=uy*120;best.cool=Math.max(best.cool,.5)}if(best.hp<=0)killFoe(best)}
  else if(alive().length)say('Missed · face the shardback and fire (Space)')
 }
 function killFoe(f){
@@ -100,7 +101,9 @@ function killFoe(f){
  for(let o of foes)if(o.hp>0){o.hp=0;o.dead=.5}
  openBox('The hive cracks open','The hive shudders, splits along its glowing seam and goes dark. The remaining shardbacks scatter into the rock.<br><br>+4 hive shards.<br><br>P.I.P. · “That’s it. Mossburrow is safe. Let’s tell the quest stone.”',[['Back to the village']])
  }else{
- s.Shard=(s.Shard||0)+1;say('Shardback down · +1 hive shard')
+ s.kills=(s.kills||0)+1;if(s.req?.kind==='clear'&&s.req.accepted&&s.zone==='cave'&&s.deep)s.req.kills=(s.req.kills||0)+1
+ if(f.kind==='burrow'){s.Crystal++;say('Burrower down · +1 crystal')}else if(f.kind==='spit'){s.Ice+=2;say('Spitter down · +2 ice')}else{s.Shard=(s.Shard||0)+1;say('Shardback down · +1 hive shard')}
+ if(s.deep&&!alive().length)deepCleared()
  if(s.zone==='village'&&s.raid==='on'&&(s.raidLeft=Math.max(0,(s.raidLeft??4)-1))===0)raidOver()
  }
 }
@@ -112,6 +115,8 @@ function foeTick(d,calm=false){
  for(let f of foes){
  if(f.hp<=0){f.dead-=d;continue}
  f.hit=Math.max(0,f.hit-d)
+ if(f.kx||f.ky){if(f.kind!=='shard'){let x=f.x+f.kx*d,y=f.y+f.ky*d;if(!foeBlocked(x,y)){f.x=x;f.y=y}f.kx*=.82;f.ky*=.82;if(Math.hypot(f.kx,f.ky)<8)f.kx=f.ky=0;continue}}
+ if(deepFoeTick(f,d,calm))continue
  if(f.kind==='hive'){f.spawn-=d;if(f.spawn<=0){f.spawn=9;if(alive().length<5)foes.push(shardback(f.x+(R()-.5)*80,f.y+44))}continue}
  if(f.kx||f.ky){let x=f.x+f.kx*d,y=f.y+f.ky*d;if(!foeBlocked(x,y)){f.x=x;f.y=y}f.kx*=.82;f.ky*=.82;if(Math.hypot(f.kx,f.ky)<8)f.kx=f.ky=0;continue}
  let dx=s.x-f.x,dy=s.y-f.y,l=Math.hypot(dx,dy),chase=l<(s.zone==='village'?400:190)
@@ -124,6 +129,7 @@ function foeTick(d,calm=false){
  f.step+=v;if(Math.abs(tx)>1)f.face=Math.sign(tx)
  }
  foes=foes.filter(f=>f.hp>0||f.dead>0)
+ spitTick(d,calm)
 }
 function hurt(n,from){
  s.hp=Math.max(0,(s.hp??100)-n);hurtAt=tm;sfx('hurt')
@@ -133,6 +139,7 @@ function hurt(n,from){
 // Out of health: the tardigrades (or P.I.P.) drag the explorer to safety.
 function knockedOut(){
  walk=null;path=[]
+ s.deep=0;spits=[]
  if(s.zone==='village'||s.zone==='cave'){
  s.zone='village';s.x=spring.x;s.y=spring.y+56;resetFoes()
  Object.assign(s,{hp:60,air:100,food:Math.max(s.food,40)})
@@ -140,6 +147,7 @@ function knockedOut(){
  }else{Object.assign(s,{hp:60,air:100,food:65,x:624,y:378,Scrap:Math.max(0,s.Scrap-1)});delete s.zone;resetFoes();say('P.I.P. rescued you • lost up to 1 scrap')}
 }
 function drawFoe(f){
+ if(f.kind==='spit'||f.kind==='burrow'){drawDeepFoe(f);return drawFoeBar(f)}
  let a=f.dead>0?f.dead*2:1
  g.save();g.globalAlpha=a;g.imageSmoothingEnabled=false
  if(f.kind==='hive'){
@@ -150,6 +158,9 @@ function drawFoe(f){
  g.translate(Math.round(f.x),Math.round(f.y)+2);g.scale(f.face,1);g.drawImage(A.foes,(Math.floor(f.step/7)%3)*56,0,56,40,-28,-38,56,40)
  }
  g.restore()
+drawFoeBar(f)
+}
+function drawFoeBar(f){
  if(f.hit>0&&f.hp>0){g.globalAlpha=f.hit*3;oval(f.x,f.y-(f.kind==='hive'?44:16),f.kind==='hive'?44:22,f.kind==='hive'?36:12,'#ffffffaa');g.globalAlpha=1}
  if(f.hp>0&&f.hp<f.max){let w=f.kind==='hive'?64:30,y=f.y-(f.kind==='hive'?104:44);D(f.x-w/2-1,y-1,w+2,5,'#120e20');D(f.x-w/2,y,w*f.hp/f.max,3,'#ff5a7a')}
 }

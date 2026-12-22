@@ -19,7 +19,7 @@ tardi('village','Crystal carver','stone',27,18,{roam:24,word:['vexa','crystal, b
  gift:['A carved crystal','The carver presses two polished violet crystals into your gloves.',()=>{s.Crystal+=2}]})
 tardi('village','The watcher','frost',30,12,{roam:40,show:()=>s.glyphs>=1,word:['tuun','stone that speaks'],
  say:'It’s the one that hid behind the ruin! It waves a foreleg north, toward the glacier, and clicks twice.'})
-tardi('village','Little one','peach',9,13,{roam:70,scale:.62,kid:true,word:['tik-tik','small one'],
+tardi('village','Tikka','peach',9,13,{roam:70,scale:.62,kid:true,word:['tik-tik','small one'],
  say:'It circles your boots, then copies P.I.P.’s beep perfectly. P.I.P. · “Rude.”'})
 tardi('village','Little one','frost',22,19,{roam:70,scale:.58,kid:true,word:['tik-tik','small one'],
  say:'It tumbles over in the snow and waits for you to laugh.'})
@@ -38,6 +38,7 @@ tardi('village','Little one','moss',16,20,{roam:90,scale:.55,kid:true,word:['tik
 tardi('glacier','Lost little one','peach',30,20,{roam:12,scale:.6,kid:true,show:()=>s.quests?.lost==='on'&&!s.found,word:['tik-tik','small one'],
  say:'',onTalk:()=>{s.found=true;openBox('Lost little one','It is shivering behind an ice spire. When it sees you it squeaks and scrambles onto your boot.<br><br>P.I.P. · “Found it! It will follow its own tracks home. Let’s tell the quest stone.”',[['Head back']]);return true}})
 tardi('glacier','Ice grazer','frost',24,9,{roam:80,word:['sskai','ice'],
+ gift:['A bone hook','The grazer nudges a long, curved bone toward you with a hook carved at one end, then looks meaningfully at the frozen lake. P.I.P. · “A fishing rod! Use it at the ice hole on the lake.”',()=>{s.Rod=1}],
  say:'It is licking frost off a crystal, completely unbothered by the cold.'})
 tardi('wreck','Scrap sniffer','stone',13,17,{roam:70,word:['krrt','sky-metal'],
  say:'It is sniffing our hull plates. It taps one, then looks up at the sky.'})
@@ -88,6 +89,8 @@ function talkTardi(o){
  body+='<br><br>T.O.W.E.R. · '+(fresh?'new word recorded':'word confirmed')+' · <b>“'+w+'”</b> ≈ '+meaning+'?<br><small>Lexicon · '+Object.keys(s.words).length+' words. More voices and ruin texts will sharpen the meaning.</small>'
  }
  if(o.gift&&!s.gifts?.[o.name])buttons.unshift([o.gift[0],()=>{s.gifts??={};s.gifts[o.name]=true;o.gift[2]();openBox(o.gift[0],o.gift[1],[['Thank them']])}])
+ if(friends[o.name]&&heartScene(o))return
+ body+=villagerTalk(o,buttons)
  if(o.food)buttons.unshift(['Share the moss cake',()=>{if((s.mossAt??-99)>s.t-60)return say('The moss tender is still chewing. Come back later.');s.mossAt=s.t;s.food=Math.min(100,s.food+35);say('Moss cake · +35 food. Chewy, a little minty.')}])
  openBox(o.name,body,buttons)
 }
@@ -108,7 +111,7 @@ function drawBubbles(){
 function villageLife(){
  for(let [k,x,y] of huts){let top=y-(k==='hut'?128:94);for(let j=0;j<4;j++){let t=(tm*.25+j/4+x*.001)%1;g.globalAlpha=.4*(1-t);oval(x+(k==='hut'?-30:18)+Math.sin(tm+j)*4+t*10,top-t*46,3+t*7,2+t*5,'#eef0ff')}}
  g.globalAlpha=1
- let night=Math.max(0,-Math.cos(s.t/dayLen*6.28))
+ let night=nightLevel()
  for(let k=0;k<22;k++){let x=(k*233+Math.sin(tm*.4+k)*40+1280)%1280,y=180+(k*157)%620+Math.cos(tm*.6+k*1.7)*14,a=.35+night*.55+Math.sin(tm*3+k)*.2;D(x,y,2,2,'rgba('+(k%3?'170,255,220,':'255,220,150,')+a+')')}
 }
 function lexicon(){let w=Object.keys(s.words||{});return w.length?'Lexicon · '+w.length+' word'+(w.length>1?'s':'')+' · '+w.map(k=>k+' ≈ '+s.words[k]).join(' · '):''}

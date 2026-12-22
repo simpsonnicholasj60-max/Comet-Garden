@@ -72,7 +72,7 @@ function soundTick(){
  windFilter.frequency.setTargetAtTime((st?900:380)+Math.sin(t*.37)*140+Math.sin(t*.11)*90,t,.4)
  humGain.gain.setTargetAtTime(s.inside?.012:0,t,.8)
  if(pref.music===false||t<nextNote)return
- let night=Math.max(0,-Math.cos(s.t/dayLen*6.28))>.3,scale=night?[220,261.6,293.7,329.6,392,440]:[261.6,293.7,329.6,392,440,523.3]
+ let night=nightLevel()>.3,scale=night?[220,261.6,293.7,329.6,392,440]:[261.6,293.7,329.6,392,440,523.3]
  let f=scale[Math.floor(Math.random()*scale.length)]
  tone('triangle',f,f,2.8,.05,0,musicBus);if(Math.random()<.4)tone('sine',f*1.5,f*1.5,2.4,.03,.35,musicBus)
  nextNote=t+2.6+Math.random()*3.4

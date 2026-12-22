@@ -2,6 +2,7 @@ function action(o){
 if(teaching()&&lessonInteract(o))return
 if(mark===o)mark=null
 let k=o.k,i=o.i
+if(o.act)return o.act(o)
 if(k==='Ruin')return readRuin(o)
 else if(k==='Trail')return travel(o)
 else if(k==='Tardi')return talkTardi(o)

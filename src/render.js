@@ -4,6 +4,7 @@ g.save();g.translate(-X,-Y);landscape()
 if(walk)for(let pt of [walk,...path])oval(pt.x,pt.y,3,2,'#21889c')
 let n=near()
 for(let o of nodes){let {x,y,k,i}=o;if(!visibleNode(o))continue;if(!ready(o)){oval(x,y,8,2,'#97b1d7');continue}
+if(o.draw){o.draw(x,y,o);continue}
 if(k==='Tardi'||k==='Trail'||k==='Market'||k==='Board')continue
 if(k==='Ruin'){if(o.id===3)drawTotemGlow(x,y);else drawRuin(x,y);continue}
 if(k==='Cache'){drawCache(x,y);continue}
@@ -13,31 +14,32 @@ let ts=[...tardis.filter(ready),...foes].sort((a,b)=>a.y-b.y),actor=o=>o.kind?dr
 for(let o of ts)if(o.y<=s.y)actor(o)
 if(!s.zone)drawWatcher();hero(s.x,s.y);drawInFront()
 for(let o of ts)if(o.y>s.y)actor(o)
-drawPylons();drawSwing();drawBubbles();drawPlacing()
+drawPylons();drawSwing();drawSpits();drawBubbles();drawPlacing()
 g.restore()
-let night=Math.max(0,-Math.cos(s.t/dayLen*6.28)),cave=s.zone==='cave';D(0,0,600,340,cave?'rgba(10,6,30,.5)':'rgba(19,18,92,'+night*.38+')')
+let night=nightLevel(),cave=s.zone==='cave';D(0,0,600,340,cave?'rgba(10,6,30,.5)':'rgba(19,18,92,'+night*.38+')')
 for(let [u,v] of (teaching()?(shelterReady()?[[624,327]]:[]):s.zone?zoneLights():[...lamps,[624,327],[702,287],[768,287]])){let x=u-X,y=v-Y,a=g.createRadialGradient(x,y,1,x,y,55);a.addColorStop(0,cave?'#b58cff66':'#ffbb4477');a.addColorStop(1,cave?'#b58cff00':'#ffbc4400');D(x-55,y-55,110,110,a)}
-if(cave){let x=s.x-X,y=s.y-Y-14,a=g.createRadialGradient(x,y,4,x,y,90);a.addColorStop(0,'#fff2d433');a.addColorStop(1,'#fff2d400');D(x-90,y-90,180,180,a)}
+drawAurora(night,cave);if(cave||s.perk?.lantern&&night>.3){let x=s.x-X,y=s.y-Y-14,a=g.createRadialGradient(x,y,4,x,y,90);a.addColorStop(0,'#fff2d433');a.addColorStop(1,'#fff2d400');D(x-90,y-90,180,180,a)}
 if(tm-hurtAt<.35)D(0,0,600,340,'rgba(255,40,70,'+(.35-(tm-hurtAt))+')')
 if(storm()&&!cave)D(0,0,600,340,'#eaf6ff55')
-for(let i=0;i<(pref.snow&&!cave?(storm()?440:64):0);i++)D((i*131+tm*(storm()?240:9))%600,(i*79+tm*33)%340,storm()?6:1,1,W)
+for(let i=0;i<(pref.snow&&!cave?(storm()?440:s.wx?.kind==='flurries'?200:64):0);i++)D((i*131+tm*(storm()?240:9))%600,(i*79+tm*33)%340,storm()?6:1,1,W)
 if(n&&dist(n)<reach(n))label(s.x-X,s.y-Y-59,'E · '+lessonName(n))
 if(teaching())beacon(lessonTarget());else if(guideActive()&&!mark&&guideStep().find?.())beacon(routed(guideStep().find()));else if(mark){let m=routed(mark);if(m)label(Math.max(40,Math.min(560,m.x-X)),Math.max(20,Math.min(319,m.y-Y-37)),'▼ '+(m===mark?(m.k==='Tardi'?m.name:m.k):lessonName(m)))}
-if(s.mapOpen&&s.Wristmap)miniMap()
+if(s.mapOpen&&s.Wristmap&&!s.mapBroken)miniMap()
 reticle()
-clock.textContent='CRYVORA / '+(s.zone?zones[s.zone].name:'Camp').toUpperCase()
+clock.textContent='CRYVORA / '+(s.zone?zones[s.zone].name:'Camp').toUpperCase()+(s.zone==='cave'&&s.deep?' · DEPTH '+s.deep:'')
 vitals.textContent='O₂ '+Math.ceil(s.air)+'%   FOOD '+Math.ceil(s.food)+'%'
 goal.textContent=goalLine()
 bag.textContent=['Ice','Scrap','Crystal','Seed','Water','Berry'].map(k=>k+' '+s[k]).join('  ')+(s.Drill?'  ⚒':'')
 tip.textContent=tm<until?msg:teaching()?lessonHint():(s.hp??100)<30?'P.I.P. • Health low! Eat, use a healing salve or get away from the shardbacks.':s.zone==='village'&&s.raid==='on'?'Shardbacks are raiding Mossburrow! Space strikes with the spear · '+s.raidLeft+' left':s.air<35?'P.I.P. • Low oxygen! Return to the Hab door.':s.food<30?'P.I.P. • Eat or use the Hab!':guideActive()?guideHint():s.zone?zones[s.zone].tip:s.won?'Mycelis route ready.':s.Sprinkler&&s.Berry<2?'Sprinkler online • plant and harvest when ready.':s.Berry>=2?'Orange crates hold scrap. Mine purple crystals and craft a core.':'Blue ice → C to make water → plant and water beds in the greenhouse → harvest.'}
 function tick(d){if(!panel.hidden)return;tm+=d;if(editing)return;
-s.t+=d;if(s.Sprinkler)irrigate();move(d);powerTick(d);guideTick();if(s.inside&&!teaching())s.air=Math.min(100,s.air+d*(s.res?.heater?24:8));if(!panel.hidden||s.inside)return;tardiTick(d);
+s.t+=d;dayTick();syncSpots();syncOutings();if(s.Sprinkler)irrigate();move(d);powerTick(d);guideTick();if(s.inside&&!teaching())s.air=Math.min(100,s.air+d*(s.res?.heater?24:8));if(!panel.hidden||s.inside)return;tardiTick(d);
 if(teaching()){s.air=s.food=s.hp=100;return}
-s.air=Math.max(0,Math.min(100,s.air+d*(airHere()?24:(storm()&&s.zone!=='cave'&&!s.res?.thermal&&!(s.warm>s.t)?-2:-.85)*(s.res?.tank?.5:1))));s.food=Math.max(0,s.food-d*.3*(s.res?.rations?.7:1));s.hp??=100
+s.air=Math.max(0,Math.min(100,s.air+d*(airHere()?24:(storm()&&s.zone!=='cave'&&!s.res?.thermal&&!s.perk?.warm&&!(s.warm>s.t)?-2:-.85)*(s.res?.tank?.5:1))));s.food=Math.max(0,s.food-d*.3*(s.res?.rations?.7:1)*(s.perk?.pack?.75:1));s.hp??=100
 // Health drains while out of air or food, and slowly comes back when you're fed, breathing and out of a fight.
 if(!s.air||!s.food)s.hp-=d*6;else if(tm-hurtAt>5&&s.air>20&&s.food>20)s.hp=Math.min(100,s.hp+d*1.5)
-foeTick(d)
+foeTick(d);fishTick(d)
 if(s.hp<=0)knockedOut()
+else storyTick()
 }
 // A frame that throws must not stop the loop (that froze the game): log it, show it, and keep going.
 let frameErrors=0

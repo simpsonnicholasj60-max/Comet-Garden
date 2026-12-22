@@ -146,7 +146,7 @@ function ghPrepare(){
  g=keep
 }
 function ghSky(){
- let dark=Math.max(0,-Math.cos(s.t/dayLen*6.28))
+ let dark=nightLevel()
  g.drawImage(A.home,438,60,803,158,0,0,600,118)
  D(0,0,600,118,'rgba(9,8,67,'+(.38*dark)+')')
  if(storm())D(0,0,600,118,'#cceeff66')
@@ -247,7 +247,7 @@ function ghHotbar(target){
 function greenDraw(){
  roomOpen.hidden=true
  if(!ghArt)ghPrepare()
- let night=Math.max(0,-Math.cos(s.t/dayLen*6.28)),target=greenTarget()
+ let night=nightLevel(),target=greenTarget()
  ghSky();g.drawImage(ghArt,0,0,600,340)
  let things=[...ghRows.map((y,r)=>[y+ghBedH,()=>ghBed(r)]),[192,ghTank],[272,ghConsole],[204,()=>ghPlanter(204)],[294,()=>ghPlanter(294)],[s.y,()=>hero(s.x,s.y)]]
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]())

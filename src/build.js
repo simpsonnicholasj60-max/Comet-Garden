@@ -77,8 +77,8 @@ function buildMenu(){
   return startPlacing('lab',()=>{for(let k in labCost)s[k]-=labCost[k];s.lab=true;openBox('Laboratory online','P.I.P. · “Clean benches, a working scanner and heat. Let’s find out what this planet is made of.”<br><br>Press E at the lab door to step inside.',[['Got it']])})
  }
  let list=['hab','green','lab','shop'].filter(buildingBuilt)
- let extra=s.lab&&s.shopBuild==null?[['Build workshop · '+Object.entries(shopCost).map(([k,n])=>n+' '+k.toLowerCase()).join(' + '),buildShop]]:[]
- openBox(extra.length?'Build or move':'Move a building',(extra.length?'The <b>workshop</b> holds a workbench for weapons and tools. ':'')+'Pick a building to move. Everything inside it comes along.',[...extra,...list.map(k=>['Move '+placeInfo[k][0].toLowerCase(),()=>startPlacing(k,()=>say(placeInfo[k][0]+' moved'))]),['Back']])
+ let extra=[...(s.lab&&s.shopBuild==null?[['Build workshop · '+Object.entries(shopCost).map(([k,n])=>n+' '+k.toLowerCase()).join(' + '),buildShop]]:[]),...machineMenuRows()]
+ openBox(extra.length?'Build or move':'Move a building',(s.lab&&s.shopBuild==null?'The <b>workshop</b> holds a workbench for weapons and tools. ':'')+(machineMenuRows().length?'<b>Machines</b> are built where you stand and work overnight. ':'')+'Pick a building to move. Everything inside it comes along.',[...extra,...list.map(k=>['Move '+placeInfo[k][0].toLowerCase(),()=>startPlacing(k,()=>say(placeInfo[k][0]+' moved'))]),['Back']])
 }
 // The mouse steers the ghost while placing; a click builds.
 c.addEventListener?.('pointermove',e=>{if(placing&&!editing){let [x,y]=canvasPoint(e);mouseAt={x,y,t:performance.now()}}})

@@ -10,7 +10,7 @@ function plantPylon(){
  let x=Math.round(s.x),y=Math.round(s.y+4)
  if(wallBlock(x,y)||underStructure(x,y)||blockedOutside(x,y))return say('No room here · find open ground')
  if(pylonsHere().some(([a,b])=>Math.hypot(x-a,y-b)<60))return say('Too close to another pylon')
- s.Pylon--;s.pylons??={};(s.pylons[areaKey()]??=[]).push([x,y]);s.mapOpen=!!s.Wristmap||s.mapOpen
+ s.Pylon--;s.pylons??={};(s.pylons[areaKey()]??=[]).push([x,y]);s.mapOpen=!!s.Wristmap&&!s.mapBroken||s.mapOpen
  sfx('pylon');say('Radar pylon planted · the map now charts this area and its resources (M)');save()
 }
 function drawPylons(){
@@ -21,5 +21,6 @@ function drawPylons(){
 }
 function toggleMap(){
  if(!s.Wristmap)return say('Your wrist map is still in the ship’s cargo hold at Wreck Ridge.')
+ if(s.mapBroken)return say('The wrist map’s screen cracked in the crash · repair it in Equipment (G) with 2 scrap + 2 ice.')
  s.mapOpen=!s.mapOpen;say(s.mapOpen?'Wrist map open · M to close'+(pylonsHere().length?'':' · plant radar pylons to chart the area'):'Wrist map closed')
 }
