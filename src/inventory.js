@@ -137,7 +137,7 @@ function craftScreen(i=3,notice=''){
  ;[3,0,1,2,-1,s.shop?4:-2].forEach((r,j)=>{
  let n=r<0?r===-1?'Upgrades':'Field journal':recipes[r][0]
  let x=o+622+j*85
- if(j){hit(x,186,83,55,n,r<0?r===-1?upgrades.bind(null,'Select an upgrade'):atlas:()=>{qty=1;craftScreen(r)},r===i?'active':'');box(x,232,83,19,r===-1?'Upgrades':r===-2?'Journal':r===4?'Carbine':n,null,'cover').style.cssText+=';font-size:2.4cqw;pointer-events:none';if(r===4){box(x+4,190,75,40,'',null,'cover');tileArt('Carbine',x+12,186,60,46)}}
+ if(j){hit(x,186,83,55,n,r<0?r===-1?upgrades.bind(null,'Select an upgrade'):atlas:()=>{qty=1;craftScreen(r)},r===i?'active':'');box(x,232,83,19,r===-1?'Upgrades':r===-2?'Journal':r===4?'Carbine':n,null,'cover').style.cssText+=';font-size:2.4cqw;pointer-events:none';if(r===4||r===2){box(x+4,190,75,40,'',null,'cover');tileArt(r===4?'Carbine':'Drill',x+12,186,60,46)}}
  else hit(x,185,88,57,n,()=>{qty=1;craftScreen(r)})
  })
  if(i!==3){

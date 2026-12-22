@@ -61,6 +61,7 @@ function titleScreen(){
  hit(51,488,372,74,'New Journey',()=>newJourney(),files.some(f=>f.data)?'':'active')
  hit(51,581,372,74,'Settings',()=>settings(true))
  hit(51,674,372,74,'Quit',()=>openBox('Comet Garden','You can close this tab safely.',[['Return',titleScreen]]))
+ box(51,890,640,36,'Build '+buildTag,null,'ink').style.cssText+=';font-size:1.5cqw;white-space:nowrap;opacity:.8;pointer-events:none'
  if(files.some(f=>f.blocked))box(540,855,1040,55,'Local storage unavailable · Enable storage to save journeys.',null,'ink')
 }
 function newJourney(i=-1){requestedSlot=i;draft=[...defaults];locker()}

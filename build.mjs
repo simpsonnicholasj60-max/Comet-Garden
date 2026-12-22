@@ -8,7 +8,10 @@ const order = [
   'world', 'pause', 'movement', 'crafting', 'render', 'character',
   'upgrades', 'inventory', 'hud', 'launch', 'input'
 ]
-const code = order.map(name => read('src/' + name + '.js', 'utf8')).join('')
+import { execSync } from 'node:child_process'
+let tag = 'dev'
+try { tag = new Date().toISOString().slice(0, 10) + ' · ' + execSync('git rev-parse --short=7 HEAD').toString().trim() } catch {}
+const code = 'const buildTag=' + JSON.stringify(tag) + ';' + order.map(name => read('src/' + name + '.js', 'utf8')).join('')
 const template = read('src/game.html', 'utf8')
 // Opaque paintings ship as JPEG (much smaller page, faster start); sprites with transparency stay PNG.
 const asset = name => existsSync(new URL('assets/' + name + '.jpg', import.meta.url))
