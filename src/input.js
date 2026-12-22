@@ -21,7 +21,7 @@ onkeydown=e=>{
  return
  }
  if(!panel.hidden){
- if(!e.repeat&&/^picture/.test(panel.className)&&({inventory:['i','g'],crafting:['c'],tree:['u'],journal:['j']})[view]?.includes(k))back()
+ if(!e.repeat&&/^picture/.test(panel.className)&&({inventory:['i','g'],crafting:['c'],tree:['u'],journal:['j','k']})[view]?.includes(k))back()
  return
  }
  if(fishing?.reel&&(k==='e'||k===' ')){e.preventDefault?.();reelHold=true;return}
@@ -30,7 +30,7 @@ onkeydown=e=>{
  if(e.repeat)return
  ;if(/^[1-8]$/.test(k))return hotKey(k-1)
  if(k===' '){e.preventDefault?.();return strike()}
- ;({e:act,f:eat,q:scan,c:craft,i:inv,j:atlas,b:buildMenu,m:()=>{if(panel.hidden)toggleMap()},l:()=>{if(panel.hidden)questLog()},g:()=>{if(panel.hidden)equipment()}})[k]?.()
+ ;({e:act,f:eat,q:scan,c:craft,i:inv,j:atlas,k:()=>{if(panel.hidden)lexiconScreen()},b:buildMenu,m:()=>{if(panel.hidden)toggleMap()},l:()=>{if(panel.hidden)questLog()},g:()=>{if(panel.hidden)equipment()}})[k]?.()
 }
 onkeyup=e=>{let k=codeKey(e);keys[k]=false;if(k==='e'||k===' ')reelHold=false}
 c.addEventListener?.('pointerdown',e=>{if(fishing?.reel)reelHold=true})

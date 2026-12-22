@@ -15,7 +15,7 @@ const controls=[
  ['W A S D','Move'],['Shift','Run or walk'],['E','Interact · build · enter'],['Q','Ask P.I.P. where to go'],
  ['I','Inventory &amp; equipment'],['C','Crafting'],['1-8','Hotbar · press twice to use'],['Space','Strike with a weapon'],['Left click','Use the held tool or weapon toward the mouse (fire, strike, drill)'],['F','Eat (your first food)'],
  ['M','Wrist map (once repaired)'],['L','Quest log · letters, requests, friends'],['B','Build · move buildings · machines'],['F','Eat'],
- ['J','Field journal'],['H','Decorate (inside the habitat)'],['Esc','Pause · field manual']
+ ['J','Field journal'],['K','Lexicon (words T.O.W.E.R. has learned)'],['H','Decorate (inside the habitat)'],['Esc','Pause · field manual']
 ]
 const guideSteps=[
  {name:'Enter the greenhouse',hint:'Walk to the greenhouse door and press E to step inside.',done:()=>s.inside==='greenhouse',find:()=>nodes[2]},

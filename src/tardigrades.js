@@ -86,7 +86,7 @@ function talkTardi(o){
  s.words??={}
  let [w,meaning]=o.word,fresh=!s.words[w]
  s.words[w]=meaning
- body+='<br><br>T.O.W.E.R. · '+(fresh?'new word recorded':'word confirmed')+' · <b>“'+w+'”</b> ≈ '+meaning+'?<br><small>Lexicon · '+Object.keys(s.words).length+' words. More voices and ruin texts will sharpen the meaning.</small>'
+ body+='<br><br>T.O.W.E.R. · '+(fresh?'new word recorded':'word confirmed')+' · <b>“'+w+'”</b> ≈ '+meaning+'?<br><small>Lexicon · '+Object.keys(s.words).length+' of '+vocab().length+' words. Press K to open the lexicon.</small>'
  }
  if(o.gift&&!s.gifts?.[o.name])buttons.unshift([o.gift[0],()=>{s.gifts??={};s.gifts[o.name]=true;o.gift[2]();openBox(o.gift[0],o.gift[1],[['Thank them']])}])
  if(friends[o.name]&&heartScene(o))return

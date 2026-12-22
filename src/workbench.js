@@ -3,12 +3,12 @@
 // the live game, and it is where the P-7 pulse carbine is crafted. Upgrades live in s.up.
 const benchPlans=[
  // key, name, cost, effect, hotspot [x,y,w,h] on bench.png, needs
- ['green','Greenhouse',{Scrap:4,Crystal:2,Glowcap:2},'Grow lamps · every crop ripens 20% faster',[32,321,269,178]],
+ ['green','Greenhouse',{Scrap:4,Crystal:2,Glowcap:2},'Grow lamps and a second row of grow soil · every crop ripens 20% faster',[32,321,269,178]],
  ['quarters','Living quarters',{Scrap:6,Ice:4,Stew:1},'Sleeping restores full health and stamina, and indoor O₂ refills twice as fast',[323,321,271,178]],
- ['dome','Botanical dome',{Scrap:8,Crystal:4,Prism:1,Starmelon:1},'Every greenhouse harvest gives twice as much',[62,546,497,207],['green','quarters']],
+ ['dome','Botanical dome',{Scrap:8,Crystal:4,Prism:1,Starmelon:1},'A third row of grow soil, and every greenhouse harvest gives twice as much',[62,546,497,207],['green','quarters']],
  ['irrig','Irrigation',{Scrap:3,Ice:3},'A sprinkler waters every planted bed automatically',[658,324,265,176]],
  ['purif','Purifier',{Scrap:4,Crystal:2},'Each ice melts into 4 water instead of 2',[934,324,272,176]],
- ['hydro','Autonomous hydroponics',{Scrap:8,Crystal:4,Core:1},'Every crop ripens 35% faster (stacks with grow lamps)',[674,546,522,207],['irrig','purif']]
+ ['hydro','Autonomous hydroponics',{Scrap:8,Crystal:4,Core:1},'A fourth row of grow soil, and every crop ripens 35% faster (stacks with grow lamps)',[674,546,522,207],['irrig','purif']]
 ]
 function upBuilt(k){return k==='irrig'?!!(s.up?.irrig||s.Sprinkler):!!s.up?.[k]}
 function applyUpgrades(){let w=recipes.find(r=>r[0]==='Water');if(w)w[1]=s.up?.purif?4:2}
@@ -41,7 +41,7 @@ function workbench(note='Select an available upgrade.'){
 // The bench itself: the concept-art workbench (assets/gear.png's workshop interior), standing mid-room in the lab.
 function drawLabBench(){
  let a=A.gear;if(!a?.width)return
- let sc=1.5,x=300,y=258,y0=214
+ let sc=1.5,x=300,y=192,y0=214
  oval(x,y-2,78,7,'#1e1a3055')
  g.save();g.imageSmoothingEnabled=false
  g.drawImage(a,57,y0+37,87,35,x-43.5*sc,y-(112-37)*sc,87*sc,35*sc)   // pegboard with tools and screen

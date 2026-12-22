@@ -158,8 +158,11 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  s.zone='glacier';s.Rod=1;s.x=holeNode.x;s.y=holeNode.y;fish();fishing.wait=0;fishTick(.01);fish();check(fishing?.reel,'reeling');reelHold=true;fishTick(.1);reelHold=false;fishing.reel.prog=.999;fishing.reel.fish=fishing.reel.hook;fishTick(.05);check(['Frostfin','Glassfish','Auroraeel'].some(k=>s[k]>0),'caught a fish')
  s.nextEvent=0;let news=[];eventsMorning(9,news,false);check(s.event&&news.length,'event '+s.event?.kind);s.zone=undefined
  s.Snowroot=1;s.inside=true;homeAction();closeView();s.inside=false
- s.inside='lab';s.lab=true;Object.assign(s,{Scrap:20,Crystal:9,Glowcap:2,Ice:9});workbench();check(view==='bench','workbench');click('Greenhouse');click('Install');check(s.up?.green&&growth(ghIds[0])<90,'upgrade');click('Purifier');click('Install');check(recipes[0][1]===4,'purifier')
+ {let keep=s.plots;s.plots={};check(ghPlots().length===3,'greenhouse starts with one row');s.plots={30:-1};check(ghPlots().length===9,'old crops keep their row');s.plots=keep}
+ s.inside='lab';s.lab=true;Object.assign(s,{Scrap:20,Crystal:9,Glowcap:2,Ice:9});workbench();check(view==='bench','workbench');click('Greenhouse');click('Install');check(s.up?.green&&growth(ghIds[0])<90,'upgrade');{let keep=s.plots;s.plots={};check(ghPlots().length===6,'greenhouse upgrade adds a row');s.plots=keep}click('Purifier');click('Install');check(recipes[0][1]===4,'purifier')
  s.Scrap=9;s.Shard=3;s.Carbine=0;check(makeRecipe(4,1)&&s.Carbine===1,'carbine at lab bench');closeView();s.inside=false
+ s.inside='lab';check(!labStand(300,180)&&labStand(300,206)&&(s.x=300,s.y=204,labTarget()==='Bench'),'bench at back wall');s.inside=false
+ atlas();check(view==='journal','field journal');click('🌱 Plants');check(journalTab==='flora','plants page');lexiconScreen();check(journalTab==='lexicon'&&vocab().length>=35,'lexicon '+vocab().length);closeView()
  s.Stew=2;s.Ice=3;s.inside=true;chest('','fridge');click('Store Stew');check(s.fridge.Stew===2&&!s.Stew,'fridge food');check(!panel.querySelectorAll('button').some(b=>(b.title||'')==='Store Ice'),'fridge no ice');closeView();s.inside=false
  startLaunch();check(launch&&s.launched,'launch');for(let n=0;n<330&&launch;n++)launchStep(.05);check(!launch&&view==='starmap'&&!panel.hidden,'star map')
  click('Mycelis · locked');click('‹ Back to Cryvora');check(panel.hidden&&!s.zone,'back from star map')

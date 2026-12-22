@@ -4,9 +4,12 @@ const ghIds=[2,3,4,5,6,7,30,31,32,33,40,41],ghRows=[140,186,232,278],ghBedX=70,g
 const ghStages=[[895,141,94,46],[1025,110,100,78],[1170,104,120,83],[1332,104,161,84]]
 const ghTools=[['Watering can',79],['Hoe',165],['Shears',243],['Seeds',322],['Berries',401],['Lantern',480]]
 let ghArt=null,ghCrops=null,ghSplash=null,ghMark=null,ghMarkUntil=0
-function ghPlots(){return ghIds.map((id,n)=>{let row=Math.floor(n/3),j=n%3,w=(ghBedW-8)/3,y=ghRows[row];return {id,n,row,x:ghBedX+4+(j+.5)*w,w,top:y,bottom:y+ghBedH}})}
+// A new greenhouse has one row of grow soil; the workbench's Greenhouse, Botanical dome and Autonomous hydroponics
+// upgrades each add a row. A row that already holds a crop (older saves) stays open.
+function ghRowCount(){let n=1+!!s.up?.green+!!s.up?.dome+!!s.up?.hydro;for(let i=0;i<ghIds.length;i++)if(s.plots?.[ghIds[i]]!==undefined)n=Math.max(n,Math.floor(i/3)+1);return Math.min(4,n)}
+function ghPlots(){let rows=ghRowCount();return ghIds.map((id,n)=>{let row=Math.floor(n/3),j=n%3,w=(ghBedW-8)/3,y=ghRows[row];return {id,n,row,x:ghBedX+4+(j+.5)*w,w,top:y,bottom:y+ghBedH}}).filter(p=>p.row<rows)}
 function ghObstacles(){
- return [...ghRows.map(y=>[ghBedX-9,ghBedX+ghBedW+9,y+4,y+ghBedH+2]),[518,572,150,194],[516,580,240,272],[8,46,182,204],[8,46,272,294]]
+ return [...ghRows.slice(0,ghRowCount()).map(y=>[ghBedX-9,ghBedX+ghBedW+9,y+4,y+ghBedH+2]),[518,572,150,194],[516,580,240,272],[8,46,182,204],[8,46,272,294]]
 }
 function greenStand(x,y){
  return x>=16&&x<=584&&y>=124&&y<=326&&!ghObstacles().some(([l,r,t,b])=>x>l-3&&x<r+3&&y>t-3&&y<b+3)
@@ -84,8 +87,8 @@ function greenAction(){
  return openBox('Meltwater tank','Each blue ice melts into '+per+' water.<br><br>Ice '+s.Ice+'   ·   Water '+s.Water,[['Melt 1 ice',()=>{makeRecipe(0,1);say('+'+per+' water')}],...(s.Ice>1?[['Melt all '+s.Ice+' ice',()=>{let n=s.Ice;makeRecipe(0,n);say('+'+n*per+' water')}]]:[]),['Back']])
  }
  if(o==='Console'){
- let v=ghIds.map(i=>s.plots[i])
- return openBox('Grow monitor','Greenhouse beds<br>Ready to harvest · '+v.filter(p=>p!==undefined&&p>=0&&p<=s.t).length+'<br>Growing · '+v.filter(p=>p>s.t).length+'<br>Need water · '+v.filter(p=>p===-1).length+'<br>Empty · '+v.filter(p=>p===undefined).length+'<br><br>Seeds '+s.Seed+'   ·   Water '+s.Water+'   ·   Frostberries '+s.Berry,[['Field journal',atlas],['Upgrades',()=>upgrades()],['Back']])
+ let v=ghPlots().map(p=>s.plots[p.id])
+ return openBox('Grow monitor','Greenhouse beds · '+ghRowCount()+' of 4 rows'+(ghRowCount()<4?' (the lab workbench adds more)':'')+'<br>Ready to harvest · '+v.filter(p=>p!==undefined&&p>=0&&p<=s.t).length+'<br>Growing · '+v.filter(p=>p>s.t).length+'<br>Need water · '+v.filter(p=>p===-1).length+'<br>Empty · '+v.filter(p=>p===undefined).length+'<br><br>Seeds '+s.Seed+'   ·   Water '+s.Water+'   ·   Frostberries '+s.Berry,[['Field journal',atlas],['Upgrades',()=>upgrades()],['Back']])
  }
  if(o)return tend(o.id)
  say('Move beside a bed, the tank or the console.')
@@ -169,6 +172,14 @@ function cropPlant(row,x,y,st){
  let sc=.78;g.imageSmoothingEnabled=false
  g.drawImage(A.cropstages,st*48,row*42,48,42,Math.round(x-24*sc),Math.round(y-36*sc+2),Math.round(48*sc),Math.round(42*sc))
 }
+// An unbuilt row: bare floor marks where the next bed will go once the workbench upgrade is installed.
+function ghEmptyRow(row){
+ let y=ghRows[row],x0=ghBedX,w=ghBedW,h=ghBedH
+ for(let x=x0;x<x0+w;x+=14)D(x,y+h-6,7,1,'#9aa3b855')
+ for(let x=x0;x<x0+w;x+=14)D(x,y+4,7,1,'#9aa3b833')
+ D(x0,y+4,1,h-10,'#9aa3b833');D(x0+w-1,y+4,1,h-10,'#9aa3b833')
+ if(row===ghRowCount())label(x0+w/2,y+h/2-4,'Workbench upgrade · new bed row')
+}
 function ghBed(row){
  let y=ghRows[row],x0=ghBedX,w=ghBedW,h=ghBedH
  oval(x0+w/2,y+h+1,w*.52,4,'#1e1a3055')
@@ -249,7 +260,7 @@ function greenDraw(){
  if(!ghArt)ghPrepare()
  let night=nightLevel(),target=greenTarget()
  ghSky();g.drawImage(ghArt,0,0,600,340)
- let things=[...ghRows.map((y,r)=>[y+ghBedH,()=>ghBed(r)]),[192,ghTank],[272,ghConsole],[204,()=>ghPlanter(204)],[294,()=>ghPlanter(294)],[s.y,()=>hero(s.x,s.y)]]
+ let things=[...ghRows.map((y,r)=>[y+ghBedH,()=>r<ghRowCount()?ghBed(r):ghEmptyRow(r)]),[192,ghTank],[272,ghConsole],[204,()=>ghPlanter(204)],[294,()=>ghPlanter(294)],[s.y,()=>hero(s.x,s.y)]]
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]())
  if(ghSplash){
  let p=ghPlots().find(o=>o.id===ghSplash.i),k=(tm-ghSplash.t)/1.1
