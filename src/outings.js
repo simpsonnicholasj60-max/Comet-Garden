@@ -105,12 +105,12 @@ function machineBlock(x,y){return !s.zone&&Object.values(s.mach||{}).some(m=>Mat
 const holeNode=zoneNode('glacier','Hole',18,15,{label:'Ice-fishing hole',show:()=>true,draw:(x,y)=>{spotArt('hole',x,y,.8);if(fishing){let bob=fishing.bite?Math.sin(tm*30)*2:Math.sin(tm*3);D(x-2,y-14+bob,4,4,fishing.bite?'#ff5a7a':'#ffffff')}},act:()=>fish()})
 // Cast with E, wait for the bite, press E again to hook it, then reel: hold E (or Space, or the mouse button) to
 // lift the green catch bar and let go to let it sink. Keep the fish inside the bar until the line meter fills.
-let fishing=null,reelHold=false
+let fishing=null,reelHold=false,fishLand=null
 const fishKinds={Frostfin:{speed:.55,time:1.1,zone:.16,gain:.34},Glassfish:{speed:.85,time:.8,zone:.13,gain:.3},Auroraeel:{speed:1.25,time:.55,zone:.11,gain:.26}}
 function fish(){
  if(!s.Rod)return say('A hole in the ice. You need something to fish with · the ice grazer might help')
  if(fishing?.reel)return
- if(!fishing){fishing={wait:3+R()*4,bite:0};sfx('swing');return say('Line in the water · press E when it bites')}
+ if(!fishing){fishing={wait:3+R()*4,bite:0,cast:tm};face=holeNode.x>=s.x?1:-1;side=true;up=false;fishLand=null;sfx('swing');return say('Line in the water · press E when it bites')}
  if(fishing.bite>0){
   let k=s.wx?.kind==='aurora'&&R()<.6?'Auroraeel':nightLevel()>.4&&R()<.6?'Glassfish':'Frostfin'
   fishing={reel:{k,hook:.6,hv:0,fish:.5,goal:.5,timer:.4,prog:.3}};reelHold=false;walk=null;path=[];for(let q in keys)keys[q]=false;sfx('hit')
@@ -130,7 +130,7 @@ function fishTick(d){
   let dx=r.goal-r.fish;r.fish+=Math.sign(dx)*Math.min(Math.abs(dx),F.speed*d)
   let inside=Math.abs(r.fish-r.hook)<F.zone
   r.prog=Math.max(0,Math.min(1,r.prog+(inside?F.gain:-.22)*d));r.inside=inside
-  if(r.prog>=1){let k=r.k;s[k]=(s[k]||0)+1;fishing=null;sfx('harvest');learnItem(k);save();return say('Caught a '+(itemNames[k]||k).toLowerCase()+'!')}
+  if(r.prog>=1){let k=r.k;s[k]=(s[k]||0)+1;fishing=null;fishLand={t:tm,k};sfx('harvest');learnItem(k);save();return say('Caught a '+(itemNames[k]||k).toLowerCase()+'!')}
   if(r.prog<=0){fishing=null;sfx('hurt');return say('The line went slack · it got away')}
   return
  }
@@ -175,4 +175,31 @@ function eventsMorning(d,news,first){
 function syncOutings(){
  syncMachines()
  if(s.event){meteorNode.x=cacheNode.x=s.event.x;meteorNode.y=cacheNode.y=s.event.y;meteorNode.z=cacheNode.z=s.event.z}
+}
+// ---------- the explorer's fishing poses (Nick-approved v3 art, tools/holds/build_fish.py -> assets/fish_*):
+// side view only; one 470x362 cell per frame. [phase, rod tip x, rod tip y] in cell pixels.
+const fishFrames=[["hold",304,79],["cast",278,59],["cast",181,27],["cast",127,35],["cast",191,17],["cast",368,72],["cast",406,136],["cast",409,149],["cast",389,137],["wait",349,123],["wait",349,124],["wait",349,123],["wait",349,122],["reel",368,162],["reel",352,160],["reel",368,158],["reel",351,157],["land",351,156],["land",349,148],["land",321,83],["land",316,75],["land",316,74],["land",317,71]]
+function fishFrame(){
+ let near=s.zone==='glacier'&&!s.inside&&Math.hypot(s.x-holeNode.x,s.y-holeNode.y)<=70
+ if(fishLand&&(tm-fishLand.t>3.2||!near))fishLand=null
+ if(fishLand){let u=tm-fishLand.t;return u<1.3?17+Math.min(5,Math.floor(u/1.3*6)):u<2.6?22:0}
+ if(fishing?.reel)return 13+Math.floor(tm*8)%4
+ if(fishing){let u=tm-(fishing.cast??-9);if(u<.88)return 1+Math.floor(u/.11);return fishing.bite>0?9+Math.floor(tm*14)%4:9+Math.floor(tm*2.5)%4}
+ if(near&&!moving&&s.Rod&&hotbar()[s.hot??0]==='Rod')return 0
+ return -1
+}
+function fishPose(x,y,n){
+ let a=A.fish;if(n<0||!a?.width||n===0&&!side)return false
+ let k=56/362,cw=a.width/fishFrames.length,by=-51,[ph,tx,ty]=fishFrames[n]
+ g.drawImage(a,n*cw,0,cw,a.height,-28,by,cw*k,a.height*k)
+ // the line: from the rod tip to the bobber in the hole, or to the fish being pulled out
+ let lx=-28+tx*k,ly=by+ty*k,hx=(holeNode.x-x)*face,hy=holeNode.y-y-14
+ g.strokeStyle='#dcecfa';g.lineWidth=.7;g.beginPath();g.moveTo(lx,ly)
+ if(ph==='land'||fishLand&&n===0){
+  let u=Math.min(1,(tm-fishLand.t)/1.3),fx=lx+(hx-lx)*(1-u)+6*u,fy=ly+(hy-ly)*(1-u)+11*u+Math.sin(tm*9)*2*u
+  g.quadraticCurveTo((lx+fx)/2+4,(ly+fy)/2-6*(1-u),fx,fy);g.stroke()
+  let i=goodsIcons[fishLand.k];if(A.goods?.width){g.save();g.translate(fx,fy+5);g.rotate(1.2+Math.sin(tm*14)*.3);g.drawImage(A.goods,i*48,0,48,48,-7,-7,14,14);g.restore()}
+ }else if(n>=6){let sag=ph==='reel'?0:8;g.quadraticCurveTo((lx+hx)/2,Math.max(ly,hy)+sag,hx,hy);g.stroke()}
+ else if(n===0){g.lineTo(lx,ly+12);g.stroke();D(lx-1,ly+7,2,2,'#ff7a5a')}
+ return true
 }

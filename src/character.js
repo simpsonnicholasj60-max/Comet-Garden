@@ -114,7 +114,7 @@ function lookOf(l){
 function dress(){
  let look=lookOf(s.look)
  badge.style.background='url('+faceURL(look)+') center/cover,#1a2444'
- A.gait=astronaut(look);A.hold=astronaut(look,'hold')
+ A.gait=astronaut(look);A.hold=astronaut(look,'hold');A.fish=A.fish_fixed?.width?astronaut(look,'fish'):null
  ;[A.gaitBody,A.gaitScarf]=splitScarf(A.gait,'astro');[A.holdBody,A.holdScarf]=splitScarf(A.hold,'hold')
  A.bare=bareSheet(look)
 }

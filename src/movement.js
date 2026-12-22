@@ -4,7 +4,9 @@ if(!s.inside&&pref.tracks)for(let p of prints){g.globalAlpha=Math.max(0,.37-(tm-
 oval(px,py,14,4,'#292b5855');oval(x,y,14,4,'#292b5866')
 g.save();g.translate(px,py);g.scale(face,1);sprite('sprites',up?5:side?4:3,0,5+Math.sin(tm*4),36,36);g.restore()
 drawHeld(x,y,true)
+let fishN=typeof fishFrame==="function"?fishFrame():-1;if(fishN>=0){side=true;up=false;face=holeNode.x>=s.x?1:-1}
 g.save();g.translate(x,y);g.scale(side?face:1,1)
+if(fishN>=0&&fishPose(x,y,fishN)){g.restore();drawHeld(x,y,false);return}
 let a=A.gaitBody||A.gait,u=a.width/4,v=a.height/3,f=moving?Math.floor(stride/8)%4:1,row=up?2:side?1:0,by=-51+(moving?0:Math.sin(tm*3)*.6),k=heldItem()
 if(s.inside&&A.bare){let b=A.bare,bu=b.width/4,bv=b.height/3;g.drawImage(b,bu*f,row*bv,bu,bv,-28,by-bareTop*56/362,56,56*bv/362)}
 else if(A.hold&&(k==='Carbine'||k==='Drill')){
