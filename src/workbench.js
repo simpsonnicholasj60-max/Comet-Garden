@@ -65,14 +65,16 @@ function workbench(note=''){
   applyUpgrades();sfx('craft');save();workbench(name+' installed')
  }:()=>say('Gather more materials for '+name.toLowerCase()),ok?'bInstall':'bInstall off')
 }
-// The bench itself: the concept-art workbench (assets/gear.png's workshop interior), standing mid-room in the lab.
 function drawLabBench(){
- let a=A.gear;if(!a?.width)return
- let sc=1.5,x=300,y=192,y0=214
+ let x=300,y=192
  oval(x,y-2,78,7,'#1e1a3055')
- g.save();g.imageSmoothingEnabled=false
- g.drawImage(a,57,y0+37,87,35,x-43.5*sc,y-(112-37)*sc,87*sc,35*sc)   // pegboard with tools and screen
- g.drawImage(a,51,y0+71,100,33,x-50*sc,y-(112-71)*sc,100*sc,33*sc)   // the bench and its drawers
- g.restore()
+ habDetail(4,222,128,156,67)
+ enamel(232,83,136,60,8,'#e4c7ab')
+ enamel(236,87,128,52,6,'#bb5624')
+ enamel(240,91,120,44,4,'#433849')
+ g.drawImage(A.gear,57,251,87,35,242,92,116,42)
+ habLed(289,82,22)
+ g.drawImage(A.furniture,821,14,86,67,326,119,32,25)
+ habDetail(1,239,118,38,28)
  if(!panel.hidden&&(view==='crafting'||view==='bench')&&Math.sin(tm*14)>0)for(let k=0;k<4;k++)D(x+30+((tm*60+k*17)%40),y-70-((tm*30+k*9)%20),2,2,'#ffd36b')
 }

@@ -75,8 +75,65 @@ function zoneGround(){
 function withCanvas(w,h,f){let c=document.createElement('canvas');c.width=w;c.height=h;let keep=g;g=c.getContext('2d');try{f()}finally{g=keep}return c}
 // Speckled patch: small pixel squares scattered in an ellipse, for moss, scorch and frost.
 function speckle(x,y,rx,ry,colors,n,size=2){for(let k=0;k<n;k++){let t=roll()*6.283,r=Math.sqrt(roll());D(x+Math.cos(t)*r*rx,y+Math.sin(t)*r*ry,size,size,colors[k%colors.length])}}
-function sheetPart(name,x,bottom){let [u,v,w,h]=areaSheet[name],l=Math.round(x-w/2);g.drawImage(A.areas,u,v,w,h,l,bottom-h,w,h)
- if(paintingZone&&!flatParts.includes(name))noteOcc(paintingZone,{y:bottom-Math.min(18,h*.22),r:[l,bottom-h,l+w,bottom],draw:()=>g.drawImage(A.areas,u,v,w,h,l,bottom-h,w,h)})}
+// Paint both the cached landscape and the foreground pass from the same design.
+function mossHome(x,y,scale){
+ g.save();g.translate(x,y);g.scale(scale,scale)
+ // Recessed round timber doorway set into the existing living roof.
+ for(let [r,c] of [[37,'#302439'],[34,'#a75926'],[31,'#ffb946'],[29,'#54283a'],[25,'#ff9e32']]){
+  g.fillStyle=c;g.beginPath();g.arc(0,-6,r,Math.PI,2*Math.PI);g.fill()
+ }
+ g.save();g.beginPath();g.arc(0,-6,25,Math.PI,2*Math.PI);g.clip()
+ for(let i=-24;i<25;i+=8)D(i,-31,2,25,'#a24e25')
+ portGlow(0,-12,23,'#fff5a4')
+ g.restore()
+ enamel(-30,-8,60,6,3,'#ac7245')
+ for(let side of [-1,1]){
+  let a=side*55
+  oval(a,-27,15,14,'#292236');oval(a,-27,13,12,'#cd7025')
+  oval(a,-27,10,10,'#742e22');oval(a,-27,9,9,'#ffac25')
+  portGlow(a,-27,16,'#fff2a6')
+  D(a-1,-36,2,18,'#814526');D(a-9,-28,18,2,'#814526')
+  oval(a-3,-30,2,2,W)
+  habDetail(10,side*37-8,-34,16,30)
+  g.drawImage(A.furniture,333,645,265,140,a-17,-19,34,17)
+  for(let j=0;j<4;j++)oval(side*(12+j*6),-6-Math.sqrt(33**2-(12+j*6)**2),1.4,1.4,W)
+ }
+ g.drawImage(A.furniture,1012,961,176,80,-15,-53,30,14)
+ g.restore()
+}
+function mossStall(x,y){
+ g.save();g.translate(x,y)
+ for(let a of [-54,48])enamel(a,-78,7,75,2,'#995129')
+ enamel(-56,-39,112,34,4,'#814429')
+ for(let a=-52;a<52;a+=13)enamel(a,-35,12,27,2,'#b16b39')
+ g.drawImage(A.furniture,948,390,292,89,-61,-44,122,15)
+ for(let j=0;j<3;j++){
+  let a=-51+35*j
+  enamel(a,-52,32,13,3,'#bc702e')
+  let [u,v]=[[633,1020],[1003,199],[1003,88]][j]
+  g.drawImage(A.furniture,u,v,157,70,a,-62,32,15)
+ }
+ for(let a of [-54,54])habDetail(10,a-7,-73,14,26)
+ for(let j=0;j<10;j++){
+  let a=-60+j*12
+  enamel(a,-91,12,25,4,j%2?'#29867a':'#f6d395')
+  D(a+1,-74,10,2,j%2?'#68c6aa':W)
+ }
+ enamel(-60,-94,120,6,3,'#9a5628')
+ enamel(-16,-27,32,18,5,'#f7d59c')
+ g.drawImage(A.furniture,1012,961,176,80,-11,-24,22,12)
+ g.restore()
+}
+function sheetPart(name,x,bottom){
+ let [u,v,w,h]=areaSheet[name],l=Math.round(x-w/2)
+ const paint=()=>{
+  if(name==='stall')return mossStall(x,bottom)
+  g.drawImage(A.areas,u,v,w,h,l,bottom-h,w,h)
+  if(name==='hut'||name==='small')mossHome(x,bottom,w/192)
+ }
+ paint()
+ if(paintingZone&&!flatParts.includes(name))noteOcc(paintingZone,{y:bottom-Math.min(18,h*.22),r:[l,bottom-h,l+w,bottom],draw:paint})
+}
 function paintZone(z){
  if(z==='cave')return paintCave()
  paintingZone=z;zoneOcc[z]=[]

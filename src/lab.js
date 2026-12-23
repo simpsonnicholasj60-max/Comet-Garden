@@ -162,69 +162,83 @@ function study(id){
 function labScan(){say(s.analyzed&&Object.keys(s.analyzed).length?'P.I.P. • Turn findings into gear at the research station.':'P.I.P. • Bring a sample to the analyzer on the right.')}
 
 // Outside: the lab module, or a fenced site before it is built.
+// Shared enamel trim, inset glass and atlas details. All coordinates are in game pixels.
+function enamel(x,y,w,h,r,base,shine='#fff0c9',rim='#251d32'){
+ g.save()
+ g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=base;g.fill()
+ g.strokeStyle=rim;g.lineWidth=1.6;g.stroke();g.clip()
+ D(x,y,w,1,shine);D(x+1,y+1,1,h-2,'#fffbe45c')
+ D(x,y+h-3,w,3,'#45253c44');D(x+w-3,y,3,h,'#341a3244')
+ g.restore()
+}
+function habDetail(id,x,y,w,h){
+ g.drawImage(A.furniture,...pieces[id][5],x,y,w,h)
+}
+function portGlow(x,y,r,color){
+ let a=g.createRadialGradient(x,y,0,x,y,r)
+ a.addColorStop(0,color);a.addColorStop(1,'#ffffff00')
+ D(x-r,y-r,r*2,r*2,a)
+}
+function habLed(x,y,w){
+ enamel(x,y,w,5,2,'#227681',T)
+ D(x+2,y+1,w-4,2,'#caffff');portGlow(x+w/2,y+2,w*.7,'#45ffff66')
+}
 function drawLab(x,y){
  if(!s.lab)return drawSite(x,y-14,'Lab site')
- oval(x,y-8,58,12,'#33407166')
- D(x-50,y-64,100,58,'#d9d2c2');D(x-50,y-64,100,4,'#fff6e6');D(x-50,y-12,100,6,'#9c968a')
- D(x-50,y-64,6,58,O);D(x+44,y-64,6,58,O)
- g.fillStyle='#8fd8ff';g.beginPath();g.ellipse(x,y-64,34,22,0,Math.PI,0);g.fill()
- g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(x-10,y-70,10,8,0,Math.PI,0);g.fill()
- D(x-36,y-64,72,3,'#4c5470')
- for(let w of [-36,22])D(x+w,y-50,14,12,'#0f3445'),D(x+w+1,y-49,12,10,'rgba(80,245,237,'+(.35+Math.sin(tm*2+w)*.1)+')')
- D(x-12,y-36,24,30,'#3a3f55');D(x-10,y-34,20,28,'#5d6680');D(x-1,y-34,2,28,'#3a3f55');D(x-12,y-40,24,3,T)
- D(x+30,y-88,2,24,'#4c5470');D(x+26,y-90,10,3,'#ff6b6b')
- label(x,y-96,'LAB')
-}
-
-// Inside: static room drawn once, stations animated each frame.
-let labArt=null
-function labPrepare(){
- labArt=document.createElement('canvas');labArt.width=1200;labArt.height=680
- let keep=g;g=labArt.getContext('2d');g.scale(2,2)
- D(0,0,600,118,'#2b3352')
- for(let x=0;x<600;x+=60){D(x,0,2,118,'#232a44');D(x+2,0,1,118,'#3f4a6e')}
- for(let x of [90,270,450]){D(x-40,18,80,46,'#1d2236');D(x-37,21,74,40,'#09123a');for(let j=0;j<9;j++)D(x-34+j*37%70,24+j*13%34,1,1,W)}
- for(let x of [180,360]){D(x-36,72,72,4,'#4c5470');for(let j=0;j<5;j++){let c=['#50f5ed','#c58bff','#f58939','#79e075','#ffd353'][j];D(x-30+j*13,60,8,12,'#c9d4e6');D(x-29+j*13,64,6,7,c)}}
- D(0,112,600,8,'#1d2236');D(0,112,600,1,'#6f7a99')
- D(0,118,600,222,'#4a5472')
- for(let r=0;r*20+120<340;r++)for(let c=0;c*30<600;c++){D(c*30+1,120+r*20+1,28,18,(r+c)%2?'#56617f':'#515b79');D(c*30+3,120+r*20+3,2,2,'#7a85a3');D(c*30+25,120+r*20+15,2,2,'#7a85a3')}
- D(0,118,6,222,'#2a3049');D(594,118,6,222,'#2a3049')
- D(262,326,76,14,'#232a40')
- g.save();g.beginPath();g.rect(266,329,68,11);g.clip()
- for(let x=240;x<350;x+=12)poly('#f3b43a',x,340,x+6,340,x+16,329,x+10,329)
+ oval(x,y-8,55,9,'#33407166')
+ g.save();g.translate(x,y)
+ // Snow-covered pressure hull below the observatory. Mask out the habitat's solar array.
+ g.beginPath();g.moveTo(-56,0);g.lineTo(-56,-52);g.lineTo(-40,-63);g.lineTo(42,-63);g.lineTo(56,-52);g.lineTo(56,0);g.closePath();g.clip()
+ g.drawImage(A.props,22,12,464,454,-54,-103,108,103)
  g.restore()
- D(256,320,8,20,'#e9dcc0');D(336,320,8,20,'#e9dcc0');D(257,325,6,3,T);D(337,325,6,3,T)
- // (the workbench stands against the back wall: drawn live by drawLabBench)
- g=keep
+ enamel(x-40,y-65,80,12,6,'#d0b4ab')
+ enamel(x-34,y-69,68,11,5,'#df7329')
+ g.save();g.beginPath();g.ellipse(x,y-65,30,23,0,Math.PI,2*Math.PI);g.closePath()
+ g.strokeStyle='#2b1937';g.lineWidth=5;g.stroke();g.clip()
+ g.drawImage(A.home,690,54,530,191,x-33,y-89,66,25)
+ portGlow(x-10,y-77,22,'#48fcffa0')
+ for(let w of [12,28]){
+  g.beginPath();g.ellipse(x,y-65,w,22,0,Math.PI,2*Math.PI)
+  g.strokeStyle='#48364f';g.lineWidth=3;g.stroke();g.strokeStyle='#f8dfce';g.lineWidth=1;g.stroke()
+ }
+ g.restore()
+ enamel(x-32,y-66,64,6,3,'#ba581c');habLed(x-9,y-65,18)
+ label(x,y-95,'LAB')
 }
 function labStations(){
- // research station: desk with a holographic tree
- oval(112,206,76,6,'#1e1a3055')
- D(40,176,144,28,'#3a3f55');D(42,172,140,8,'#8d96ae');D(42,180,140,22,'#4c5470')
- D(56,140,112,36,'#1d2236');D(58,142,108,32,'rgba(80,245,237,'+(.18+Math.sin(tm*2)*.05)+')')
- let pts=[[112,150],[86,162],[138,162],[72,170],[100,170],[126,170],[152,170]]
- g.strokeStyle='#50f5ed';g.lineWidth=1;g.beginPath();for(let [a,b] of [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6]]){g.moveTo(...pts[a]);g.lineTo(...pts[b])}g.stroke()
- pts.forEach(([x,y],j)=>D(x-2,y-2,4,4,j<3+Math.floor(tm)%2?'#9bff6b':'#50f5ed'))
- // analyzer: scanning chamber with a sweeping beam
- oval(482,212,80,7,'#1e1a3055')
- D(408,188,148,20,'#c97a32');D(410,184,144,8,'#ecdfc2');D(410,192,144,14,'#8a5530')
- D(424,128,56,58,'#3c4763');D(426,130,52,54,'#0d2a3d');D(428,132,48,50,'rgba(197,139,255,.25)')
- let b=132+(Math.sin(tm*2.2)*.5+.5)*44;D(428,b,48,2,'#e3c8ff');D(428,b-2,48,6,'rgba(197,139,255,.35)')
- poly('#9fe8ff',452,170,446,178,458,178);oval(452,176,6,3,'#5bc6e8')
- D(492,144,52,40,'#2a3049');D(494,146,48,26,'#0f3445')
- for(let j=0;j<6;j++)D(497+j*7,168-((j*5+Math.floor(tm*4))%7)*3,5,((j*5+Math.floor(tm*4))%7)*3+2,'#7dffb0')
- D(496,176,10,5,'#40c87a');D(510,176,10,5,'#f3b43a');D(524,176,10,5,'#ff6b6b')
+ oval(112,204,74,6,'#1e1a3055')
+ habDetail(2,56,96,112,110)
+ // The research tree runs inside the original microscope desk's display.
+ enamel(87,126,46,24,2,'#073844','#3bcdce')
+ for(let [x,y] of [[110,130],[100,137],[120,137],[94,144],[106,144],[114,144],[126,144]]){
+  g.beginPath();g.moveTo(y===144?(x<110?100:120):110,y===144?137:130);g.lineTo(x,y)
+  g.lineWidth=1;g.strokeStyle='#56d5bf';g.stroke()
+  oval(x,y,2,2,y===144?'#aaff69':T)
+ }
+ portGlow(110,136,20,'rgba(50,255,220,'+(.2+.09*Math.sin(tm*3))+')')
+ oval(482,208,78,7,'#1e1a3055')
+ habDetail(4,405,151,154,61)
+ enamel(419,106,66,65,10,'#efdfca')
+ enamel(424,110,56,57,8,'#e37c29')
+ enamel(428,115,48,47,6,'#162441','#4dbcc9')
+ portGlow(452,141,22,'#906afaac')
+ g.drawImage(A.props,1095,532,395,437,435,120,34,39)
+ let b=119+(Math.sin(tm*2.2)+1)*19
+ D(430,b-2,44,5,'#74ffff55');D(430,b,44,1,'#dcffff')
+ habLed(443,107,18)
+ habDetail(13,490,123,57,49)
+ enamel(495,139,44,19,3,'#163343')
+ for(let j=0;j<9;j++){let h=3+Math.round(10*(.5+.5*Math.sin(j+tm*4)));D(499+j*4,156-h,2,h,j>6?'#ffba57':T)}
 }
 function labDraw(){
  roomOpen.hidden=true
- if(!labArt)labPrepare()
  let night=nightLevel(),target=labTarget()
- D(0,0,600,340,'#10172f');g.drawImage(labArt,0,0,600,340)
+ g.drawImage(A.home,0,0,600,340);cryvoraWindow()
  let things=[[204,labStations],[192,drawLabBench],[s.y,()=>hero(s.x,s.y)]]
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]())
  D(0,0,600,340,'rgba(19,18,92,'+night*.15+')')
  if(target)label(s.x,s.y-58,'E · '+(target==='Exit'?'Exit to Cryvora':target==='Research'?'Research station':target==='Bench'?'Workbench':'Materials analyzer'))
- label(112,128,'RESEARCH');label(482,120,'ANALYZER');label(300,72,'WORKBENCH')
+ label(112,91,'RESEARCH');label(482,95,'ANALYZER');label(300,72,'WORKBENCH')
  clock.textContent='CRYVORA / LABORATORY'
  vitals.textContent='O₂ 100%   FOOD '+Math.ceil(s.food)+'%'
  goal.textContent=goalLine()

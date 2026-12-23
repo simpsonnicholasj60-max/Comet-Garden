@@ -1,9 +1,8 @@
 // Enterable greenhouse. Farming happens on the raised beds in here, styled after the Farming panel art.
 // Plot keys reuse the ids of the old outdoor beds (2-7, 30-33) so existing crops carry over, plus 40 and 41.
 const ghIds=[2,3,4,5,6,7,30,31,32,33,40,41],ghRows=[140,186,232,278],ghBedX=70,ghBedW=310,ghBedH=26,ghDoor=[505,314]
-const ghStages=[[895,141,94,46],[1025,110,100,78],[1170,104,120,83],[1332,104,161,84]]
 const ghTools=[['Watering can',79],['Hoe',165],['Shears',243],['Seeds',322],['Berries',401],['Lantern',480]]
-let ghArt=null,ghCrops=null,ghSplash=null,ghMark=null,ghMarkUntil=0
+let ghArt=null,ghSplash=null,ghMark=null,ghMarkUntil=0
 // A new greenhouse has one row of grow soil; the workbench's Greenhouse, Botanical dome and Autonomous hydroponics
 // upgrades each add a row. A row that already holds a crop (older saves) stays open.
 function ghRowCount(){let n=1+!!s.up?.green+!!s.up?.dome+!!s.up?.hydro;for(let i=0;i<ghIds.length;i++)if(s.plots?.[ghIds[i]]!==undefined)n=Math.max(n,Math.floor(i/3)+1);return Math.min(4,n)}
@@ -120,32 +119,15 @@ function ghPrepare(){
  D(0,56,600,3,'#2a3049');D(0,56,600,1,'#7884a4')
  // hanging vines from the roof
  for(let v=0;v<16;v++){let x=8+rnd()*584,n=8+rnd()*26;for(let j=0;j<n;j++){D(x+Math.sin(j*.7+v)*2,6+j*2.4,3,3,j%3?'#3f8f3c':'#5cbf4b');if(j%4===1)D(x+(j%8?3:-3),6+j*2.4,3,2,'#78d35a')}}
- // floor tiles
- D(0,118,600,222,'#5d5874')
- for(let r=0;r*15+120<340;r++)for(let c=-1;c*24<600;c++){
- let x=c*24+(r%2)*12,y=120+r*15,t=rnd()
- D(x+1,y+1,22,13,t<.3?'#77728f':t<.65?'#6f6a87':'#68637f');D(x+1,y+1,22,1,'#8b86a3')
- if(t>.85)D(x+5+t*10,y+6,3,1,'#5a556f')
- }
- // warm pools of lamp light
- for(let x of [150,300,450]){let a=g.createRadialGradient(x,190,4,x,190,120);a.addColorStop(0,'#ffcf7a30');a.addColorStop(1,'#ffcf7a00');D(x-120,70,240,240,a)}
- // back ledge with planters
- D(0,112,600,8,'#3a3450');D(0,112,600,1,'#8c87a6')
- for(let x of [18,96,492,560]){
- D(x-18,96,36,18,'#5b351f');D(x-17,97,34,15,'#9a6236');D(x-17,97,34,2,'#c98b4e');D(x-17,108,34,2,'#6b4026')
- for(let j=0;j<9;j++)oval(x-12+j*3,92-Math.abs(4-j)*1.6-rnd()*4,5,5,j%2?'#3f8f3c':'#5cbf4b')
- if(x>400)for(let j=0;j<3;j++)oval(x-8+j*8,88,2,2,'#ff7a6b')
- }
- // side frame posts
- D(0,118,6,222,'#2a3049');D(594,118,6,222,'#2a3049');D(5,118,1,222,'#7884a4');D(594,118,1,222,'#7884a4')
- // drain grate
- D(430,284,26,16,'#2b2840');for(let j=0;j<5;j++)D(433+j*5,287,2,10,'#151324')
- // doorway with hazard stripes
- D(462,326,86,14,'#232a40')
- g.save();g.beginPath();g.rect(466,329,78,11);g.clip()
- for(let x=440;x<560;x+=12)poly('#f3b43a',x,340,x+6,340,x+16,329,x+10,329)
+ // Copy the habitat deck at native scale, moving the door to the greenhouse exit.
+ g.save();g.beginPath();g.rect(0,118,600,222);g.clip()
+ g.drawImage(A.home,0,0,600,340)
  g.restore()
- D(456,320,8,20,'#e9dcc0');D(546,320,8,20,'#e9dcc0');D(457,325,6,3,T);D(547,325,6,3,T)
+ const deck=(sx,dx,w)=>g.drawImage(A.home,sx*A.home.width/600,310*A.home.height/340,w*A.home.width/600,30*A.home.height/340,dx,310,w,30)
+ deck(36,169,134);deck(36,303,130);g.drawImage(A.home,.28*A.home.width,310*A.home.height/340,.44*A.home.width,30*A.home.height/340,432,310,146,30)
+ for(let x of [22,98,493,571])habDetail(x<100?9:14,x-21,77,42,39)
+ enamel(429,282,29,18,4,'#8e8580')
+ for(let j=0;j<5;j++)D(433+j*5,285,2,11,N)
  g=keep
 }
 function ghSky(){
@@ -155,22 +137,37 @@ function ghSky(){
  if(storm())D(0,0,600,118,'#cceeff66')
  if(pref.snow)for(let i=0;i<(storm()?150:26);i++)D((i*79+tm*(storm()?111:9))%600,(i*17+tm*(storm()?48:12))%112,storm()?4:1,1,'#e3fbffcc')
 }
-// The journal art sits on a dark panel; key that colour out so the crops stand in the soil.
-function ghCut(){
- ghCrops=ghStages.map(([x,y,w,h])=>{
- let a=document.createElement('canvas');a.width=w;a.height=h;let b=a.getContext('2d');b.drawImage(A.journal,x,y,w,h,0,0,w,h)
- let f=b.getImageData(0,0,w,h),d=f.data
- for(let i=0;i<d.length;i+=4){let gap=Math.hypot(d[i]-2,d[i+1]-29,d[i+2]-34);if(gap<24)d[i+3]=0;else if(gap<48)d[i+3]=Math.round((gap-24)/24*255)}
- b.putImageData(f,0,0);return a})
-}
-function ghPlant(x,y,stage,scale=1){
- if(!ghCrops)ghCut()
- let w=[16,21,27,30][stage]*scale,[,,cw,ch]=ghStages[stage]
- g.drawImage(ghCrops[stage],x-w/2,y-w*ch/cw+2,w,w*ch/cw)
-}
-function cropPlant(row,x,y,st){
- let sc=.78;g.imageSmoothingEnabled=false
- g.drawImage(A.cropstages,st*48,row*42,48,42,Math.round(x-24*sc),Math.round(y-36*sc+2),Math.round(48*sc),Math.round(42*sc))
+// Keep species silhouettes and growth cues legible at plot scale.
+function cropPlant(row,x,y,stage){
+ g.save();g.translate(x,y)
+ let size=[.35,.57,.8,1][stage]
+ g.scale(size,size)
+ oval(0,0,18,3,'#24152588')
+ if(stage===3&&row===undefined){
+  g.drawImage(A.furniture,994,94,203,68,-21,-17,42,17)
+  g.drawImage(A.furniture,1045,93,104,66,-12,-28,24,16)
+ }else if(stage===3&&row===0){
+  g.drawImage(A.furniture,995,201,203,61,-22,-17,44,17)
+  g.drawImage(A.furniture,1020,205,70,54,-10,-29,20,16)
+ }else{
+  D(-1,-21,2,21,'#92b84c')
+  for(let i=0;i<5;i++){
+   g.save();g.translate(0,-4-i*3);g.rotate((i%2?1:-1)*(1.1-i*.16))
+   oval(0,-7,6,10,'#172a26');oval(0,-7,5,9,row===1?'#56c6af':'#619024')
+   oval(-1,-10,3,5,row===1?'#bbffff':'#acdb45');D(0,-12,1,12,'#33542c')
+   g.restore()
+  }
+  if(stage===3){
+   let [body,light]=[['#387fc9',T],['#9250bc','#f0baff'],['#df4319','#ffc240'],['#3d3a9a','#908aff']][row]
+   for(let i of (row===3?[0]:[-9,6])){
+    let r=row===3?12:7,b=i>0?-14:-9
+    oval(i,b,r+1,r+1,N);oval(i,b,r,r,body);oval(i-2,b-2,r*.65,r*.7,light)
+    oval(i-3,b-4,2,1,W)
+    if(row===3)for(let j of [-6,0,6])D(j,b-8,1,16,'#babaff')
+   }
+  }
+ }
+ g.restore()
 }
 // An unbuilt row: bare floor marks where the next bed will go once the workbench upgrade is installed.
 function ghEmptyRow(row){
@@ -183,52 +180,50 @@ function ghEmptyRow(row){
 function ghBed(row){
  let y=ghRows[row],x0=ghBedX,w=ghBedW,h=ghBedH
  oval(x0+w/2,y+h+1,w*.52,4,'#1e1a3055')
- D(x0,y,w,h,'#4a2a1c');D(x0+1,y+1,w-2,h-2,'#8a5530');D(x0+1,y+1,w-2,2,'#c4864c')
+ enamel(x0,y,w,h,5,'#e4c5a3')
  for(let p of ghPlots().filter(p=>p.row===row)){
  let v=s.plots[p.id],l=p.x-p.w/2+1
  D(l,y+4,p.w-2,h-10,v>0?'#2c1a13':v===-1?'#6a4429':'#523422')
  for(let a=0;a<9;a++)D(l+4+a*11%(p.w-8),y+6+a*5%11,2,1,v>0?'#4a2f2299':'#3a2216aa')
  if(v===undefined)for(let a=0;a<3;a++)D(l+8,y+8+a*4,p.w-18,1,'#3c2418')
  }
- D(x0,y+h-6,w,6,'#6b3f22');D(x0,y+h-6,w,1,'#b07444');for(let a=1;a<6;a++)D(x0+a*w/6,y+h-5,1,5,'#4a2a1c')
+ enamel(x0,y+h-7,w,8,3,'#eddbc5');for(let j=0;j<3;j++)habLed(x0+43+j*103,y+h-6,18)
  for(let ex of [x0-8,x0+w-2]){
- D(ex,y-3,10,h+3,'#4c5470');D(ex+1,y-2,8,h+1,'#9aa3b8');D(ex+2,y-1,2,h-1,'#dfe6f0')
- D(ex,y+2,10,3,O);D(ex,y+h-7,10,3,O);D(ex+1,y-5,8,3,'#353b52')
+ enamel(ex,y-3,10,h+5,3,'#e47725');D(ex+3,y+4,4,3,W);D(ex+3,y+h-6,4,3,N)
  }
  if(s.Sprinkler){D(x0+2,y+3,w-4,1,'#50f5ed99');for(let j=0;j<6;j++){let r=(j*.37+tm*.8)%1;D(x0+20+j*52+Math.sin(tm*3+j)*6,y+3-r*14,2,2,'rgba(80,245,237,'+(.6*(1-r))+')')}}
  for(let p of ghPlots().filter(p=>p.row===row)){
  let v=s.plots[p.id];if(v===undefined)continue
  let st=v<0?0:v<=s.t?3:(v-s.t)/growth(p.id)<.45?2:1,row=crops[cropOf(p.id)].row
- for(let k of [-1,1])row===undefined?ghPlant(p.x+k*p.w*.24,y+h-7,st,1.15):cropPlant(row,p.x+k*p.w*.24,y+h-7,st)
+ for(let k of [-1,1])cropPlant(row,p.x+k*p.w*.24,y+h-7,st)
  if(st===3&&Math.sin(tm*5+p.n)>.6)D(p.x+Math.sin(p.n*3)*20,y-10+Math.cos(tm*2+p.n)*3,2,2,W)
  }
 }
 function ghTank(){
- let x=545
- oval(x,192,30,5,'#1e1a3055')
- D(519,184,52,10,'#3a3f55');D(519,184,52,1,'#8d96ae')
- D(527,104,36,82,'#3c4763');D(528,104,4,82,'#6f7c9c')
- oval(x,104,18,7,'#5b6684');oval(x,102,13,4,'#8d98b3');D(x-3,90,6,10,'#3c4763');D(x-5,88,10,3,O)
- let glow=.65+Math.sin(tm*2)*.15
- D(533,114,24,62,'#0d2a3d');D(535,116,20,58,'rgba(80,245,237,'+glow*.55+')');D(539,116,4,58,'rgba(220,255,255,.55)')
- for(let j=0;j<4;j++){let r=(tm*.5+j*.25)%1;oval(541+j*4,172-r*54,1.5,1.5,'#e0ffff')}
- D(527,110,36,3,O);D(527,178,36,3,O)
- poly('#b9f7ff',x,124,x-4,131,x+4,131);oval(x,132,4,4,'#b9f7ff');oval(x,132,2,2,'#2aa6c4')
- D(480,170,47,4,'#5d6680');D(480,170,47,1,'#a3acbf');D(470,166,12,12,'#4c5470');D(472,168,8,8,O)
+ oval(545,192,31,5,'#1e1a3055')
+ enamel(476,168,54,8,3,'#91868c')
+ enamel(470,164,13,16,3,'#d36920')
+ habDetail(6,514,90,62,105)
+ enamel(522,104,46,76,11,'#edd7bc')
+ enamel(526,108,38,68,9,'#424258')
+ enamel(529,111,32,62,7,'#123e5b')
+ enamel(530,121,30,51,6,'#188eaf','#a0ffff')
+ portGlow(544,143,20,'#4efaff99')
+ D(534,115,3,49,'#dbffff77')
+ for(let j=0;j<8;j++)D(551,126+j*6,j%2?4:7,1,W)
+ for(let j=0;j<5;j++)oval(537+j*4,168-((tm*.4+j*.2)%1)*44,1,1,T)
+ habLed(536,179,18)
 }
 function ghConsole(){
- let x=548
- oval(x,272,34,5,'#1e1a3055')
- D(518,236,60,36,'#c97a32');D(520,238,56,32,'#ecdfc2');D(520,264,56,6,'#d3c4a3')
- D(518,236,8,36,O);D(570,236,8,36,O)
- D(527,224,42,22,'#3a3f55');D(529,226,38,18,'#0f3445');D(530,227,36,16,'rgba(80,245,237,'+(.25+Math.sin(tm*3)*.08)+')')
- poly('#7dffb0',x,240,x-6,233,x-1,231);poly('#7dffb0',x,240,x+6,232,x+2,230);D(x-1,236,2,6,'#7dffb0')
- D(527,250,10,6,'#40c87a');D(541,250,10,6,'#f3b43a');D(555,250,10,6,'#ff6b6b')
+ oval(548,272,34,5,'#1e1a3055')
+ habDetail(4,514,238,68,36)
+ enamel(523,212,50,35,6,'#d77025')
+ g.drawImage(A.furniture,716,86,137,85,525,214,46,31)
+ portGlow(548,230,18,'rgba(50,255,220,'+(.19+.08*Math.sin(tm*3))+')')
+ habLed(539,245,18)
 }
 function ghPlanter(y){
- D(10,y-20,36,22,'#5b351f');D(11,y-19,34,19,'#9a6236');D(11,y-19,34,2,'#c98b4e')
- for(let j=0;j<10;j++)oval(14+j*3.2,y-22-Math.abs(4.5-j)*1.8-(j*7%3)*2,5,6,j%2?'#3f8f3c':'#5cbf4b')
- for(let j=0;j<3;j++)D(18+j*9,y-32+j%2*3,3,8,'#2f7a35')
+ habDetail(y===204?9:14,6,y-42,45,44)
 }
 function ghBubble(p){
  let v=s.plots[p.id],wet=v===undefined?0:v===-1?0:4
