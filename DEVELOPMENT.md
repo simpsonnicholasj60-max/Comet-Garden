@@ -20,6 +20,7 @@ Use a separate branch or worktree for each task. Keep the generated HTML out of 
 | Character creation and journal | src/character.js |
 | Player movement and controls | src/movement.js, src/input.js |
 | Habitat and decorating | src/habitat.js |
+| Greenhouse interior and farming | src/greenhouse.js |
 | World, drawing and simulation | src/engine.js, src/world.js, src/render.js |
 | Resources and survival | src/resources.js, src/interactions.js |
 | Inventory, crafting and upgrades | src/inventory.js, src/crafting.js, src/upgrades.js |

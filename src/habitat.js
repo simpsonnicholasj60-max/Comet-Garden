@@ -32,7 +32,7 @@ function insideFoot(x,y,o,pad=0){
  let [l,r,t,b]=bounds(o)
  return x>l-pad&&x<r+pad&&y>t-pad&&y<b+pad
 }
-function canStand(x,y){return !solids().some(o=>insideFoot(x,y,o,6))}
+function canStand(x,y){return s.inside==='greenhouse'?greenStand(x,y):!solids().some(o=>insideFoot(x,y,o,6))}
 function nearestPart(x,y,o){
  let [l,r,t,b]=bounds(o)
  return Math.hypot(Math.max(l-x,x-r,0),Math.max(t-y,y-b,0))
@@ -89,7 +89,7 @@ function recordHome(previous){
  redrawControls()
 }
 function editRoom(on){
- if(!s.inside||!panel.hidden)return
+ if(s.inside!==true||!panel.hidden)return
  cancelGrab();editing=on;keys={};moving=false
  roomBar.hidden=!on;gameBar.hidden=on;c.style.cursor=on?'grab':'default'
  if(on){historyHome=[];hintTime=0;redrawControls()}
@@ -222,7 +222,7 @@ function homeDraw(){
 }
 
 function crossDoor(inside){
- Object.assign(s,inside?{inside:true,x:300,y:293,air:100}:{inside:false,x:624,y:396})
+ Object.assign(s,inside?{inside:true,x:300,y:293,air:100}:s.inside==='greenhouse'?{inside:false,x:720,y:396}:{inside:false,x:624,y:396})
  px=s.x+23;py=s.y;keys={};prints=[];moving=side=false;up=inside;mark=walk=null;path=[]
  say(inside?'Welcome home · H to decorate · E to interact':'Back on Cryvora.')
  save();draw()
@@ -246,7 +246,7 @@ function homeAction(){
  case 'Research desk':return openBox('Research desk','Cryvora outpost · Sol '+(1+Math.floor(s.t/150)),[['Field journal',atlas],['Upgrades',()=>upgrades()],['Inventory & crafting',craft],['Back']])
  case 'Terrarium':{
  let crops=Object.values(s.plots)
- return openBox('Frostberry monitor','Outside beds<br>Ready to harvest · '+crops.filter(v=>v>=0&&v<=s.t).length+'<br>Growing · '+crops.filter(v=>v>s.t).length+'<br>Need water · '+crops.filter(v=>v===-1).length,[['Field journal',atlas],['Back']])}
+ return openBox('Frostberry monitor','Greenhouse beds<br>Ready to harvest · '+crops.filter(v=>v>=0&&v<=s.t).length+'<br>Growing · '+crops.filter(v=>v>s.t).length+'<br>Need water · '+crops.filter(v=>v===-1).length,[['Field journal',atlas],['Back']])}
  default:say('Move beside furniture or the striped airlock.')
  }
 }

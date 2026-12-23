@@ -19,7 +19,7 @@ if(gap<(walk.k?11:1)){let o=walk;walk=path.shift()||null;if(o.k)action(o);moving
 dx=walk.x-s.x;dy=walk.y-s.y;length=gap;pace=Math.min(pace,gap)}
 let x=s.x,y=s.y,r=pace/(length||1)
 if(s.inside){
- let xx=Math.max(23,Math.min(577,x+dx*r)),yy=Math.max(150,Math.min(313,y+dy*r))
+ let [l,rr,t,b]=s.inside==='greenhouse'?[16,584,124,326]:[23,577,150,313],xx=Math.max(l,Math.min(rr,x+dx*r)),yy=Math.max(t,Math.min(b,y+dy*r))
  if(canStand(xx,y))s.x=xx
  if(canStand(s.x,yy))s.y=yy
 }else{
@@ -36,12 +36,3 @@ if(Math.hypot(px-s.x,py-s.y)>80){px=s.x;py=s.y}
 let gap=Math.hypot(px-s.x,py-s.y)
 if(gap>26){let a=(gap-26)/gap;px+=(s.x-px)*a;py+=(s.y-py)*a}
 }
-function bed(o,p){
-let {x,y}=o
-D(x-16,y-17,32,29,'#382237');D(x-15,y-16,30,25,'#b1794e');D(x-14,y-14,28,21,p>0?'#573542':'#895036')
-for(let a=0;a<13;a++)D(x-12+a*7%25,y-12+a*5%18,2,1,'#35213988')
-D(x-15,y+8,30,2,'#e5a864')
-if(p!==undefined){let j=p<0?0:p<=s.t?3:p-s.t<11?2:1
-let r=[[895,141,94,46],[1025,110,100,78],[1170,104,120,83],[1332,104,161,84]][j]
-let w=[17,22,28,31][j];g.drawImage(A.journal,...r,x-w/2,y-w*.59,w,w*.76)
-if(dist(o)<40)label(x,y-26,p<0?'Water':p<=s.t?'Harvest':Math.ceil(p-s.t)+'s')}}

@@ -36,7 +36,8 @@ function returnToMenu(){
 }
 function activate(i,data,raw,isNew){
  activeSlot=i;activeRaw=raw;s={...fresh(),...data}
- if(s.inside&&(!s.room||!canStand(s.x,s.y))){s.x=300;s.y=293}
+ if(s.inside==='greenhouse'){if(!canStand(s.x,s.y)){s.x=ghDoor[0];s.y=ghDoor[1]}}
+ else if(s.inside&&(!s.room||!canStand(s.x,s.y))){s.x=300;s.y=293}
  fromTitle=fromPause=editing=false;historyHome=[];selection=filter=0;item='Berry';qty=1
  prints=[];px=s.x+22;py=s.y;mark=walk=null;path=[];moving=side=up=false;face=1;stride=0;keys={}
  roomBar.hidden=true;gameBar.hidden=false;dress();closeView()
@@ -95,7 +96,7 @@ function slotPicker(replace=false){
  activate(i,d,f.raw,false)
  }
  let b=box(332,y,862,98,'',!replace&&f.broken?null:action,'saveRow'+(d?'':' vacant'),d?(replace?'Replace ':'Resume ')+'Journey '+n:'New Journey '+n)
- let detail=d?(d.inside?'Habitat':'Outdoors')+'   ·   '+(Number.isFinite(d.lastSaved)?new Date(d.lastSaved).toLocaleString():'Original save'):''
+ let detail=d?(d.inside==='greenhouse'?'Greenhouse':d.inside?'Habitat':'Outdoors')+'   ·   '+(Number.isFinite(d.lastSaved)?new Date(d.lastSaved).toLocaleString():'Original save'):''
  b.innerHTML='<span>'+caption+'</span><small>'+detail+'</small><b>'+(f.empty?'+ New':replace?'Replace':d?'Play ›':'')+'</b>'
  if(d){
  let p=d.look?.[0]||0
