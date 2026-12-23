@@ -1,6 +1,7 @@
 let pref={run:false,snow:true,tracks:true,map:true,sound:true,music:true,amb:true,vol:.7},fromTitle=false,fromPause=false,stride=0,prints=[],running=false
 try{Object.assign(pref,JSON.parse(localStorage.getItem('cgOptions')||'{}'))}catch{}
-function toggle(k){if(k==='vol')pref.vol=[.25,.5,.7,1][([.25,.5,.7,1].indexOf(pref.vol)+1)%4];else pref[k]=!pref[k];soundLevels();try{localStorage.setItem('cgOptions',JSON.stringify(pref))}catch{}settings(fromTitle)}
+function setVol(k,v,el){pref[k]=v/100;el.nextSibling.textContent=v+'%';soundLevels();try{localStorage.setItem('cgOptions',JSON.stringify(pref))}catch{}}
+function toggle(k){pref[k]=!pref[k];soundLevels();try{localStorage.setItem('cgOptions',JSON.stringify(pref))}catch{}settings(fromTitle)}
 function page(type,html){
 openBox('','',[]);void panel.offsetWidth;panel.className='sheet '+type;panel.innerHTML=html
 }
@@ -12,7 +13,12 @@ page('pause','<div class="pmenu"><div class="plogo">COMET<br>GARDEN<small>JOURNE
 }
 function settings(title=false){
 fromTitle=title
-page('options','<div class="card"><small>COMET GARDEN</small><h2>Settings</h2>'+Object.entries({run:'Always run',snow:'Snow particles',tracks:'Footprints'}).map(([k,t])=>'<button onclick="toggle(\''+k+'\')">'+t+' <b>'+(pref[k]?'ON':'OFF')+'</b></button>').join('')+'<button onclick="toggle(\'sound\')">Sound effects <b>'+(pref.sound?'ON':'OFF')+'</b></button><button onclick="toggle(\'music\')">Music <b>'+(pref.music?'ON':'OFF')+'</b></button><button onclick="toggle(\'amb\')">Ambience · wind and hum <b>'+(pref.amb!==false?'ON':'OFF')+'</b></button><button onclick="toggle(\'vol\')">Volume <b>'+Math.round((pref.vol??.7)*100)+'%</b></button><button onclick="controlsCard(false,true)">Controls <b>›</b></button><button onclick="back()">‹ Back</button></div>')
+const tog=(k,txt,on)=>'<button onclick="toggle(\''+k+'\')">'+txt+' <b>'+(on?'ON':'OFF')+'</b></button>'
+const slide=(k,txt,d)=>{let v=Math.round((pref[k]??d)*100);return '<label class="slider"><span>'+txt+'</span><input type="range" min="0" max="100" step="5" value="'+v+'" oninput="setVol(\''+k+'\',this.value,this)" aria-label="'+txt+'"><b>'+v+'%</b></label>'}
+page('options','<div class="setpage"><h1>Settings</h1><div class="setgrp"><small>GAMEPLAY</small>'+tog('run','Always run',pref.run)+tog('snow','Snow particles',pref.snow)+tog('tracks','Footprints',pref.tracks)
+ +'</div><div class="setgrp"><small>SOUND</small>'+slide('vol','Game volume',.7)+slide('mvol','Music',1)+slide('avol','Ambience · wind and hum',1)+slide('svol','Sound effects',1)
+ +tog('music','Music',pref.music)+tog('amb','Ambience',pref.amb!==false)+tog('sound','Sound effects',pref.sound)
+ +'</div><div class="setgrp"><small>INPUT</small><button onclick="controlsCard(false,true)">Controls <b>›</b></button></div><button class="setback" onclick="back()">‹ Back</button></div>')
 }
 function back(){
 if(panel.className==='title')return

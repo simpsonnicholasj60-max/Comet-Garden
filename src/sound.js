@@ -26,9 +26,9 @@ function startAudio(){
 function soundLevels(){
  if(!audio)return
  let v=pref.vol??.7
- sfxBus.gain.value=soundOn()?v:0
- musicBus.gain.value=pref.music===false?0:v*.8
- ambBus.gain.value=pref.amb===false?0:v*.8
+ sfxBus.gain.value=soundOn()?v*(pref.svol??1):0
+ musicBus.gain.value=pref.music===false?0:v*.8*(pref.mvol??1)
+ ambBus.gain.value=pref.amb===false?0:v*.8*(pref.avol??1)
 }
 // A short tone: type, start and end pitch (Hz), length (s), volume, delay (s).
 function tone(type,f0,f1,len,vol=.2,at=0,bus=sfxBus){
@@ -87,13 +87,16 @@ if(typeof addEventListener==='function'){
 }
 
 // ---------- soundtrack: Nick's loops (assets/music, shipped beside the game as music/<name>.ogg).
-// Each place has a track; moving between places crossfades over about 2.5 seconds. Where no track is set
-// (the glacier and the wreck), the music fades out and the soft generated notes come back.
+// Each place has a track; moving between places crossfades over about 2.5 seconds.
+// Each loop's intro plays once; after that it repeats from loopAt (seconds, where the tune comes in).
+const loopAt={camp:20.87,mossburrow:12.2,rest:14.55,icefields:21.82,fishing:20.43,morning:14.4,blizzard:11.43,lab:18.46,launch:16}
+// Real lengths (seconds): the browser's own estimate for these .ogg files runs a little long, so loop by these.
+const trackLen={blizzard:80,camp:104.348,caves:96,fishing:81.702,greenhouse:73.846,icefields:87.273,lab:73.846,launch:80,morning:86.4,mossburrow:73.22,rest:87.273,title:76.19}
 const musicFade=2.5
 let tracks={},trackNow=null
 function trackFor(){
  if(activeSlot<0||reel>=0||view==='starmap'&&!panel.hidden)return 'title'
- if(launch)return null
+ if(launch)return 'launch'
  if(s.inside==='greenhouse')return 'greenhouse'
  if(s.inside==='lab')return 'lab'
  if(s.inside)return dayFrac()<.5?'morning':'rest'
@@ -102,23 +105,26 @@ function trackFor(){
  if(s.zone==='glacier'&&(fishing||Math.hypot(s.x-holeNode.x,s.y-holeNode.y)<140))return 'fishing'
  if(s.zone==='village')return 'mossburrow'
  if(!s.zone)return 'camp'
+ if(s.zone==='glacier'||s.zone==='wreck')return 'icefields'
  return null
 }
 function trackEl(name){
  if(tracks[name])return tracks[name]
  if(typeof Audio==='undefined')return null
- let a=new Audio('music/'+name+'.ogg');a.loop=true;a.preload='auto';a.volume=0;a.failed=false
+ let a=new Audio('music/'+name+'.ogg');a.loop=false;a.preload='auto';a.volume=0;a.failed=false
  a.addEventListener?.('error',()=>{a.failed=true})
+ a.addEventListener?.('ended',()=>{a.currentTime=loopAt[name]||0;if(a.volume>0)a.play?.().catch(()=>{})})
  return tracks[name]=a
 }
 function musicPlaying(){return Object.values(tracks).some(a=>!a.failed&&!a.paused&&a.volume>.02)}
 function musicTick(d){
  if(!audio)return
- let want=pref.music===false?null:trackFor(),top=(pref.vol??.7)*.6
+ let want=pref.music===false?null:trackFor(),top=(pref.vol??.7)*(pref.mvol??1)*.6
  trackNow=want
  if(want){let a=trackEl(want);if(a&&!a.failed&&a.paused)a.play?.().catch(()=>{})}
  for(let [name,a] of Object.entries(tracks)){
   if(a.failed)continue
+  if(!a.paused&&a.currentTime>(trackLen[name]||a.duration||1e9)-.05)a.currentTime=loopAt[name]||0
   let goal=name===want?top:0,step=top/musicFade*d
   a.volume=Math.max(0,Math.min(1,a.volume+(goal>a.volume?Math.min(step,goal-a.volume):-Math.min(step,a.volume-goal))))
   if(goal===0&&a.volume<=0&&!a.paused)a.pause()

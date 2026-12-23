@@ -102,7 +102,7 @@ function machinesMorning(d,news){
 function machineBlock(x,y){return !s.zone&&Object.values(s.mach||{}).some(m=>Math.hypot((x-m.x)/16,(y-m.y+6)/9)<1)}
 
 // ---------- ice fishing (Glimmer Glacier; the ice grazer gives you the bone rod)
-const holeNode=zoneNode('glacier','Hole',18,15,{label:'Ice-fishing hole',show:()=>true,draw:(x,y)=>{spotArt('hole',x,y,.8);if(fishing){let bob=fishing.bite?Math.sin(tm*30)*2:Math.sin(tm*3);D(x-2,y-14+bob,4,4,fishing.bite?'#ff5a7a':'#ffffff')}},act:()=>fish()})
+const holeNode=zoneNode('glacier','Hole',18,15,{label:'Ice-fishing hole',show:()=>true,draw:(x,y)=>{spotArt('hole',x,y,.8);if(fishing){let bob=fishing.reel?2+Math.sin(tm*22):fishing.bite?Math.sin(tm*30)*2:Math.sin(tm*3);g.save();g.globalAlpha=.7;D(x,y-8,1,4,'#dcecfa');hookArt(x,y-4);g.restore();bobberArt(x,y-12+bob,fishing.bite||fishing.reel)}},act:()=>fish()})
 // Cast with E, wait for the bite, press E again to hook it. Then the reel dial: a needle sweeps around a ring with
 // green sweet spots. Tap E (Space, a click or the controller's A) as it passes over one to pull the fish closer.
 // A miss strains the line; the small gold critical zone in a spot either stuns the fish or brings up bonus treasure.
@@ -233,13 +233,27 @@ function fishPose(x,y,n){
  let k=56/362,cw=a.width/fishFrames.length,by=-51,[ph,tx,ty]=fishFrames[n]
  g.drawImage(a,n*cw,0,cw,a.height,-28,by,cw*k,a.height*k)
  // the line: from the rod tip to the bobber in the hole, or to the fish being pulled out
- let lx=-28+tx*k,ly=by+ty*k,hx=(holeNode.x-x)*face,hy=holeNode.y-y-14
+ let lx=-28+tx*k,ly=by+ty*k,hx=(holeNode.x-x)*face,hy=holeNode.y-y-18
  g.strokeStyle='#dcecfa';g.lineWidth=.7;g.beginPath();g.moveTo(lx,ly)
  if(ph==='land'||fishLand&&n===0){
   let u=Math.min(1,(tm-fishLand.t)/1.3),fx=lx+(hx-lx)*(1-u)+6*u,fy=ly+(hy-ly)*(1-u)+11*u+Math.sin(tm*9)*2*u
-  g.quadraticCurveTo((lx+fx)/2+4,(ly+fy)/2-6*(1-u),fx,fy);g.stroke()
+  let bx=fx+(lx-fx)*.2,bY=fy+(ly-fy)*.2
+  g.quadraticCurveTo((lx+bx)/2+4,(ly+bY)/2-6*(1-u),bx,bY);g.lineTo(fx,fy);g.stroke();bobberArt(bx,bY+3,false);hookArt(fx,fy-2)
   let i=goodsIcons[fishLand.k];if(A.goods?.width){g.save();g.translate(fx,fy+5);g.rotate(1.2+Math.sin(tm*14)*.3);g.drawImage(A.goods,i*48,0,48,48,-7,-7,14,14);g.restore()}
  }else if(n>=6){let sag=ph==='reel'?0:8;g.quadraticCurveTo((lx+hx)/2,Math.max(ly,hy)+sag,hx,hy);g.stroke()}
- else if(n===0){g.lineTo(lx,ly+12);g.stroke();D(lx-1,ly+7,2,2,'#ff7a5a')}
+ else if(n===0){let sw=Math.sin(tm*2.2)*1.2;g.lineTo(lx+sw*.5,ly+5);g.stroke();bobberArt(lx+sw*.5,ly+8,false);D(lx+sw,ly+12,1,3,'#dcecfa');hookArt(lx+sw,ly+15)}
  return true
+}
+
+// The float and hook on the end of the line: a red-and-white bobber with a little antenna, and a silver J hook.
+function bobberArt(x,y,dip){
+ let r=3.4;D(x-.5,y-r-3,1,3,'#f4f1e6')
+ g.fillStyle='#172541';g.beginPath();g.arc(x,y,r+1,0,7);g.fill()
+ g.fillStyle='#f4f1e6';g.beginPath();g.arc(x,y,r,0,Math.PI);g.fill()
+ g.fillStyle=dip?'#ff3d6a':'#e8453c';g.beginPath();g.arc(x,y,r,Math.PI,7);g.fill()
+ g.fillStyle='#172541';g.fillRect(x-r,y-.4,r*2,.8)
+ g.fillStyle='#ffc2ac';g.beginPath();g.arc(x-1.2,y-1.4,.9,0,7);g.fill()
+}
+function hookArt(x,y){
+ let s='#d6e0ee',d='#6b7690';D(x-1,y-1,3,1,d);D(x,y,1,5,s);D(x+1,y+1,1,4,d);D(x-2,y+5,3,1,s);D(x-1,y+6,1,1,d);D(x-3,y+3,1,2,s);D(x-2,y+3,1,1,s)
 }

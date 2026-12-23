@@ -24,8 +24,8 @@ drawHeld(x,y,false)
 // The scarf flutters while you walk: drawn in thin bands that ripple sideways, more toward its tail (the lower bands).
 function scarfStrips(sc,sx,sy,sw,sh,dx,dy){
  let k=56/362,top=120,bot=262
- if(!moving){g.drawImage(sc,sx,sy+top,sw,bot-top,dx,dy+top*k,56,(bot-top)*k);return}
- for(let y=top;y<bot;y+=8){let t=(y-top)/(bot-top),ox=Math.sin(tm*11-y*.09)*(.4+t*1.4)-(side?.6:0)*t;g.drawImage(sc,sx,sy+y,sw,8,dx+ox,dy+y*k,56,8*k)}
+// Standing still it sways gently instead: a slow drift with a breath of wind, swinging most at the tail.
+ for(let y=top;y<bot;y+=8){let t=(y-top)/(bot-top),ox=moving?Math.sin(tm*11-y*.09)*(.4+t*1.4)-(side?.6:0)*t:(Math.sin(tm*1.6-y*.035)*.55+Math.sin(tm*2.7+1)*.2)*t*t*2.2;g.drawImage(sc,sx,sy+y,sw,8,dx+ox,dy+y*k,56,8*k)}
 }
 // Stamina (s.sta, 0-100): running and attacks spend it; it refills after a short rest, slower when hungry.
 // Run dry and you can't run again until it is back to 30.
