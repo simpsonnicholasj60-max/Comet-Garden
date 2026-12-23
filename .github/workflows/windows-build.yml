@@ -62,9 +62,13 @@ jobs:
           npm install --no-audit --no-fund
           npm run dist:win
 
+      # A copy for the run page only; the playtest release below is what players download.
+      # If the account's artifact storage is full, carry on and still publish the release.
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Comet-Garden-Windows
+          retention-days: 3
           if-no-files-found: error
           path: |
             desktop/dist/Comet-Garden-Playtest.exe
