@@ -51,6 +51,8 @@ jobs:
         run: |
           mkdir -p desktop/game
           cp Comet-Garden-Journey.html desktop/game/index.html
+          mkdir -p desktop/game/music
+          cp assets/music/*.ogg desktop/game/music/
 
       - name: Package Windows .exe
         working-directory: desktop

@@ -4,7 +4,8 @@
 let audio=null,sfxBus=null,musicBus=null,ambBus=null,windGain=null,windFilter=null,humGain=null,nextNote=0,noiseBuf=null,stepSide=0
 function soundOn(){return pref.sound!==false}
 function startAudio(){
- if(audio||typeof AudioContext==='undefined')return
+ if(audio){if(audio.state==='suspended')audio.resume?.();return}
+ if(typeof AudioContext==='undefined')return
  try{audio=new AudioContext()}catch{return}
  let master=audio.createGain();master.gain.value=1;master.connect(audio.destination)
  sfxBus=audio.createGain();sfxBus.connect(master)
@@ -73,7 +74,8 @@ function soundTick(){
  windGain.gain.setTargetAtTime(out?(st?.16:.045):0,t,.6)
  windFilter.frequency.setTargetAtTime((st?900:380)+Math.sin(t*.37)*140+Math.sin(t*.11)*90,t,.4)
  humGain.gain.setTargetAtTime(s.inside?.012:0,t,.8)
- if(pref.music===false||t<nextNote)return
+ let now=performance.now();musicTick(Math.min(.1,(now-(soundTick.at||now))/1000));soundTick.at=now
+ if(pref.music===false||t<nextNote||musicPlaying())return
  let night=nightLevel()>.3,scale=night?[220,261.6,293.7,329.6,392,440]:[261.6,293.7,329.6,392,440,523.3]
  let f=scale[Math.floor(Math.random()*scale.length)]
  tone('triangle',f,f,2.8,.05,0,musicBus);if(Math.random()<.4)tone('sine',f*1.5,f*1.5,2.4,.03,.35,musicBus)
@@ -82,4 +84,43 @@ function soundTick(){
 if(typeof addEventListener==='function'){
  addEventListener('keydown',startAudio,true);addEventListener('pointerdown',startAudio,true)
  addEventListener('pointerdown',e=>{if(e.target?.closest?.('button,[role=button]'))sfx('click')},true)
+}
+
+// ---------- soundtrack: Nick's loops (assets/music, shipped beside the game as music/<name>.ogg).
+// Each place has a track; moving between places crossfades over about 2.5 seconds. Where no track is set
+// (the glacier and the wreck), the music fades out and the soft generated notes come back.
+const musicFade=2.5
+let tracks={},trackNow=null
+function trackFor(){
+ if(activeSlot<0||reel>=0||view==='starmap'&&!panel.hidden)return 'title'
+ if(launch)return null
+ if(s.inside==='greenhouse')return 'greenhouse'
+ if(s.inside==='lab')return 'lab'
+ if(s.inside)return dayFrac()<.5?'morning':'rest'
+ if(s.zone==='cave')return 'caves'
+ if(storm())return 'blizzard'
+ if(s.zone==='glacier'&&(fishing||Math.hypot(s.x-holeNode.x,s.y-holeNode.y)<140))return 'fishing'
+ if(s.zone==='village')return 'mossburrow'
+ if(!s.zone)return 'camp'
+ return null
+}
+function trackEl(name){
+ if(tracks[name])return tracks[name]
+ if(typeof Audio==='undefined')return null
+ let a=new Audio('music/'+name+'.ogg');a.loop=true;a.preload='auto';a.volume=0;a.failed=false
+ a.addEventListener?.('error',()=>{a.failed=true})
+ return tracks[name]=a
+}
+function musicPlaying(){return Object.values(tracks).some(a=>!a.failed&&!a.paused&&a.volume>.02)}
+function musicTick(d){
+ if(!audio)return
+ let want=pref.music===false?null:trackFor(),top=(pref.vol??.7)*.6
+ trackNow=want
+ if(want){let a=trackEl(want);if(a&&!a.failed&&a.paused)a.play?.().catch(()=>{})}
+ for(let [name,a] of Object.entries(tracks)){
+  if(a.failed)continue
+  let goal=name===want?top:0,step=top/musicFade*d
+  a.volume=Math.max(0,Math.min(1,a.volume+(goal>a.volume?Math.min(step,goal-a.volume):-Math.min(step,a.volume-goal))))
+  if(goal===0&&a.volume<=0&&!a.paused)a.pause()
+ }
 }

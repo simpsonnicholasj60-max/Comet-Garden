@@ -182,6 +182,10 @@ let raw=storeSlot(2,null,legacy);activate(2,legacy,raw,false);check(!teaching()&
  let pressed=0;openBox('Pad test','',[['One',()=>{pressed=1}]]);let btn=[{pressed:false,value:0}];let gp={connected:true,axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))}
  navigator.getGamepads=()=>[gp];padTick(.016);gp.buttons[0].pressed=true;padTick(.016);check(pressed===1,'pad A');gp.buttons[0].pressed=false;padTick(.016);closeView()
  gp.axes[0]=1;padTick(.016);check(keys.d,'pad move');gp.axes[0]=0;padTick(.016);check(!keys.d,'pad stop');navigator.getGamepads=()=>[]
+ {let k={zone:s.zone,inside:s.inside,x:s.x,y:s.y,wx:s.wx,clock:s.clock},want=(o,n)=>{Object.assign(s,o);check(trackFor()===n,'track '+n+' got '+trackFor())}
+  want({inside:false,zone:undefined,wx:null},'camp');want({zone:'village'},'mossburrow');want({zone:'cave'},'caves');want({zone:undefined,inside:'greenhouse'},'greenhouse');want({inside:'lab'},'lab')
+  want({zone:'glacier',inside:false,x:holeNode.x,y:holeNode.y},'fishing');want({zone:'wreck'},null)
+  Object.assign(s,k);let a=activeSlot;activeSlot=-1;check(trackFor()==='title','track title');activeSlot=a;logs.push('music')}
  draw();report('PASS '+logs.join(' '))
  }catch(e){report(logs.join(' ')+' ERROR '+e.stack)}
 },200)
