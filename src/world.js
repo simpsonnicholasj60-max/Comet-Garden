@@ -31,9 +31,9 @@ lamps=[[530,367],[858,367],[406,455],[784,525],[585,594],[1000,600]]
 function landscape(){
 if(s.zone)return zoneLandscape()
 g.drawImage(A.terrain,0,0,1280,896)
-for(let [x,y] of (teaching()?[]:lamps)){oval(x,y+19,7,3,'#40518077');D(x-2,y,4,20,N);D(x-5,y-7,10,13,N);D(x-3,y-5,6,9,'#ffb543');D(x-2,y-4,4,7,W);D(x-5,y-8,10,2,'#f9fcff')}
+for(let [x,y] of (teaching()?[]:lamps)){if(['hab','green','lab'].some(k=>buildingBuilt(k)&&inRect(x,y+18,bldgBox(place(k)))))continue;oval(x,y+19,7,3,'#40518077');D(x-2,y,4,20,N);D(x-5,y-7,10,13,N);D(x-3,y-5,6,9,'#ffb543');D(x-2,y-4,4,7,W);D(x-5,y-8,10,2,'#f9fcff')}
 drawHopper()
 for(let k of ['hab','green'])if(buildingBuilt(k))drawBuilding(k)
 if(!teaching())for(let o of nodes)if(o.k==='Trail'&&!o.z)trailSign(o)
-if(buildingBuilt('hab'))label(place('hab')[0]-3,place('hab')[1]-19,'HAB · O₂');if(buildingBuilt('green'))label(place('green')[0]+20,place('green')[1]-165,'GREENHOUSE');label(440,381,s.won?'HOPPER · ONLINE':hopDone()<1?'DAMAGED HOPPER':'HOPPER · '+hopDone()+' / '+hopSteps.length)
+if(buildingBuilt('hab'))label(place('hab')[0],place('hab')[1]+20,'HAB · O₂');if(buildingBuilt('green'))label(place('green')[0],place('green')[1]+20,'GREENHOUSE');label(440,381,s.won?'HOPPER · ONLINE':hopDone()<1?'DAMAGED HOPPER':'HOPPER · '+hopDone()+' / '+hopSteps.length)
 }

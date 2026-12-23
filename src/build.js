@@ -1,15 +1,21 @@
 // Free building placement at camp (the Hopper's map). s.place holds the door point of each building; the art,
 // the walls, the door you press E at and the exit spot all follow it. Press B to place a building you can afford
 // (or move one you've built); a ghost follows the mouse, or stands just north of you, and turns red where it won't fit.
-const placeDefaults={hab:[624,368],green:[720,368],lab:[912,560]}
-const placeInfo={hab:['Habitat',0,151,[-28,-10],[-93,-106,34,-30]],green:['Greenhouse',1,171,[20,-11],[-56,-138,99,-34]],lab:['Laboratory',-1,100,[0,0],[-50,-86,50,-8]]}
+const placeDefaults={hab:[600,372],green:[792,372],lab:[912,580]}
+// Nick's building art (assets/bldg.png, 512x480 cells: habitat, greenhouse, lab), all drawn bldgW wide. The door point
+// (s.place) is the foot of the front steps; bldgDoor is that spot in the art's cell.
+const bldgW=168,bldgK=bldgW/512,bldgDoor=[283,452]
+const placeInfo={hab:['Habitat',0,bldgW,[0,0],[-80,-50,60,-14]],green:['Greenhouse',1,bldgW,[0,0],[-80,-50,60,-14]],lab:['Laboratory',2,bldgW,[0,0],[-80,-50,60,-14]]}
+// The art's whole box in the world (for drawing in front of the explorer).
+function bldgBox(at){let x=at[0]-bldgDoor[0]*bldgK,y=at[1]-bldgDoor[1]*bldgK;return [x,y,x+bldgW,y+480*bldgK]}
+function bldgArt(i,at){let [x,y]=bldgBox(at);oval(at[0]-12,at[1]-10,bldgW*.43,13,'#33407166');g.drawImage(A.bldg,i*512,0,512,480,x,y,bldgW,480*bldgK)}
 function place(k){s.place??={};return s.place[k]||placeDefaults[k]}
 function applyPlaces(){
  ;[[nodes[0],'hab'],[nodes[2],'green'],[labNode,'lab']].forEach(([o,k])=>{let [x,y]=place(k);o.x=x;o.y=y})
 }
 function buildingBuilt(k){return k==='hab'?shelterReady():k==='green'?!teaching():k==='shop'?false:!!s.lab}
 // Where you stand after leaving a building: just south of its door.
-function exitSpot(k,at=place(k)){return [at[0],at[1]+(k==='lab'?12:28)]}
+function exitSpot(k,at=place(k)){return [at[0],at[1]+12]}
 // Walls kept close to each building's art: [left, top, right, bottom] in world pixels.
 function buildingRect(k,at=place(k)){let r=placeInfo[k][4];return [at[0]+r[0],at[1]+r[1],at[0]+r[2],at[1]+r[3]]}
 function campWalls(){
@@ -21,10 +27,9 @@ function inRect(x,y,[l,t,r,b]){return x>l&&x<r&&y>t&&y<b}
 function buried(o){return ['Ice','Scrap','Crystal'].includes(o.k)&&(!o.z&&campWalls().some(q=>inRect(o.x,o.y,[q[0]-6,q[1]-6,q[2]+6,q[3]+6]))||underStructure(o.x,o.y))}
 function wallBlock(x,y){return campWalls().some(q=>inRect(x,y,q))}
 function drawBuilding(k,at=place(k),ghost=null){
- let [name,i,w,[ox,oy]]=placeInfo[k],x=at[0]+ox,y=at[1]+oy
+ let i=placeInfo[k][1]
  if(ghost!==null){g.globalAlpha=.6}
- if(k==='lab'){let keep=s.lab;s.lab=true;drawLab(at[0],at[1]);s.lab=keep}
- else{oval(x,y-18,w*.41,11,'#33407166');sprite('props',i,x,y,w,w)}
+ bldgArt(i,at)
  g.globalAlpha=1
  if(ghost!==null){let [l,t,r,b]=buildingRect(k,at);g.strokeStyle=ghost?'#7dffb0':'#ff5d6c';g.lineWidth=2;g.setLineDash?.([5,4]);g.strokeRect(l,t,r-l,b-t);g.setLineDash?.([]);D(at[0]-3,at[1]-3,6,6,ghost?'#7dffb0':'#ff5d6c')}
 }

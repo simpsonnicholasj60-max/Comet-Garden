@@ -185,25 +185,7 @@ function habLed(x,y,w){
 }
 function drawLab(x,y){
  if(!s.lab)return drawSite(x,y-14,'Lab site')
- oval(x,y-8,55,9,'#33407166')
- g.save();g.translate(x,y)
- // Snow-covered pressure hull below the observatory. Mask out the habitat's solar array.
- g.beginPath();g.moveTo(-56,0);g.lineTo(-56,-52);g.lineTo(-40,-63);g.lineTo(42,-63);g.lineTo(56,-52);g.lineTo(56,0);g.closePath();g.clip()
- g.drawImage(A.props,22,12,464,454,-54,-103,108,103)
- g.restore()
- enamel(x-40,y-65,80,12,6,'#d0b4ab')
- enamel(x-34,y-69,68,11,5,'#df7329')
- g.save();g.beginPath();g.ellipse(x,y-65,30,23,0,Math.PI,2*Math.PI);g.closePath()
- g.strokeStyle='#2b1937';g.lineWidth=5;g.stroke();g.clip()
- g.drawImage(A.home,690,54,530,191,x-33,y-89,66,25)
- portGlow(x-10,y-77,22,'#48fcffa0')
- for(let w of [12,28]){
-  g.beginPath();g.ellipse(x,y-65,w,22,0,Math.PI,2*Math.PI)
-  g.strokeStyle='#48364f';g.lineWidth=3;g.stroke();g.strokeStyle='#f8dfce';g.lineWidth=1;g.stroke()
- }
- g.restore()
- enamel(x-32,y-66,64,6,3,'#ba581c');habLed(x-9,y-65,18)
- label(x,y-95,'LAB')
+ bldgArt(2,[x,y]);label(x,y+20,'LAB')
 }
 function labStations(){
  oval(112,204,74,6,'#1e1a3055')
