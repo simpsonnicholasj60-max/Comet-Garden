@@ -1,24 +1,32 @@
 // Enterable greenhouse. Farming happens on the raised beds in here, styled after the Farming panel art.
 // Plot keys reuse the ids of the old outdoor beds (2-7, 30-33) so existing crops carry over, plus 40 and 41.
-const ghIds=[2,3,4,5,6,7,30,31,32,33,40,41],ghRows=[140,186,232,278],ghBedX=70,ghBedW=310,ghBedH=26,ghDoor=[505,314]
+const ghIds=[2,3,4,5,6,7,30,31,32,33,40,41],ghDoor=[300,312]
+// Nick's greenhouse (2026-12-24): long window room, half wall, glass dome; four beds in two columns of two.
+// Art from tools/greenhouse_art.py: gh_room (the room, every bed spot marked), gh_beds (each bed built and empty,
+// sx/sw/sh in the sheet at 2x, x/y its world corner), gh_crops (sprout, then each crop young and ripe).
+// Bed order is the order they are built: back left, back right, front left, front right.
+const ghBeds=[{sx:0,sw:461,sh:117,x:38,y:167.6},{sx:465,sw:461,sh:117,x:331.6,y:167.6},{sx:930,sw:483,sh:125,x:25.1,y:231.1},{sx:1417,sw:483,sh:124,x:333.4,y:231.1}]
+for(let b of ghBeds){let w=b.sw/2;Object.assign(b,{w,l:b.x+w*.095,r:b.x+w*.915,soil:b.y+b.sh/2*(b.y<200?.45:.47),top:b.y+12,bottom:b.y+b.sh/2-6})}
+const ghCropArt=[[0,25,22],[29,47,42],[80,90,77],[174,41,52],[219,72,97],[295,47,52],[346,78,90],[428,47,51],[479,89,84],[572,53,52],[629,96,82]],ghCropIx={Berry:1,Emberpod:3,Glowcap:5,Snowroot:7,Starmelon:9}
 const ghTools=[['Watering can',79],['Hoe',165],['Shears',243],['Seeds',322],['Berries',401],['Lantern',480]]
-let ghArt=null,ghSplash=null,ghMark=null,ghMarkUntil=0
+let ghSplash=null,ghMark=null,ghMarkUntil=0
 // A new greenhouse has one row of grow soil; the workbench's Greenhouse, Botanical dome and Autonomous hydroponics
 // upgrades each add a row. A row that already holds a crop (older saves) stays open.
 function ghRowCount(){let n=1+!!s.up?.green+!!s.up?.dome+!!s.up?.hydro;for(let i=0;i<ghIds.length;i++)if(s.plots?.[ghIds[i]]!==undefined)n=Math.max(n,Math.floor(i/3)+1);return Math.min(4,n)}
-function ghPlots(){let rows=ghRowCount();return ghIds.map((id,n)=>{let row=Math.floor(n/3),j=n%3,w=(ghBedW-8)/3,y=ghRows[row];return {id,n,row,x:ghBedX+4+(j+.5)*w,w,top:y,bottom:y+ghBedH}}).filter(p=>p.row<rows)}
+function ghPlots(){let rows=ghRowCount();return ghIds.map((id,n)=>{let row=Math.floor(n/3),j=n%3,b=ghBeds[row],w=(b.r-b.l)/3;return {id,n,row,x:b.l+(j+.5)*w,w,top:b.top,bottom:b.bottom}}).filter(p=>p.row<rows)}
+// Walls kept to the art: beds, the grow console, the tank's bowl and the tank, the front corner ferns.
 function ghObstacles(){
- return [...ghRows.slice(0,ghRowCount()).map(y=>[ghBedX-9,ghBedX+ghBedW+9,y+4,y+ghBedH+2]),[518,572,150,194],[516,580,240,272],[8,46,182,204],[8,46,272,294]]
+ return [...ghBeds.slice(0,ghRowCount()).map(b=>[b.x+6,b.x+b.w-6,b.top,b.bottom]),[172,241,0,162],[232,258,0,180],[268,331,0,177],[0,50,266,320],[549,600,266,320]]
 }
 function greenStand(x,y){
- return x>=16&&x<=584&&y>=124&&y<=326&&!ghObstacles().some(([l,r,t,b])=>x>l-3&&x<r+3&&y>t-3&&y<b+3)
+ return x>=20&&x<=580&&y>=153&&y<=314&&!ghObstacles().some(([l,r,t,b])=>x>l-3&&x<r+3&&y>t-3&&y<b+3)
 }
 function ghGap(x,y,l,r,t,b){return Math.hypot(Math.max(l-x,x-r,0),Math.max(t-y,y-b,0))}
 function greenTarget(){
  let x=s.x,y=s.y
- if(y>=306&&Math.abs(x-ghDoor[0])<38)return 'Exit'
- if(ghGap(x,y,516,574,140,194)<18)return 'Tank'
- if(ghGap(x,y,514,582,232,272)<18)return 'Console'
+ if(y>=302&&Math.abs(x-ghDoor[0])<42)return 'Exit'
+ if(ghGap(x,y,268,331,150,177)<16)return 'Tank'
+ if(ghGap(x,y,172,241,150,162)<16)return 'Console'
  let best=22,hit=null
  for(let p of ghPlots()){
  let d=ghGap(x,y,p.x-p.w/2,p.x+p.w/2,p.top,p.bottom)
@@ -101,42 +109,6 @@ function greenScan(){
  say(next?'P.I.P. • Everything is growing. Next harvest in '+Math.ceil(next-s.t)+'s.':'P.I.P. • No seeds left. Harvest beds to collect more.')
 }
 
-// Static layers: steel and glass frame, tiled floor and back planters. Drawn once.
-function ghPrepare(){
- ghArt=document.createElement('canvas');ghArt.width=1200;ghArt.height=680
- let keep=g;g=ghArt.getContext('2d');g.scale(2,2)
- let rnd=((n)=>()=>((n=n*16807%2147483647)/2147483647))(7)
- // glass tint and reflections
- D(0,0,600,118,'rgba(160,220,255,.10)')
- for(let i=0;i<7;i++)poly('rgba(255,255,255,.06)',40+i*90,0,62+i*90,0,22+i*90,118,0+i*90,118)
- // arched roof ribs between the mullions
- g.lineWidth=5;g.strokeStyle='#2a3049'
- for(let x=0;x<600;x+=100){g.beginPath();g.moveTo(x,52);g.quadraticCurveTo(x+50,-8,x+100,52);g.stroke()}
- g.lineWidth=2;g.strokeStyle='#7b86a6'
- for(let x=0;x<600;x+=100){g.beginPath();g.moveTo(x+2,50);g.quadraticCurveTo(x+50,-6,x+98,50);g.stroke()}
- D(0,0,600,5,'#262c44');D(0,5,600,1,'#6f7a99')
- for(let x=0;x<=600;x+=50){let w=x%100?3:6;D(x-w/2,0,w,118,'#2a3049');D(x-w/2,0,1,118,'#7884a4')}
- D(0,56,600,3,'#2a3049');D(0,56,600,1,'#7884a4')
- // hanging vines from the roof
- for(let v=0;v<16;v++){let x=8+rnd()*584,n=8+rnd()*26;for(let j=0;j<n;j++){D(x+Math.sin(j*.7+v)*2,6+j*2.4,3,3,j%3?'#3f8f3c':'#5cbf4b');if(j%4===1)D(x+(j%8?3:-3),6+j*2.4,3,2,'#78d35a')}}
- // Copy the habitat deck at native scale, moving the door to the greenhouse exit.
- g.save();g.beginPath();g.rect(0,118,600,222);g.clip()
- g.drawImage(A.home,0,0,600,340)
- g.restore()
- const deck=(sx,dx,w)=>g.drawImage(A.home,sx*A.home.width/600,310*A.home.height/340,w*A.home.width/600,30*A.home.height/340,dx,310,w,30)
- deck(36,169,134);deck(36,303,130);g.drawImage(A.home,.28*A.home.width,310*A.home.height/340,.44*A.home.width,30*A.home.height/340,432,310,146,30)
- for(let x of [22,98,493,571])habDetail(x<100?9:14,x-21,77,42,39)
- enamel(429,282,29,18,4,'#8e8580')
- for(let j=0;j<5;j++)D(433+j*5,285,2,11,N)
- g=keep
-}
-function ghSky(){
- let dark=nightLevel()
- g.drawImage(A.home,438,60,803,158,0,0,600,118)
- D(0,0,600,118,'rgba(9,8,67,'+(.38*dark)+')')
- if(storm())D(0,0,600,118,'#cceeff66')
- if(pref.snow)for(let i=0;i<(storm()?150:26);i++)D((i*79+tm*(storm()?111:9))%600,(i*17+tm*(storm()?48:12))%112,storm()?4:1,1,'#e3fbffcc')
-}
 // Keep species silhouettes and growth cues legible at plot scale.
 function cropPlant(row,x,y,stage){
  g.save();g.translate(x,y)
@@ -169,61 +141,23 @@ function cropPlant(row,x,y,stage){
  }
  g.restore()
 }
-// An unbuilt row: bare floor marks where the next bed will go once the workbench upgrade is installed.
+// The next bed spot (its floor markers are in the room art) gets a note once the rest are built.
 function ghEmptyRow(row){
- let y=ghRows[row],x0=ghBedX,w=ghBedW,h=ghBedH
- for(let x=x0;x<x0+w;x+=14)D(x,y+h-6,7,1,'#9aa3b855')
- for(let x=x0;x<x0+w;x+=14)D(x,y+4,7,1,'#9aa3b833')
- D(x0,y+4,1,h-10,'#9aa3b833');D(x0+w-1,y+4,1,h-10,'#9aa3b833')
- if(row===ghRowCount())label(x0+w/2,y+h/2-4,'Workbench upgrade · new bed row')
+ if(row===ghRowCount()){let b=ghBeds[row];label(b.x+b.w/2,b.soil-6,'Workbench upgrade · new bed')}
 }
+function ghCrop(i,x,y,k=1){let [sx,w,h]=ghCropArt[i];g.drawImage(A.gh_crops,sx,0,w,h,x-w/4*k,y-h/2*k+3,w/2*k,h/2*k)}
 function ghBed(row){
- let y=ghRows[row],x0=ghBedX,w=ghBedW,h=ghBedH
- oval(x0+w/2,y+h+1,w*.52,4,'#1e1a3055')
- enamel(x0,y,w,h,5,'#e4c5a3')
+ let b=ghBeds[row]
+ g.drawImage(A.gh_beds,b.sx,0,b.sw,b.sh,b.x,b.y,b.w,b.sh/2)
  for(let p of ghPlots().filter(p=>p.row===row)){
- let v=s.plots[p.id],l=p.x-p.w/2+1
- D(l,y+4,p.w-2,h-10,v>0?'#2c1a13':v===-1?'#6a4429':'#523422')
- for(let a=0;a<9;a++)D(l+4+a*11%(p.w-8),y+6+a*5%11,2,1,v>0?'#4a2f2299':'#3a2216aa')
- if(v===undefined)for(let a=0;a<3;a++)D(l+8,y+8+a*4,p.w-18,1,'#3c2418')
+  let v=s.plots[p.id];if(v===undefined)continue
+  if(v>0){g.fillStyle='rgba(22,10,6,.32)';g.fillRect(p.x-p.w/2+2,b.soil-6,p.w-4,12)}
+  let st=v<0?0:v<=s.t?3:(v-s.t)/growth(p.id)<.45?2:1,i=ghCropIx[cropOf(p.id)]??1
+  for(let k of [-1,1]){let x=p.x+k*p.w*.24,y=b.soil+(k<0?-1:1)
+   if(st<2)ghCrop(0,x,y,st?1.6:1.15);else ghCrop(st===2?i:i+1,x,y)}
+  if(st===3&&Math.sin(tm*5+p.n)>.6)D(p.x+Math.sin(p.n*3)*20,b.soil-34+Math.cos(tm*2+p.n)*3,2,2,W)
  }
- enamel(x0,y+h-7,w,8,3,'#eddbc5');for(let j=0;j<3;j++)habLed(x0+43+j*103,y+h-6,18)
- for(let ex of [x0-8,x0+w-2]){
- enamel(ex,y-3,10,h+5,3,'#e47725');D(ex+3,y+4,4,3,W);D(ex+3,y+h-6,4,3,N)
- }
- if(s.Sprinkler){D(x0+2,y+3,w-4,1,'#50f5ed99');for(let j=0;j<6;j++){let r=(j*.37+tm*.8)%1;D(x0+20+j*52+Math.sin(tm*3+j)*6,y+3-r*14,2,2,'rgba(80,245,237,'+(.6*(1-r))+')')}}
- for(let p of ghPlots().filter(p=>p.row===row)){
- let v=s.plots[p.id];if(v===undefined)continue
- let st=v<0?0:v<=s.t?3:(v-s.t)/growth(p.id)<.45?2:1,row=crops[cropOf(p.id)].row
- for(let k of [-1,1])cropPlant(row,p.x+k*p.w*.24,y+h-7,st)
- if(st===3&&Math.sin(tm*5+p.n)>.6)D(p.x+Math.sin(p.n*3)*20,y-10+Math.cos(tm*2+p.n)*3,2,2,W)
- }
-}
-function ghTank(){
- oval(545,192,31,5,'#1e1a3055')
- enamel(476,168,54,8,3,'#91868c')
- enamel(470,164,13,16,3,'#d36920')
- habDetail(6,514,90,62,105)
- enamel(522,104,46,76,11,'#edd7bc')
- enamel(526,108,38,68,9,'#424258')
- enamel(529,111,32,62,7,'#123e5b')
- enamel(530,121,30,51,6,'#188eaf','#a0ffff')
- portGlow(544,143,20,'#4efaff99')
- D(534,115,3,49,'#dbffff77')
- for(let j=0;j<8;j++)D(551,126+j*6,j%2?4:7,1,W)
- for(let j=0;j<5;j++)oval(537+j*4,168-((tm*.4+j*.2)%1)*44,1,1,T)
- habLed(536,179,18)
-}
-function ghConsole(){
- oval(548,272,34,5,'#1e1a3055')
- habDetail(4,514,238,68,36)
- enamel(523,212,50,35,6,'#d77025')
- g.drawImage(A.furniture,716,86,137,85,525,214,46,31)
- portGlow(548,230,18,'rgba(50,255,220,'+(.19+.08*Math.sin(tm*3))+')')
- habLed(539,245,18)
-}
-function ghPlanter(y){
- habDetail(y===204?9:14,6,y-42,45,44)
+ if(s.Sprinkler)for(let j=0;j<6;j++){let r=(j*.37+tm*.8)%1;D(b.l+10+j*(b.r-b.l-20)/5+Math.sin(tm*3+j)*4,b.soil-4-r*14,2,2,'rgba(80,245,237,'+(.6*(1-r))+')')}
 }
 function ghBubble(p){
  let v=s.plots[p.id],wet=v===undefined?0:v===-1?0:4
@@ -252,10 +186,10 @@ function ghHotbar(target){
 }
 function greenDraw(){
  roomOpen.hidden=true
- if(!ghArt)ghPrepare()
  let night=nightLevel(),target=greenTarget()
- ghSky();g.drawImage(ghArt,0,0,600,340)
- let things=[...ghRows.map((y,r)=>[y+ghBedH,()=>r<ghRowCount()?ghBed(r):ghEmptyRow(r)]),[192,ghTank],[272,ghConsole],[204,()=>ghPlanter(204)],[294,()=>ghPlanter(294)],[s.y,()=>hero(s.x,s.y)]]
+ D(0,0,600,340,'#141a33');g.drawImage(A.gh_room,0,0,600,337.5)
+ for(let r=0;r<4;r++)if(r>=ghRowCount())ghEmptyRow(r)
+ let things=[...ghBeds.map((b,r)=>[b.bottom,()=>{if(r<ghRowCount())ghBed(r)}]),[s.y,()=>hero(s.x,s.y)]]
  things.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]())
  if(ghSplash){
  let p=ghPlots().find(o=>o.id===ghSplash.i),k=(tm-ghSplash.t)/1.1
@@ -263,10 +197,6 @@ function greenDraw(){
  else for(let j=0;j<14;j++){let f=(j/14+k*2)%1,sx=s.x+(s.x<p.x?10:-10),sy=s.y-30;D(sx+(p.x-sx)*f,sy+(p.top+8-sy)*f-Math.sin(f*3.14)*16,2,2,j%2?T:'#b9f7ff')}
  }
  D(0,0,600,340,'rgba(19,18,92,'+night*.22+')')
- for(let x of [150,300,450]){
- D(x-1,0,2,20,'#1d2236');D(x-8,20,16,6,'#2a3049');D(x-6,26,12,4,'#ffcf6a');D(x-3,27,6,2,W)
- let a=g.createRadialGradient(x,30,1,x,30,48+night*20);a.addColorStop(0,'#ffcb5a88');a.addColorStop(1,'#ffcb5a00');D(x-70,-40,140,140,a)
- }
  if(target&&typeof target==='object')ghBubble(target)
  if(ghMark!==null&&tm<ghMarkUntil){let p=ghPlots().find(o=>o.id===ghMark);if(p&&p!==target)label(p.x,p.top-24+Math.sin(tm*4)*2,'▼ '+ghVerb(p))}
  if(target&&typeof target!=='object')label(s.x,s.y-58,'E · '+(target==='Exit'?'Exit to Cryvora':target==='Tank'?'Meltwater tank':target==='Console'?'Grow monitor':ghVerb(target)))
