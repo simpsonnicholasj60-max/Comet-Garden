@@ -1,3 +1,9 @@
+// The demo build: Cryvora only. Held-back content (Deep Hollow 4-5, weekly big jobs) stays in the code for the full game.
+const DEMO=true
+const dayLen=480 // one Cryvora day in seconds (8 minutes). Each day starts at 06:00; night peaks at midnight.
+function dayFrac(){return (s.t%dayLen+dayLen)%dayLen/dayLen}
+function dayNo(){return Math.floor(s.t/dayLen)}
+function nightLevel(){return Math.max(0,Math.cos((dayFrac()-.75)*6.2832))}
 let g=c.getContext('2d'),key='cryvoraTopDown1',keys={},D=(x,y,w,h,a)=>{g.fillStyle=a;g.fillRect(Math.round(x),Math.round(y),w,h)},N='#172541',W='#fff6da',T='#50f5ed',O='#f58939',B='#54669a',R=Math.random
 function oval(x,y,w,h,a){g.fillStyle=a;g.beginPath();g.ellipse(Math.round(x),Math.round(y),w,h,0,0,7);g.fill()}
 function poly(a,...p){g.fillStyle=a;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()}
