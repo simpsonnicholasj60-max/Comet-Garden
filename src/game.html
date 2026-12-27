@@ -331,6 +331,24 @@ section:has(#panel:not([hidden])) #hotbar{display:none}
 .picture .comicpage{display:block;border-radius:0;overflow:hidden}
 .picture .comicpage canvas{display:block;width:100%;height:100%}
 .picture .comicalt{opacity:0;pointer-events:none}
+/* story cutscenes (story.js): letterbox, chapter cards and a dialogue line over the live world */
+#cut{position:absolute;inset:0;z-index:12;background-size:cover;background-position:center;cursor:pointer;user-select:none}#cut[hidden]{display:none}
+#cut .cbar{position:absolute;left:0;right:0;height:10%;background:#03050c;z-index:1;animation:cbar .6s both}#cut .ctop{top:0}#cut .cbot{bottom:0}
+@keyframes cbar{from{height:0}to{height:10%}}
+#cut .cfade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .9s;pointer-events:none;z-index:2}#cut.black .cfade{opacity:1}#cut.flash .cfade{animation:cflash .7s}
+@keyframes cflash{0%{background:#eaffff;opacity:.95}100%{background:#eaffff;opacity:0}}
+#cut .ctitle{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:3;color:#ffe3a3;text-shadow:0 3px 0 #2a1a3a,0 0 24px #6fb8ff88;pointer-events:none}
+#cut .ctitle small{display:block;letter-spacing:.4em;font-size:clamp(11px,1.7vh,18px);color:#9fdcff;margin-bottom:1vh}#cut .ctitle b{font-size:clamp(22px,5.4vh,58px);letter-spacing:.06em}
+#cut .ctitle.pop{animation:cpop 2.6s both}@keyframes cpop{0%{opacity:0;transform:translateY(10px) scale(.98)}18%,78%{opacity:1;transform:none}100%{opacity:0}}
+#cut .cline{position:absolute;left:7%;right:7%;bottom:2.4%;min-height:15%;display:flex;gap:2.2vh;align-items:center;z-index:4;background:linear-gradient(#13254aee,#0b1733f2);border:2px solid #5b7fc4;border-radius:12px;padding:1.6vh 2.6vh 2.2vh;color:#eef4ff;box-shadow:0 0 0 3px #08101fcc,0 8px 30px #0008}
+#cut .cline[hidden]{display:none}#cut .cline img{flex:none;width:11vh;height:11vh;image-rendering:pixelated;border-radius:9px;background:radial-gradient(#2c4a86,#15244a);border:2px solid #7d9ee0;object-fit:contain}#cut .cline img[hidden]{display:none}
+#cut .cline b{display:block;color:#ffd36b;font-size:clamp(11px,1.9vh,20px);margin-bottom:.5vh;letter-spacing:.05em}#cut .cline p{margin:0;font-size:clamp(12px,2.35vh,24px);line-height:1.4;font-weight:normal}
+#cut .cline.narr{background:#050914e6;border-color:#283a66;justify-content:center;text-align:center}#cut .cline.narr p{font-style:italic;color:#dfe8ff}
+#cut .cline.you b{color:#9ff0c0}#cut .cline.tower b{color:#7ff3ff}#cut .cline.tower p{color:#c4f8ff;letter-spacing:.03em}
+#cut .cnext{position:absolute;right:1.6vh;bottom:.7vh;font-size:clamp(10px,1.4vh,15px);color:#9fb6e6;animation:cblink 1.1s infinite}@keyframes cblink{50%{opacity:.25}}
+#cut .cskip{position:absolute;right:2vh;top:2vh;z-index:5;background:#0b1733cc;color:#cfe0ff;border:1px solid #4f6fae;border-radius:7px;padding:.6vh 1.3vh;font:inherit;font-size:clamp(10px,1.4vh,15px);cursor:pointer}
+body.cutscene #hud,body.cutscene #vitbar,body.cutscene #hotbar,body.cutscene #gameBar,body.cutscene #tip,body.cutscene footer,body.cutscene .pinned{visibility:hidden}
+body.cshake #c{animation:cshake .5s}@keyframes cshake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,3px)}}
 </style>
 <main><header><strong>✦ COMET GARDEN</strong><span id=clock></span><span id=vitals></span></header>
 <header><span id=goal></span><span id=bag></span></header>

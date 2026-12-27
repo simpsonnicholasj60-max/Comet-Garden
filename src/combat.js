@@ -9,12 +9,22 @@ function resetFoes(){
  foes=[];foeArea=s.zone||''
  if(s.zone==='village'&&s.raid==='on')for(let j=0;j<(s.raidLeft??4);j++)foes.push(shardback(880+j%2*90,170+Math.floor(j/2)*70))
  if(s.zone==='cave'&&s.deep){foes=deepFoes(s.deep);return}
- if(s.zone==='cave'&&s.hive!=='done'){
- foes.push({kind:'hive',x:hive.x,y:hive.y,hp:150,max:150,spawn:8,hit:0})
- for(let [a,b] of [[14,13],[11,15],[27,13],[30,15],[17,7],[24,7]])foes.push(shardback(a*32+16,b*32+16))
- }
+ if(s.zone!=='cave')return
+ // Shardback Hollow follows the story: empty until the chapter 7 ambush, then roaming shardbacks; from chapter 14 they
+ // circle the comet's heart and do no harm, and once it is out they are calm grey diggers.
+ let home=[[14,13],[11,15],[27,13],[30,15],[17,7],[24,7]]
+ if(s.heartOut||s.hive==='done')home.slice(0,5).forEach(([a,b],j)=>foes.push({...shardback(a*32+16,b*32+16),tame:'calm',a:j}))
+ else if(guideActive()&&s.guide>=stepAt('Return to the Hollow'))for(let j=0;j<6;j++)foes.push({...shardback(hive.x,hive.y),tame:'circle',a:j/6*6.283})
+ else if(s.ambush==='on')ambushSpots.forEach(([a,b])=>foes.push(shardback(Math.max(40,Math.min(1240,s.x+a)),Math.max(60,Math.min(860,s.y+b)))))
+ else if(s.ambush==='done'||!s.storyV)home.forEach(([a,b])=>foes.push(shardback(a*32+16,b*32+16)))
 }
-const alive=()=>foes.filter(f=>f.hp>0)
+const alive=()=>foes.filter(f=>f.hp>0&&!f.tame)
+function tameTick(f,d){
+ let x,y
+ if(f.tame==='circle'){f.a+=d*.35;x=hive.x+Math.cos(f.a)*120;y=hive.y+20+Math.sin(f.a)*46}
+ else{f.a+=d*.2;x=f.hx+Math.cos(f.a*1.3)*40;y=f.hy+Math.sin(f.a)*18}
+ let dx=x-f.x;f.step+=Math.hypot(dx,y-f.y);if(Math.abs(dx)>.2)f.face=dx>0?1:-1;f.x=x;f.y=y
+}
 function foeBlocked(x,y){return blocked(x,y)||Math.hypot((x-hive.x)/56,(y-hive.y)/22)<1&&s.zone==='cave'&&s.hive!=='done'&&!s.deep}
 // Keep the explorer out of the hive's body.
 function foeBlock(x,y){return s.zone==='cave'&&s.hive!=='done'&&!s.deep&&Math.hypot((x-hive.x)/56,(y-hive.y+4)/24)<1}
@@ -24,7 +34,7 @@ function startRaid(){
  openBox('Shardbacks!','A screech rattles down the north trail. Four violet crawlers burst out of the dark, crystal spines clacking, and the little ones dive for their burrows.<br><br>The shell guard thrusts its spear into your gloves. <span class="glyphs">⋔△ ⋔△</span> “Vak! Vak!”<br><br>P.I.P. · “I think it wants us to fight. <b>Space</b> or a <b>left click</b> strikes with the spear, or pick it on your hotbar. Watch your health bar!”',[['Take the spear']])
 }
 function raidOver(){
- s.raid='done';s.quests??={};s.quests.hollow??='on'
+ s.raid='done';if(s.storyV)return say('The last shardback flees up the trail.')
  openBox('The raid is over','The last shardback crumbles into glittering shards. One by one the villagers peek out of their burrows and hum.<br><br>The shell guard taps the spear you’re holding, then points it up the north trail. <span class="glyphs">△⊥△ ⌂⊔</span><br><br>P.I.P. · “They come from a hollow past that trail. Their hive is in there. I’ve marked it on the quest stone · Clear the Hollow.”',[['Into the hollow, then']])
 }
 // What the explorer holds: the selected hotbar item, when it is a tool or weapon. Left click uses it toward the mouse.
@@ -104,6 +114,7 @@ function killFoe(f){
  s.kills=(s.kills||0)+1;if(s.req?.kind==='clear'&&s.req.accepted&&s.zone==='cave'&&s.deep)s.req.kills=(s.req.kills||0)+1
  if(f.kind==='burrow'){s.Crystal++;say('Burrower down · +1 crystal')}else if(f.kind==='spit'){s.Ice+=2;say('Spitter down · +2 ice')}else{s.Shard=(s.Shard||0)+1;say('Shardback down · +1 hive shard')}
  if(s.deep&&!alive().length)deepCleared()
+ if(s.ambush==='on'&&s.zone==='cave'&&!s.deep&&!alive().length)s.ambush='done'
  if(s.zone==='village'&&s.raid==='on'&&(s.raidLeft=Math.max(0,(s.raidLeft??4)-1))===0)raidOver()
  }
 }
@@ -117,6 +128,7 @@ function foeTick(d,calm=false){
  f.hit=Math.max(0,f.hit-d)
  if(f.kx||f.ky){if(f.kind!=='shard'){let x=f.x+f.kx*d,y=f.y+f.ky*d;if(!foeBlocked(x,y)){f.x=x;f.y=y}f.kx*=.82;f.ky*=.82;if(Math.hypot(f.kx,f.ky)<8)f.kx=f.ky=0;continue}}
  if(deepFoeTick(f,d,calm))continue
+ if(f.tame){tameTick(f,d);continue}
  if(f.kind==='hive'){f.spawn-=d;if(f.spawn<=0){f.spawn=9;if(alive().length<5)foes.push(shardback(f.x+(R()-.5)*80,f.y+44))}continue}
  if(f.kx||f.ky){let x=f.x+f.kx*d,y=f.y+f.ky*d;if(!foeBlocked(x,y)){f.x=x;f.y=y}f.kx*=.82;f.ky*=.82;if(Math.hypot(f.kx,f.ky)<8)f.kx=f.ky=0;continue}
  let dx=s.x-f.x,dy=s.y-f.y,l=Math.hypot(dx,dy),chase=l<(s.zone==='village'?400:190)
@@ -155,6 +167,7 @@ function drawFoe(f){
  g.translate(Math.round(f.x),Math.round(f.y)+6);g.scale(p,1/p);g.drawImage(A.foes,168,0,104,96,-52,-96,104,96)
  }else{
  oval(f.x,f.y+1,22,5,'#120e2077')
+ if(f.tame==='calm')g.filter='grayscale(1) brightness(1.1)'
  g.translate(Math.round(f.x),Math.round(f.y)+2);g.scale(f.face,1);g.drawImage(A.foes,(Math.floor(f.step/7)%3)*56,0,56,40,-28,-38,56,40)
  }
  g.restore()

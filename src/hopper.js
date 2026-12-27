@@ -7,19 +7,19 @@ const hopSteps=[
  ['Dig it out','Clear the snow drift and loose debris off the landing legs.',{}],
  ['Patch the hull','Rivet salvaged plates over the three hull breaches.',{Scrap:4},'hull'],
  ['Rebuild the fin','Straighten the torn stabiliser fin and weld a prism-glass brace into it.',{Scrap:3,Prism:1}],
- ['Install the power core','Slot a core into the engine bay, with two power cells to start it. Lights, heat and thrust.',{Core:1,Battery:2}],
- ['Seal the canopy','Fuse crystal glass into the cracked cockpit window, heated in Mossburrow’s restored spring.',{Crystal:2,Ice:1},null,{bur:'spring'}],
- ['Load supplies','Three different meals for the trip, and the star chart piece to plot a route home.',{Chart:1},null,{meals:3}]
+ ['Install the comet’s heart','The old core is cracked right through. The engine needs a power source nobody on Cryvora has found yet.',{},null,{story:'everybody'}],
+ ['Seal the canopy','The cockpit window needs clear crystal glass, shaped in the heat of a warm spring.',{},null,{story:'everybody'}],
+ ['Plot the route home','The comet’s trail is full of shards. Without a chart of a safe way through, we’d be launching blind.',{},null,{story:'everybody'}]
 ]
 function hopDone(){if(s.won)s.hop=hopSteps.length;return s.hop||0}
 const hopMeals=['Stew','Broth','Roast','Tart','Jam']
-function hopExtraOk(x){return !x||(!x.bur||burDone(x.bur))&&(!x.meals||hopMeals.filter(k=>s[k]>0).length>=x.meals)}
+function hopExtraOk(x){return !x||!x.story&&(!x.bur||burDone(x.bur))&&(!x.meals||hopMeals.filter(k=>s[k]>0).length>=x.meals)}
 function hopReady(i){let st=hopSteps[i];return st&&(!st[3]||s.res?.[st[3]])&&Object.entries(st[2]).every(([k,n])=>s[k]>=n)&&hopExtraOk(st[4])}
-function hopNeeds(i){let st=hopSteps[i];return [...(st[3]&&!s.res?.[st[3]]?['research the Hopper hull study at the lab']:[]),...Object.entries(st[2]).filter(([k,n])=>(s[k]||0)<n).map(([k,n])=>k==='Chart'?'the star chart piece (follow the story letters)':(n-(s[k]||0))+' more '+(itemNames[k]||k).toLowerCase()),...(st[4]?.bur&&!burDone(st[4].bur)?['restore Mossburrow’s spring basin']:[]),...(st[4]?.meals&&hopMeals.filter(k=>s[k]>0).length<st[4].meals?[st[4].meals+' different meals from the galley (stew, broth, roast, tart, jam)']:[])].join(', ')}
+function hopNeeds(i){let st=hopSteps[i];return [...(st[3]&&!s.res?.[st[3]]?['research the Hopper hull study at the lab']:[]),...Object.entries(st[2]).filter(([k,n])=>(s[k]||0)<n).map(([k,n])=>k==='Chart'?'the star chart piece (follow the story letters)':(n-(s[k]||0))+' more '+(itemNames[k]||k).toLowerCase()),...(st[4]?.story?['the story to go on (follow the objective at the top right)']:[]),...(st[4]?.bur&&!burDone(st[4].bur)?['restore Mossburrow’s spring basin']:[]),...(st[4]?.meals&&hopMeals.filter(k=>s[k]>0).length<st[4].meals?[st[4].meals+' different meals from the galley (stew, broth, roast, tart, jam)']:[])].join(', ')}
 function hopperMenu(){
  let n=hopDone()
  if(s.won)return openBox('✦  Hopper','Fuelled, sealed and ready. P.I.P. is already strapped in.',[['Launch',launchOrFarewell],['Not yet']])
- let list=hopSteps.map(([name,,cost,res,x],i)=>'<div class="hopstep '+(i<n?'done':i===n?'next':'')+'">'+(i<n?'✓ ':i===n?'▸ ':'· ')+name+(i>=n?' <small>'+[...(res?['hull study']:[]),...Object.entries(cost).map(([k,v])=>k==='Chart'?'star chart piece':v+' '+(itemNames[k]||k).toLowerCase()),...(x?.bur?['spring basin restored']:[]),...(x?.meals?[x.meals+' different meals']:[])].join(' + ')+'</small>':'')+'</div>').join('')
+ let list=hopSteps.map(([name,,cost,res,x],i)=>'<div class="hopstep '+(i<n?'done':i===n?'next':'')+'">'+(i<n?'✓ ':i===n?'▸ ':'· ')+name+(i>=n?' <small>'+[...(res?['hull study']:[]),...Object.entries(cost).map(([k,v])=>k==='Chart'?'star chart piece':v+' '+(itemNames[k]||k).toLowerCase()),...(x?.story?['comes with the story']:[]),...(x?.bur?['spring basin restored']:[]),...(x?.meals?[x.meals+' different meals']:[])].join(' + ')+'</small>':'')+'</div>').join('')
  let st=hopSteps[n],ok=hopReady(n)
  openBox('Hopper repairs · '+n+' / '+hopSteps.length,list+'<br>'+st[1]+(ok?'':'<br><span class="need">Still needed · '+hopNeeds(n)+'</span>'),[...(ok?[[st[0],()=>repairHopper(n)]]:[]),['Back']])
 }
@@ -33,10 +33,7 @@ function repairHopper(i){
 }
 // The tutorial stop at the Hopper: P.I.P. explains it, and digging it out is the first repair.
 function inspectHopper(){
- openBox('The Hopper','PIP · “Our little Hopper made it down! Well… most of it. Three hull breaches, a torn fin, a cracked canopy and no power core.”<br><br>“It’s our ride off Cryvora. We’ll fix it piece by piece. First, let’s dig it out, then build a shelter right here beside it.”',[['Dig it out',()=>{
-  s.hop=Math.max(1,s.hop||0);hopFx=tm;hopArt={};s.lesson='habitat';save()
-  say('PIP · Hopper dug out. Gather scrap and crystals, then press B to choose where the habitat goes.')
- }],['Back']])
+ playCut('hopper',()=>{s.hop=Math.max(1,s.hop||0);hopFx=tm;hopArt={};s.lesson='habitat';save();say('PIP · Hopper dug out. Gather scrap and crystals, then press B to choose where the habitat goes.')})
 }
 let hopArt={},hopFx=-9
 // Damage painted over the 512x512 sprite cell. Holes, fin, canopy, power and snow each go away with their repair step.
@@ -93,7 +90,9 @@ function drawHopper(){
  // sparks from the breaches, smoke until the core is in, engine glow after
  if(n<2)hopHoles.forEach(([p,q],j)=>{if(Math.sin(tm*9+j*2.3)>.55){let [sx,sy]=at(p,q);for(let m=0;m<3;m++)D(sx+Math.sin(tm*31+m*5)*5,sy+Math.cos(tm*23+m)*4,1.5,1.5,m%2?'#ffd36b':'#fff6da')}})
  if(n<4)for(let m=0;m<5;m++){let r=(tm*.35+m/5)%1,[sx,sy]=at(338,262);oval(sx+Math.sin(tm+m)*4+r*14,sy-r*46,3+r*7,3+r*6,'rgba(70,72,90,'+(.5*(1-r))+')')}
- else{let [sx,sy]=at(271,378);oval(sx,sy,9+Math.sin(tm*4)*1.5,3,'rgba(255,190,90,.55)')}
+ else{let [sx,sy]=at(271,378);oval(sx,sy,9+Math.sin(tm*4)*1.5,3,'rgba(120,210,255,.6)')}
+ // the comet splinter in the hull, until it goes to the lab bench (chapter 9)
+ if(n>=1&&!s.splinterOut&&!s.won){let [sx,sy]=at(226,318),f=.55+Math.sin(tm*3)*.3;oval(sx,sy,7,7,'rgba(110,200,255,'+f*.45+')');poly('#bdf3ff',sx-2,sy+3,sx+2,sy+3,sx+1,sy-6);D(sx-1,sy-2,1,1,'#ffffff')}
  if(tm-hopFx<1.2){let r=(tm-hopFx)/1.2;g.strokeStyle='rgba(255,230,140,'+(1-r)+')';g.lineWidth=2;g.beginPath();g.ellipse(hx,hy-w*.45,w*.3+r*40,w*.42+r*40,0,0,7);g.stroke()}
 }
 // Walls of the Hopper body, fins and legs, kept close to the art.

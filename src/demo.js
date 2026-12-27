@@ -78,7 +78,7 @@ function feastSpot(o){
 function feastTick(){
  if(!feastNow()||s.zone!=='village'||s.inside)return
  if(feastPlaced!==s.feastDay){feastPlaced=s.feastDay;for(let o of tardis)if(o.z==='village'){let p=feastSpot(o);o.x=p.x;o.y=p.y;o.to=null;o.walking=false}}
- if(!s.seen?.feast&&panel.hidden&&!placing){guideSeen('feast');sfx('chirp');openBox('The first feast','Mossburrow has lit every lamp. The villagers sit in a ring around a crackling fire, the little ones tumble in the snow, and the elder hums the long story of the village while someone keeps passing you moss cakes.<br><br>P.I.P. · “Best night on Cryvora so far.”',[['Join them']])}
+ if(!s.seen?.feast&&!s.storyV&&panel.hidden&&!placing){guideSeen('feast');sfx('chirp');openBox('The first feast','Mossburrow has lit every lamp. The villagers sit in a ring around a crackling fire, the little ones tumble in the snow, and the elder hums the long story of the village while someone keeps passing you moss cakes.<br><br>P.I.P. · “Best night on Cryvora so far.”',[['Join them']])}
 }
 // Villagers stay in their ring around the fire all evening.
 function feastHold(o){
@@ -162,8 +162,10 @@ function fareActors(){
 }
 function launchOrFarewell(){
  closeView?.()
- if(s.bye)return startLaunch()
+ if(s.bye)return s.storyV?playCut('countdown',startLaunch):startLaunch()
  farewellOn=true;s.x=441;s.y=430;face=1;side=false;up=true
+ // the story's chapter 17 goodbye; saves from before the story keep the five friends' lines below
+ if(s.storyV)return playCut('farewell',()=>openBox('Time to go','The whole village hums one long, low note.',[['Launch',()=>{s.bye=true;farewellOn=false;save();playCut('countdown',startLaunch)}],['Stay a little longer',()=>{farewellOn=false}]]))
  let step=i=>{
   if(i>=farewellLines.length){openBox('Time to go','The villagers press close around the Hopper, chirping softly. P.I.P. · “Every word, understood. I’m going to miss them.”',[['Launch',()=>{s.bye=true;farewellOn=false;save();startLaunch()}],['Stay a little longer',()=>{farewellOn=false}]]);return}
   let [n,glyph,line]=farewellLines[i]
@@ -251,6 +253,7 @@ function padTick(d){
  pad.on=true
  let b=i=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5)),edge=i=>b(i)&&!pad.prev[i]
  let ax=gp.axes[0]||0,ay=gp.axes[1]||0,L=ax<-.45||b(14),Rt=ax>.45||b(15),U=ay<-.45||b(12),Dn=ay>.45||b(13)
+ if(cut){if(edge(0))cutNext();if(edge(1)||edge(9))cutSkip();pad.prev=gp.buttons.map((x,i)=>b(i));return}
  let menu=!panel.hidden||reel>=0
  if(menu){
   for(let k of ['w','a','s','d'])if(pad.held[k]){padKey(k,false);pad.held[k]=false}

@@ -1,5 +1,5 @@
 function draw(){if(s.inside)return s.inside==='greenhouse'?greenDraw():s.inside==='lab'?labDraw():homeDraw();roomOpen.hidden=true;
-X=Math.max(0,Math.min(680,Math.round(s.x-300)));Y=Math.max(0,Math.min(556,Math.round(s.y-170)))
+let camX=cut&&cut.cx!=null?cut.cx:s.x,camY=cut&&cut.cy!=null?cut.cy:s.y;X=Math.max(0,Math.min(680,Math.round(camX-300)));Y=Math.max(0,Math.min(556,Math.round(camY-170)))
 g.save();g.translate(-X,-Y);landscape()
 if(walk)for(let pt of [walk,...path])oval(pt.x,pt.y,3,2,'#21889c')
 let n=near()
@@ -10,7 +10,7 @@ if(k==='Ruin'){if(o.id===3)drawTotemGlow(x,y);else drawRuin(x,y);continue}
 if(k==='Cache'){drawCache(x,y);continue}
 if(k==='Lab'){if(s.lab)drawLab(x,y);continue}
 if((teaching()||o.z==='wreck')&&k==='Scrap'){debris(x,y,false);continue}if(i<3||k==='Bed')continue;sprite('props',k==='Ice'?3:k==='Scrap'?4:5,x,y+6,34,34)}
-let ts=[...tardis.filter(ready),...foes,...fareActors()].sort((a,b)=>a.y-b.y),actor=o=>o.kind?drawFoe(o):drawTardi(o)
+let ca=cutActors(),ts=[...tardis.filter(ready),...foes,...fareActors(),...ca].sort((a,b)=>a.y-b.y),actor=o=>ca.includes(o)?drawCutActor(o):o.kind?drawFoe(o):drawTardi(o)
 for(let o of ts)if(o.y<=s.y)actor(o)
 if(!s.zone)drawWatcher();hero(s.x,s.y);drawInFront()
 for(let o of ts)if(o.y>s.y)actor(o)
@@ -22,8 +22,8 @@ drawAurora(night,cave);if(cave||s.perk?.lantern&&night>.3){let x=s.x-X,y=s.y-Y-1
 if(tm-hurtAt<.35)D(0,0,600,340,'rgba(255,40,70,'+(.35-(tm-hurtAt))+')')
 if(storm()&&!cave)D(0,0,600,340,'#eaf6ff55')
 for(let i=0;i<(pref.snow&&!cave?(storm()?440:s.wx?.kind==='flurries'?200:64):0);i++)D((i*131+tm*(storm()?240:9))%600,(i*79+tm*33)%340,storm()?6:1,1,W)
-if(n&&dist(n)<reach(n))label(s.x-X,s.y-Y-59,'E · '+lessonName(n))
-if(teaching())beacon(lessonTarget());else if(guideActive()&&!mark&&guideStep().find?.())beacon(routed(guideStep().find()));else if(mark){let m=routed(mark);if(m)label(Math.max(40,Math.min(560,m.x-X)),Math.max(20,Math.min(319,m.y-Y-37)),'▼ '+(m===mark?(m.k==='Tardi'?m.name:m.k):lessonName(m)))}
+if(n&&!cut&&dist(n)<reach(n))label(s.x-X,s.y-Y-59,'E · '+lessonName(n))
+if(cut);else if(teaching())beacon(lessonTarget());else if(guideActive()&&!mark&&guideStep().find?.())beacon(routed(guideStep().find()));else if(mark){let m=routed(mark);if(m)label(Math.max(40,Math.min(560,m.x-X)),Math.max(20,Math.min(319,m.y-Y-37)),'▼ '+(m===mark?(m.k==='Tardi'?m.name:m.k):lessonName(m)))}
 if(s.mapOpen&&s.Wristmap&&!s.mapBroken)miniMap()
 drawFishing()
 reticle()
@@ -45,7 +45,7 @@ else storyTick()
 // A frame that throws must not stop the loop (that froze the game): log it, show it, and keep going.
 let frameErrors=0
 function frame(t){try{soundTick();padTick(Math.min(.05,(t-(frame.at||t))/1000));frame.at=t;step(t)}catch(e){console.error(e);if(frameErrors++<3)say('P.I.P. • Glitch: '+e.message);last=t;requestAnimationFrame(frame)}}
-let last=performance.now();function step(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<story.length-1&&!document.hidden&&t>=nextPanel)advanceScene();if(panel.className!=='sheet pause'&&reel<0&&started){scanTick(Math.min(.05,(t-last)/1000));if(!panel.hidden)cropsGrow(Math.min(.05,(t-last)/1000))}if(!panel.hidden){if(panel.className==='picture live'&&reel<0){if(!s.inside)backdropTick(Math.min(.05,(t-last)/1000));else tm+=Math.min(.05,(t-last)/1000);draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
+let last=performance.now();function step(t){if(launch){launchStep(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(frame);return}if(cut){cutStep(Math.min(.05,(t-last)/1000));last=t;draw();requestAnimationFrame(frame);return}if(reel>=0&&autoStory&&reel<story.length-1&&!document.hidden&&t>=nextPanel)advanceScene();if(panel.className!=='sheet pause'&&reel<0&&started){scanTick(Math.min(.05,(t-last)/1000));if(!panel.hidden)cropsGrow(Math.min(.05,(t-last)/1000))}if(!panel.hidden){if(panel.className==='picture live'&&reel<0){if(!s.inside)backdropTick(Math.min(.05,(t-last)/1000));else tm+=Math.min(.05,(t-last)/1000);draw()}last=t;requestAnimationFrame(frame);return}tick(Math.min(.05,(t-last)/1000));last=t;draw();hud();requestAnimationFrame(frame)}
 
 function goalLine(){return guideActive()?guideGoal():teaching()?('PIP  /  '+tasks[s.lesson].name+'  ·  '+(requirements()||'Recover the seed case')):s.won?'✓ Free gardening':(s.Core?'✓ Core':'Build core · 5 scrap + 2 crystals')+'  /  '+Math.min(2,s.Berry)+'/2 berries → Hopper'}
 
@@ -68,7 +68,7 @@ function miniMap(){
  for(let [a,b] of pylonsHere())dot(a,b,1.8,'#7ff3ff')
  for(let o of nodes)if(ready(o)&&o.k!=='Bed'&&o.k!=='Tardi'){if(['Ice','Scrap','Crystal'].includes(o.k)&&!charted(o.x,o.y)&&Math.hypot(o.x-s.x,o.y-s.y)>nearRange)continue;let c=zoneMapColor(o)||({Hab:W,Greenhouse:'#79e075',Ice:T,Crystal:'#dd92ff',Scrap:O,Hopper:'#ffd353',Ruin:'#c58bff',Lab:'#9fe8ff'})[o.k];if(c)dot(o.x,o.y,o.k==='Trail'?2:1.5,c)}
  for(let o of tardis)if(ready(o))dot(o.x,o.y,1.4,'#ffb08a')
- for(let f of foes)if(f.hp>0)dot(f.x,f.y,f.kind==='hive'?2.4:1.4,'#ff4f7b')
+ for(let f of foes)if(f.hp>0&&!f.tame)dot(f.x,f.y,f.kind==='hive'?2.4:1.4,'#ff4f7b')
  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.strokeRect(x0+X*k+.5,y0+Y*k+.5,600*k,340*k)
  let p=(tm*1.5)%1;g.globalAlpha=1-p;g.strokeStyle='#ff4662';g.beginPath();g.arc(x0+s.x*k,y0+s.y*k,2+p*5,0,7);g.stroke();g.globalAlpha=1
  dot(s.x,s.y,2.2,'#ff4662');oval(x0+s.x*k,y0+s.y*k,1,1,W)

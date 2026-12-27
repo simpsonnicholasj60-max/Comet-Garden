@@ -12,6 +12,7 @@ function startLaunch(){
 function endLaunch(){
  launch=null
  for(let e of [hudEl,vitEl,hotEl])e.style.display=''
+ if(s.storyV&&!cutSeen('space'))return playCut('space',starMap)
  starMap()
 }
 function launchStep(d){

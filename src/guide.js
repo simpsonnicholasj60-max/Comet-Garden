@@ -1,15 +1,15 @@
-// Full tutorial: mission briefing, controls, and guided first steps after the greenhouse is built.
-// s.guide is the index of the current step. Missing on old saves, so they skip the guide.
+// Mission briefing, controls, the field manual and the ruin. The guided steps after the greenhouse are the main
+// story's (story.js); s.guide is the index of the current step.
 // T.O.W.E.R. repair lives in gear.js, the laboratory in lab.js. Glyph fragments (s.glyphs) wait for the translator system.
 nodes.push({i:nodes.length,k:'Ruin',x:34*32+16,y:13*32+16})
 const ruin=nodes[nodes.length-1]
 const premise=[
- ['SURVIVE','Keep O₂ and food above zero. Shelter in the habitat, grow Frostberries in the greenhouse.'],
- ['EXPLORE','Cryvora is far bigger than our crash site. Salvage, mine and map the ice fields.'],
- ['MEET THE INHABITANTS','We are not alone. Something has been leaving tracks around the pod.'],
- ['REPAIR T.O.W.E.R.','Your helmet translator, the Translingual Operative Word Engine &amp; Recognition, cracked in the crash. Fix it, then feed it alien voices and ancient ruin texts to piece their language together.'],
- ['BUILD A LABORATORY','Analyze Cryvora’s ice, crystals and salvage to unlock new equipment and the way off this planet.'],
- ['MAKE IT HOME','Repair the Hopper, cross from planet to planet, and bring us back to Urath.']
+ ['SURVIVE','Keep O₂ and food above zero. Build a habitat beside the Hopper, then a greenhouse.'],
+ ['FIND SEEDS','The seed case from home came down with us. We’ll open it once the greenhouse is up.'],
+ ['MEET THE INHABITANTS','We may not be alone. Something has been leaving tracks in the snow.'],
+ ['REPAIR T.O.W.E.R.','Your helmet translator, the Translingual Operative Word Engine &amp; Recognition, cracked in the crash. Fix it, then feed it voices and ancient carvings to piece a language together.'],
+ ['SOLVE THE COMET','A blue splinter of the comet is buried in the Hopper’s hull. P.I.P. has never seen anything like it.'],
+ ['MAKE IT HOME','Repair the Hopper, find a route through the comet’s trail, and get us back to Urath.']
 ]
 const controls=[
  ['W A S D','Move'],['Shift','Run or walk'],['E','Interact · build · enter · talk'],['Left click','Use the held tool or weapon toward the mouse'],['1-8','Hotbar · press twice to use'],
@@ -17,54 +17,33 @@ const controls=[
  ['Controller','Stick moves · A acts · X strikes · Y inventory · LB/RB hotbar · RT uses the held tool · Start pauses · View opens the map'],
  ['Optional shortcuts','I inventory · C crafting · G equipment · K lexicon · L quest log · M wrist map · B build · F eat · Q ask P.I.P. · Space strike · H decorate the habitat']
 ]
-const guideSteps=[
- {name:'Enter the greenhouse',hint:'Walk to the greenhouse door and press E to step inside.',done:()=>s.inside==='greenhouse',find:()=>nodes[2]},
- {name:'Plant a seed',hint:'Stand beside a raised bed and press E to plant a Frostberry seed.',done:()=>Object.keys(s.plots).length>0},
- {name:'Gather blue ice',hint:'Head outside (striped doorway). Press Q and P.I.P. marks the nearest blue ice. E to collect.',done:()=>s.Ice>0||s.Water>0||Object.values(s.plots).some(v=>v>=0),find:()=>closestOf('Ice')},
- {name:'Water the bed',hint:'Back in the greenhouse, melt ice at the meltwater tank, then press E at the bed to water it.',done:()=>Object.values(s.plots).some(v=>v>=0),find:()=>nodes[2]},
- {name:'Harvest Frostberries',hint:'Your first Frostberries ripen in about 15 seconds. Press E at the ripe bed to harvest berries and new seeds.',done:()=>s.Berry>0||s.seen?.eat,find:()=>nodes[2]},
- {name:'Eat to stay alive',hint:'Press F to eat a Frostberry. Each one restores 45 food.',done:()=>s.seen?.eat},
- {name:'Open your inventory',hint:'Press I for your inventory and equipment, or C for the crafting bench. Ice melts into water there.',done:()=>s.seen?.craft},
- {name:'Repair T.O.W.E.R.',hint:()=>(hasTowerCost()?'Press G (or Equipment in the inventory) and repair T.O.W.E.R. in the helmet slot.':'Gather '+costLeft()+' (Q to locate), then press G to repair T.O.W.E.R.'),done:()=>s.tower>=1,find:()=>{let m=Object.keys(towerCost).find(k=>s[k]<towerCost[k]);return m&&closestOf(m)},
-  intro:['Your translator','P.I.P. · “That helmet gadget from the cargo hold is <b>T.O.W.E.R.</b>, the Translingual Operative Word Engine &amp; Recognition. The crash cracked it.”<br><br>Gear lives on the <b>Equipment</b> side of your inventory. Press I (or G). Repair T.O.W.E.R. for 2 scrap + 1 crystal so it can start recording the inhabitants’ language.']},
- {name:'Build the laboratory',hint:()=>(labCostOk()?'Press B to choose where the lab goes, anywhere near camp. Click or press E to build.':'Gather '+costLeft(labCost)+' (Q to locate), then press B to place the lab.'),done:()=>s.lab,find:()=>{let m=Object.keys(labCost).find(k=>s[k]<labCost[k]);return m?closestOf(m):null},
-  intro:['A place to learn','P.I.P. · “To leave Cryvora we need to understand it. A laboratory lets us study what this planet is made of.”<br><br>Put it wherever you like near camp: press B once you have 4 scrap + 2 crystals.']}
-]
+// The steps are the main story's (story.js sets guideSteps=storySteps).
+let guideSteps=[]
 function guideActive(){return Number.isInteger(s.guide)&&s.guide<guideSteps.length}
 function guideStep(){return guideSteps[s.guide]}
 function guideHint(){let h=guideStep().hint;return 'P.I.P. · '+(typeof h==='function'?h():h)}
-function guideGoal(){return 'TUTORIAL '+(s.guide+1)+'/'+guideSteps.length+'  ·  '+guideStep().name}
+function guideGoal(){return storyGoal()}
 function closestOf(k){return nodes.filter(o=>o.k===k&&ready(o)).sort((a,b)=>dist(a)-dist(b))[0]}
 function hasTowerCost(){return Object.entries(towerCost).every(([k,n])=>s[k]>=n)}
-function costLeft(){return Object.entries(towerCost).filter(([k,n])=>s[k]<n).map(([k,n])=>(n-s[k])+' '+k.toLowerCase()).join(' and ')}
+function costLeft(cost=towerCost){return Object.entries(cost).filter(([k,n])=>s[k]<n).map(([k,n])=>(n-s[k])+' '+k.toLowerCase()).join(' and ')}
 function guideSeen(k){s.seen??={};s.seen[k]=true}
-function startGuide(){s.guide=0;s.seen??={}}
+function startGuide(){s.guide=0;s.seen??={};s.storyV=1;guideStep().begin?.();playCut(guideStep().start)}
 function guideTick(){
- if(!guideActive())return
- let from=s.guide
- while(guideActive()&&guideStep().done())s.guide++
- if(s.guide===from)return
- save()
- // A step can be finished early; still show the first briefing the player skipped past.
- let missed=guideSteps.slice(from+1,s.guide+1).find(st=>st.intro)
- if(missed&&guideActive())return openBox(missed.intro[0],missed.intro[1],[['Got it',()=>guideActive()&&say(guideHint())]])
- if(!guideActive())return openBox('Tutorial complete','P.I.P. · “Shelter, food, a working translator and a lab. We’re not just surviving any more.”<br><br>Now it’s up to you. Explore Cryvora, analyze what you find at the lab and research new gear. Our ship is wrecked, but the Hopper can carry us off this planet once it’s rebuilt: it needs the lab’s hull study, a power core and Frostberries for the trip.<br><br>T.O.W.E.R. keeps picking up a strange signal east of camp, and something has been leaving tracks. Press Esc for the field manual at any time.',[['Explore Cryvora']])
- let st=guideStep()
- say('✓ Done · Next: '+st.name)
+ if(!guideActive()||cut||!panel.hidden)return
+ if(guideStep().done())storyAdvance()
 }
 function guideScan(){
  if(!guideActive()||s.inside)return false
  let o=guideStep().find?.()
  if(!o)return false
  mark=o
- say('P.I.P. · '+(o===ruin?'Signal':o===labNode?'Laboratory':o.i===2?'Greenhouse':o.i===1?'Hopper':o.k==='Trail'?'Trail':o===cache?'Cargo hold':o.k)+' marked. Follow the gold marker.')
+ say('P.I.P. · '+(o===ruin?'Signal':o===labNode?'Laboratory':o.i===2?'Greenhouse':o.i===1?'Hopper':o.k==='Trail'?'Trail':o===cache?'Pod salvage':o.k)+' marked. Follow the gold marker.')
  return true
 }
-function skipGuide(){s.guide=guideSteps.length;save();manual()}
 
 // Mission briefing after the crash intro, and the field manual in the pause menu.
 function briefing(next){
- page('brief','<div class="card"><small>P.I.P. · MISSION BRIEFING</small><h2>Stranded on Cryvora</h2><p class="lead">“The ship is gone, but we’re alive. Here is how we get home.”</p><ol>'+premise.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ol><button class="sel" onclick="controlsCard('+(next?'true':'false')+')">Controls ›</button></div>')
+ page('brief','<div class="card"><small>P.I.P. · MISSION BRIEFING</small><h2>Stranded on Cryvora</h2><p class="lead">“The ship is gone, but we’re alive. You’re breathing and I’m beeping. Here is how we get home.”</p><ol>'+premise.map(([t,d])=>'<li><b>'+t+'</b><span>'+d+'</span></li>').join('')+'</ol><button class="sel" onclick="controlsCard('+(next?'true':'false')+')">Controls ›</button></div>')
 }
 function controlsCard(next,fromSettings=false){
  page('brief','<div class="card"><small>P.I.P. · FIELD MANUAL</small><h2>Controls</h2><dl>'+controls.map(([k,d])=>'<dt>'+k+'</dt><dd>'+d+'</dd>').join('')+'</dl><p>P.I.P. explains each step as you go. Gold markers show where to walk.</p>'+(next?'<button class="sel" onclick="closeView();say(lessonHint())">Begin survival ›</button>':fromSettings?'<button class="sel" onclick="settings(fromTitle)">‹ Settings</button>':'<button onclick="briefing(false)">‹ Mission</button><button class="sel" onclick="back()">Back</button>')+'</div>')
@@ -72,12 +51,11 @@ function controlsCard(next,fromSettings=false){
 function manual(){
  fromPause=true
  let now=teaching()?'Survival camp · '+tasks[s.lesson].name:guideActive()?guideGoal():s.won?'Free exploration':'Repair the Hopper'
- page('brief','<div class="card"><small>P.I.P. · FIELD MANUAL</small><h2>Current objective</h2><p class="lead">'+now+'</p><p>'+(teaching()?lessonHint():guideActive()?guideHint():'Find ruins, meet the inhabitants, grow your T.O.W.E.R. lexicon and analyze new materials at the lab.')+'</p><button onclick="briefing(false)">Mission briefing</button><button onclick="controlsCard(false)">Controls</button>'+(guideActive()?'<button onclick="skipGuide()">Skip tutorial steps</button>':'')+'<button class="sel" onclick="pauseGame()">‹ Back</button></div>')
+ page('brief','<div class="card"><small>P.I.P. · FIELD MANUAL</small><h2>Current objective</h2><p class="lead">'+now+'</p><p>'+(teaching()?lessonHint():guideActive()?guideHint():'Find ruins, meet the inhabitants, grow your T.O.W.E.R. lexicon and analyze new materials at the lab.')+'</p><button onclick="briefing(false)">Mission briefing</button><button onclick="controlsCard(false)">Controls</button>'+'<button class="sel" onclick="pauseGame()">‹ Back</button></div>')
 }
 
 // The ancient ruin: a glowing monolith east of camp, watched by one of Cryvora's inhabitants.
-const ruinStep=guideSteps.findIndex(st=>st.name==='Investigate the signal'),labStep=guideSteps.findIndex(st=>st.name==='Build the laboratory')
-function ruinVisible(){return !teaching()&&!guideActive()}
+function ruinVisible(){return !teaching()}
 const ruinTexts={
  1:['Ancient ruin','⊓◇∴ ⊥⋔△ ⌂⊔◇ ∴⋈⊥','P.I.P. · “These shapes repeat, like words in a sentence. Someone was writing here long before we crashed.”'],
  2:['Ancient ruin','⋔△⊓ ◎ ∴⊥◇ ⌂⋈','P.I.P. · “Half-buried in glacier ice, and the same hand as the stone at camp. This one has a new sign: a circle with eight short lines. Eight legs?”'],
@@ -107,7 +85,7 @@ function drawRuin(x,y){
 function drawWatcher(){
  if(!ruinVisible()||s.glyphs)return
  let d=dist(ruin),a=Math.max(0,Math.min(1,(d-110)/90))
- if(a<=0){if(!s.seen?.watcher){guideSeen('watcher');say('P.I.P. · Did you see that? Something round just scuttled behind the ruin!')}return}
+ if(a<=0)return
  drawTardi({x:ruin.x+46,y:ruin.y-4,i:0,scale:.9,pal:'frost',face:-1,walking:false,peek:true},a)
 }
 function drawTotemGlow(x,y){

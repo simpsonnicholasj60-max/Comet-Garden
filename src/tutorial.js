@@ -9,20 +9,20 @@ const story=[
  [0,[[0,.375],[.735,.355],[.735,.695],[0,.72]],'A',660,60,2.1,{sfx:['FWOOOSH!',.62,.62,-8],lines:[.75,.25],cap:['','Then the sky lit up.']}],
  [0,[[.755,.355],[1,.355],[1,1],[.755,1]],'B',380,130,1.7,{say:['Comet on our port side!',.2,1.05],sayAt:[.08,.62]}],
  [0,[[0,.755],[.735,.73],[.735,1],[0,1]],'B',650,150,1.5,{sfx:['WEEOO! WEEOO!',.3,.55,-4],say:['I’ve lost steering. Hold on!',.98,.2],sayAt:[.58,.14]}],
- [1,[[0,0],[.493,0],[.493,.3],[0,.3]],'C',412,150,1,{cap:['EXPLORER’S LOG','The seed case. My tools. Everything from home was strapped down in the cargo hold.']}],
- [1,[[.507,0],[1,0],[1,.3],[.507,.3]],'C',450,120,2.3,{cap:['','No time to reach it.'],capAt:[.55,.7]}],
+ [1,[[0,0],[.493,0],[.493,.3],[0,.3]],'C',412,150,1,{cap:['EXPLORER’S LOG','The seed case. My tools. Everything from home, packed for a garden.']}],
+ [1,[[.507,0],[1,0],[1,.3],[.507,.3]],'C',450,120,2.3,{cap:['','No time to think.'],capAt:[.55,.7]}],
  [1,[[0,.33],[.512,.33],[.462,.515],[.492,.515],[.432,.7],[0,.7]],'D',700,60,1.5,{sfx:['KRA-KOOM!!',.45,.55,-10],lines:[.85,.2]}],
  [1,[[.528,.33],[1,.33],[1,.7],[.448,.7],[.508,.515],[.478,.515]],'D',220,140,1.3,{cap:['','The comet tore straight through the hull.'],capAt:[.42,.72]}],
- [1,[[0,.73],[.493,.73],[.493,1],[0,1]],'D',633,160,2.2,{say:['Brace! I’m bringing her down on the ice!',.62,.5],sayAt:[.04,.08],lines:[.2,.6]}],
+ [1,[[0,.73],[.493,.73],[.493,1],[0,1]],'D',633,160,2.2,{say:['Brace! Escape pod away!',.62,.5],sayAt:[.04,.08],lines:[.2,.6]}],
  [1,[[.507,.73],[1,.73],[1,1],[.507,1]],'E',520,215,1.4,{sfx:['SKRRRRSH!',.3,.4,6],cap:['CRYVORA','The farthest planet from Urath’s sun.'],capAt:[.42,.66]}],
  [2,[[0,0],[.4,0],[.225,.3],[0,.3]],'E',220,150,1.2,{cap:['','It slid…']}],
  [2,[[.425,0],[.64,0],[.64,.3],[.25,.3]],'E',538,222,3,{sfx:['THUMP.',.62,.55,-6],cap:['','…until the ice caught it.'],capAt:[.36,.72]}],
  [2,[[0,.33],[.64,.33],[.64,.46],[0,.515]],'E',420,60,1,{cap:['','Then: silence. Cold. Wind.'],capAt:[.6,.1]}],
- [2,[[0,.545],[.64,.49],[.64,.65],[0,.66]],'F',640,90,1.4,{cap:['','The ship was wrecked.'],capAt:[.05,.45]}],
+ [2,[[0,.545],[.64,.49],[.64,.65],[0,.66]],'F',640,90,1.4,{cap:['','The ship was gone.'],capAt:[.05,.45]}],
  [2,[[0,.69],[.17,.69],[.17,1],[0,1]],'F',305,60,2.6,{say:['…PIP?',.5,.95],sayAt:[.12,.06]}],
  [2,[[.2,.69],[.635,.69],[.64,.94],[.21,.9]],'F',520,245,2,{say:['You’re breathing. I’m beeping. I’d call that two survivors.',.72,.6],sayAt:[.04,.06]}],
- [2,[[.665,0],[1,0],[1,.3],[.665,.3]],'F',353,268,2.4,{cap:['','And the cargo hold… intact.'],capAt:[.05,.68]}],
- [2,[[.665,.33],[1,.33],[1,1],[.665,1]],'F',420,170,1,{title:['CHAPTER ONE','STRANDED ON CRYVORA']}]
+ [2,[[.665,0],[1,0],[1,.3],[.665,.3]],'F',353,268,2.4,{cap:['','But the pod held. We were alive.'],capAt:[.05,.68]}],
+ [2,[[.665,.33],[1,.33],[1,1],[.665,1]],'F',420,170,1,{title:['CHAPTER ONE','THE COMET']}]
 ]
 let reel=-1,autoStory=true,nextPanel=0,storyReplay=false,comicCv=null,comicAt=0
 function showScene(i,replay=false){
@@ -132,7 +132,7 @@ function introKey(k,e){
 const supplies=[['Scrap',16,15],['Scrap',17,12],['Scrap',22,15],['Scrap',17,18],['Crystal',19,15],['Ice',23,16]]
 for(let [k,a,b] of supplies)nodes.push({i:nodes.length,k,x:a*32+16,y:b*32+16,lesson:true})
 const tasks={
- pod:{name:'Ship’s cargo hold',site:1,cost:{}},
+ pod:{name:'Pod salvage',site:1,cost:{}},
  hopper:{name:'Damaged Hopper',site:1,cost:{}},
  habitat:{name:'Habitat',site:0,cost:{Scrap:3,Crystal:2}},
  greenhouse:{name:'Greenhouse',site:2,cost:{Scrap:3,Ice:2}}
@@ -164,7 +164,7 @@ function visibleNode(o){
  return true
 }
 function lessonName(o){
- if(!teaching())return o.label?(typeof o.label==='function'?o.label(o):o.label):o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'camp'):o.k==='Tardi'?o.name:o.k==='Cache'?'Ship’s cargo hold':o.k==='Market'?'Market stall':o.k==='Board'?'Quest stone':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k==='Shop'?(s.shop?'Workshop':'Workshop · building'):o.k
+ if(!teaching())return o.label?(typeof o.label==='function'?o.label(o):o.label):o.k==='Trail'?'Trail to '+(o.to?zones[o.to].name:'camp'):o.k==='Tardi'?o.name:o.k==='Cache'?'Pod salvage':o.k==='Market'?'Market stall':o.k==='Board'?'Quest stone':o.k==='Ruin'?(o.id===3?'Carved moss-stone':'Ancient ruin'):o.k==='Lab'?(s.lab?'Laboratory':'Lab site'):o.k==='Shop'?(s.shop?'Workshop':'Workshop · building'):o.k
  if(o.i===1)return 'Damaged Hopper'
  if(o.k==='Trail')return 'Trail to camp'
  if(o.i===tasks[s.lesson].site)return tasks[s.lesson].name+(s.lesson==='pod'?'':' site')
@@ -191,16 +191,14 @@ function closestNode(){
 }
 function lessonHint(){
  if(s.inside)return 'PIP · Exit at the striped doorway to continue construction.'
- if(s.lesson==='pod')return 'PIP · Move with WASD. Press E at the ship’s cargo hold to recover the seeds and tools.'
+ if(s.lesson==='pod')return 'PIP · Move with WASD. Press E at the salvage beside the escape pod to dig out what survived.'
  if(s.zone)return 'PIP · Follow the gold marker to the trail north. The Hopper came down just past the ridge.'
  if(s.lesson==='hopper')return 'PIP · Follow the gold marker to the damaged Hopper and press E.'
  if(!missingMaterials().length)return 'PIP · Press B to choose where the '+tasks[s.lesson].name.toLowerCase()+' goes, anywhere near the Hopper. Click or press E to build.'
  return 'PIP · WASD to move   ·   E to gather '+(s.lesson==='habitat'?'orange hull scrap and violet crystals':'hull scrap and blue ice')+'   ·   Q to locate'
 }
 function inspectPod(){
- openBox('The ship’s cargo hold','PIP · “The hold door is buckled, but the straps held. The seed case is here, four packets from home, plus your T.O.W.E.R. translator, the mining drill, three spare power cells and your wrist map, though its screen is cracked.”<br><br>“T.O.W.E.R. took a knock in the crash. We’ll fix it once we have shelter. Our little Hopper broke loose in the crash and came down north of the ridge. That’s our ride home, and where we build camp.”',[['Recover seeds and tools',()=>{
- s.Seed+=4;s.tower=0;s.Drill=Math.max(1,s.Drill||0);s.Battery=(s.Battery||0)+3;s.Wristmap=1;s.mapBroken=true;guideSeen('cache');s.lesson='hopper';say('PIP · Seeds, T.O.W.E.R., drill, power cells and wrist map recovered. Follow the gold marker north to the Hopper.');save()
- }],['Back']])
+ playCut('pod',()=>{s.tower=0;s.Drill=Math.max(1,s.Drill||0);s.Battery=(s.Battery||0)+3;s.Wristmap=1;s.mapBroken=true;guideSeen('cache');s.lesson='hopper';say('PIP · Drill, power cells, wrist map and the sealed seed case recovered. Follow the gold marker north to the Hopper.');save()})
 }
 function buildLesson(){
  let phase=s.lesson
@@ -215,9 +213,10 @@ function finishLesson(){
  if(!task||missingMaterials().length)return
  for(let [k,n] of Object.entries(task.cost))s[k]-=n
  if(hab){s.lesson='greenhouse';s.air=100}
- else{delete s.lesson;s.air=s.food=100;startGuide()}
+ else{delete s.lesson;s.air=s.food=100}
  let [x,y]=place(hab?'hab':'green');s.x=x;s.y=y+28
  mark=null;px=s.x+20;py=s.y;save();draw()
+ if(!hab)return startGuide()
  openBox(hab?'Habitat online':'First garden on Cryvora',hab?'PIP · “Heat, oxygen, and a bed! Now for those seeds. Gather 3 more scrap and 2 blue ice. Press B to place the greenhouse wherever you like.”<br><br>Press E at the habitat door to go inside.':'PIP · “A little piece of Urath, all the way out here.”<br><br>Press E at the greenhouse door to step inside, then stand by a raised bed and press E to plant. Melt blue ice at the tank or press C to make water, then press E at the bed to water it. Your first Frostberries ripen in about 15 seconds.<br><br>From here on Cryvora is live. <b>O₂</b> drains outdoors (faster in a blizzard) and refills at the habitat door or inside any building. <b>FOOD</b> drains everywhere. If either runs out I’ll drag you home, minus some scrap.',[[hab?'Find greenhouse materials':'Start gardening',()=>say(hab?lessonHint():guideHint())]])
 }
 function lessonInteract(o){

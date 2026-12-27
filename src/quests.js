@@ -1,6 +1,6 @@
 // Mossburrow's market stall and quest stone. Quests are carved on the stone; each one finished teaches a new word,
 // and the later ones only become readable once the lexicon (s.words) is big enough, so the player keeps coming back.
-// s.quests[id] is 'on' (accepted) or 'done'. The first quest finished sets off the shardback raid (combat.js).
+// s.quests[id] is 'on' (accepted) or 'done'. The shardback raid is part of the main story (story.js, chapter 11).
 const trades=[
  ['2 scrap → 1 Frostberry seed',{Scrap:2},()=>s.Seed++],
  ['1 crystal → 2 moss cakes',{Crystal:1},()=>s.MossCake+=2],
@@ -39,10 +39,7 @@ function openMarket(notice='',tab=marketTab){
 const quests=[
  {id:'spring',name:'Ice for the spring',glyph:'⊓◇ ∴⊥ ⌂',text:'The warm spring sinks lower every night. Bring 3 blue ice for the spring keeper.',need:{Ice:3},word:['hhsu-ka','to give, a gift'],prize:['1 healing salve',()=>s.Salve++]},
  {id:'market',name:'A fair trade',glyph:'⋈⋔ ◇◇',text:'Make one trade at the market stall, so the keeper knows your face.',check:()=>s.traded>0,word:['brrup','fair, even'],prize:['2 moss cakes',()=>s.MossCake+=2]},
- {id:'hollow',name:'Clear the Hollow',glyph:'△⊥△ ⌂⊔',text:'The shardbacks nest in a hollow beyond the north trail. Destroy their hive.',open:()=>s.raid==='done',lock:'Something is scratched out here. Fresh claw marks.',check:()=>s.hive==='done',word:['grak','shard-beast, danger'],prize:['the shell spear to keep · 3 crystals',()=>{s.lent=false;s.Crystal+=3}]},
  {id:'lost',name:'The lost little one',glyph:'⊔◎ ∴∴ ⋔',text:'A little one wandered off toward Glimmer Glacier and has not come home. Find it.',words:6,check:()=>s.found,word:['nuu-tik','thank you'],prize:['2 Frostberry seeds',()=>s.Seed+=2]},
- {id:'elder',name:'Shards for the elder',glyph:'◎⌂ ⊓⊓ ◇',text:'Elder Oolu wants 4 hive shards, to carve the story of the hollow.',words:9,open:()=>s.quests?.hollow==='done',lock:'Read after the hollow is cleared.',need:{Shard:4},word:['vash','home, together'],
-  prize:['a humming sky-metal core',()=>s.Core++],story:'The elder carves the battle into the stone, then scratches one more shape beside it · a long ship, falling from the sky, far beyond the glacier.<br><br>P.I.P. · “That isn’t our Hopper. Somebody crashed here before us.”'}
 ]
 function wordCount(){return Object.keys(s.words||{}).length}
 function addWord([w,meaning]){s.words??={};let fresh=!s.words[w];s.words[w]=meaning;return fresh}
@@ -72,6 +69,6 @@ function raidWarning(){
 function finishQuest(q){
  if(q.need)pay(q.need)
  s.quests[q.id]='done';q.prize[1]()
- let fresh=addWord(q.word),first=!s.raid&&(q.id==='spring'||q.id==='market')
+ let fresh=addWord(q.word),first=false
  openBox('✓ '+q.name,(q.story?q.story+'<br><br>':'')+'Reward · '+q.prize[0]+'.<br><br>T.O.W.E.R. · '+(fresh?'new word':'word confirmed')+' · <b>“'+q.word[0]+'”</b> ≈ '+q.word[1]+'. <small>Lexicon · '+wordCount()+' words.</small>',[[first?'…what was that?':'Back to the stone',first?raidWarning:()=>questBoard()]])
 }

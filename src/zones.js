@@ -6,7 +6,7 @@ const zones={
  glacier:{name:'Glimmer Glacier',flip:[0,1],gate:[20,3],exit:[20,24],tip:'Glimmer Glacier · blue ice and crystal grow thick here. Mind your O₂.'},
  wreck:{name:'Wreck Ridge',flip:[1,1],gate:[19,24],exit:[20,3],tip:'Wreck Ridge · our ship’s crash site. Plenty of scrap to salvage.'},
  village:{name:'Mossburrow',flip:[1,0],gate:[36,19],exit:[3,14],tip:'Mossburrow · talk to the tardigrades (E). The warm spring refills O₂.'},
- cave:{name:'Shardback Hollow',parent:'village',gate:[30,3],exit:[20,24],tip:'Shardback Hollow · Space strikes with the spear. Destroy the hive.'}
+ cave:{name:'Shardback Hollow',parent:'village',gate:[30,3],exit:[20,24],tip:'Shardback Hollow · Space strikes with the spear.'}
 }
 const zoneBlocks={},zoneArt={},zoneProps={glacier:[],wreck:[],village:[]}
 const zoneNode=(z,k,a,b,more)=>{let o={i:nodes.length,k,z,x:a*32+16,y:b*32+16,...more};nodes.push(o);return o}
@@ -228,7 +228,7 @@ function travel(o){
  px=s.x;py=s.y;prints=[];walk=null;path=[];moving=false
  if(mark===o)mark=null
  say(to?'Entering '+zones[to].name:'Back at camp');resetFoes()
- if(to==='village'&&!s.seen?.village)arriveVillage()
+ if(to==='village'&&!s.seen?.village&&!s.storyV)arriveVillage()
  save()
 }
 function airHere(){return s.zone==='village'?burDone('spring')||Math.hypot((s.x-spring.x)/1.9,s.y-spring.y)<60:!s.zone&&dist(nodes[0])<35}

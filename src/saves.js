@@ -43,7 +43,7 @@ function activate(i,data,raw,isNew){
  else if(s.inside&&(!s.room||!canStand(s.x,s.y))){s.x=300;s.y=293}
  if(s.Wristmap===undefined&&s.tower!==undefined){s.Wristmap=1;s.Battery=(s.Battery||0)+3}   // older journeys: the wrist map and spare cells came with the cargo
  if(s.built){let r=s.res??={};if(s.built[1])r.rations=true;if(s.built[2])r.dome=true;if(s.built[5])r.growth=true;delete s.built}   // the old upgrade board's upgrades live on in the lab tree
- cropsCatchUp(data.lastSaved);if(s.won)s.hop=hopSteps.length;else if(s.hop===undefined&&s.lesson!=='pod'&&s.lesson!=='hopper')s.hop=1;applyPlaces();hopArt={};fixZone();foeArea=null;moveFrom=null
+ cropsCatchUp(data.lastSaved);if(s.won)s.hop=hopSteps.length;else if(s.hop===undefined&&s.lesson!=='pod'&&s.lesson!=='hopper')s.hop=1;applyPlaces();hopArt={};fixZone();storyMigrate();foeArea=null;moveFrom=null
  fromTitle=fromPause=editing=false;historyHome=[];selection=filter=0;item='Berry';qty=1
  prints=[];px=s.x+22;py=s.y;mark=walk=null;path=[];moving=side=up=false;face=1;stride=0;keys={}
  roomBar.hidden=true;gameBar.hidden=false;dress();closeView()
@@ -114,7 +114,7 @@ function slotPicker(replace=false){
  box(333,797,1010,58,replace?'‹ Back to Suit Locker':'‹ Back to title',replace?locker:titleScreen,'ink')
 }
 function createSlot(i,previous){
- let data={...fresh(),x:528,y:336,zone:"wreck",Seed:0,scene:0,lesson:"pod",look:draft.slice()}
+ let data={...fresh(),x:528,y:336,zone:"wreck",Seed:0,scene:0,lesson:"pod",storyV:1,cuts:{},look:draft.slice()}
  let raw=storeSlot(i,previous,data)
  if(!raw)return openBox('Journey could not be saved','Check available browser storage and close other copies of the game. Existing journeys were left intact.',[['Back to Suit Locker',locker],['Title',titleScreen]])
  activate(i,data,raw,true)
