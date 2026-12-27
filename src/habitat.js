@@ -24,11 +24,19 @@ const pieces=[
  ['Spring basin',300,300,54,44,[1052, 52, 204, 196],22,null,'gifts'],
  ['Story screen',300,300,50,62,[1308, 20, 200, 228],14,null,'gifts'],
 ]
+// Nick 2026-12-27: the room reads smaller around the explorer. Furniture is drawn at homeK of its old size and the
+// explorer at ghHeroK (as in the greenhouse). Only the bed, chest, stove and fridge stand in a fresh room; the rest
+// start packed and come out through decorating (H). Older rooms are packed the same way once (s.roomV).
+const homeK=.75,homeKeep=['Bed','Storage chest','Stove','Fridge']
+for(let p of pieces){p[3]*=homeK;p[4]*=homeK;p[6]*=homeK}
 const finishes=['Original','Jade','Ocean','Lilac','Rose','Amber','Silver']
 const shaders=['none','hue-rotate(108deg)','hue-rotate(189deg)','hue-rotate(245deg)','hue-rotate(310deg)','sepia(.58) saturate(1.55)','grayscale(.9)']
 let editing=false,selection=0,pointer=null,historyHome=[],hintHome='',hintTime=0
-const freshRoom=()=>pieces.filter(p=>p[8]!=='gifts').map(([name,x,y],id)=>({id,x,y,finish:0,flip:false,packed:false}))
-function layout(){return s.room??=freshRoom()}
+const freshRoom=()=>pieces.filter(p=>p[8]!=='gifts').map(([name,x,y],id)=>({id,x,y,finish:0,flip:false,packed:!homeKeep.includes(name)}))
+function layout(){
+ if(s.room&&!s.roomV)for(let o of s.room)if(pieces[o.id][8]!=='gifts'&&!homeKeep.includes(pieces[o.id][0]))o.packed=true
+ s.roomV=2;return s.room??=freshRoom()
+}
 function selectedPiece(){return layout()[selection]}
 function solids(){return layout().filter(o=>!o.packed&&o.id!==11)}
 function bounds(o){
@@ -205,12 +213,12 @@ function homeDraw(){
  for(let x=20;x<=580;x+=10)for(let y=150;y<=310;y+=10)D(x,y,1,1,'#fffa')
  D(238,261,124,52,'#041b2e66');label(300,299,'EXIT')
  }
- let player=!editing
+ let player=!editing,me=()=>{g.save();g.translate(s.x,s.y);g.scale(ghHeroK,ghHeroK);g.translate(-s.x,-s.y);hero(s.x,s.y);g.restore()}
  for(let o of drawOrder()){
- if(player&&o.id!==11&&o.y>s.y){hero(s.x,s.y);player=false}
+ if(player&&o.id!==11&&o.y>s.y){me();player=false}
  paintPiece(o)
  }
- if(player)hero(s.x,s.y)
+ if(player)me()
  let station=furnished()
  if(editing){
  let o=selectedPiece(),[name,,,w,h]=pieces[o.id]
@@ -220,7 +228,7 @@ function homeDraw(){
  }
  tip.textContent=tm<hintTime?hintHome:o.packed?'Select Place to return this item to the cabin.':'Drag a piece or nudge it with arrow keys · Z undo · H done'
  }else{
- if(station)label(s.x,s.y-58,'E · '+(station==='Airlock'?'Exit to Cryvora':station==='Terrarium'?'Grow shelves':station))
+ if(station)label(s.x,s.y-84,'E · '+(station==='Airlock'?'Exit to Cryvora':station==='Terrarium'?'Grow shelves':station))
  tip.textContent=tm<until?msg:guideActive()?guideHint():'H · Decorate    E · Use furniture    Exit at the striped doorway'
  }
  clock.textContent='CRYVORA / HABITAT'

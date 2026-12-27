@@ -31,6 +31,26 @@ t = np.linspace(0, 1, x1 - x0)[None, :, None]; S += L[:, None] * (1 - t) + Rt[:,
 yy, xx = np.mgrid[0:y1 - y0, 0:x1 - x0]; d = np.minimum.reduce([xx, x1 - x0 - 1 - xx, yy, y1 - y0 - 1 - yy])
 a = np.clip(d / 7, 0, 1)[..., None]; R[y0:y1, x0:x1] = (S * a + R[y0:y1, x0:x1] * (1 - a))
 R = R.clip(0, 255)
+# Nick 2026-12-27: no decorative plants (hanging baskets, shelves, planters, ferns); the tank and computer stay.
+# Fill from the same room rendered bare (bare-render.png, aligned with his painting), colour-matched to the ring
+# around each spot and feathered in.
+BARE = np.asarray(Image.open(SRC + 'bare-render.png').convert('RGB').resize((W, H), Image.LANCZOS)).astype(float)
+PLANTS = [(30, 0, 172, 214), (272, 0, 418, 214), (1252, 0, 1422, 214), (1490, 0, 1640, 214),    # hanging baskets
+          (74, 206, 276, 424), (1394, 206, 1596, 424),                                         # plant shelves
+          (298, 290, 456, 420), (1226, 290, 1392, 420), (1044, 286, 1170, 422),                 # planters, fern
+          (36, 736, 150, 856), (1520, 736, 1640, 856)]                                          # front ferns
+R = R.astype(float)
+for x0_, y0_, x1_, y1_ in PLANTS:
+    box = np.zeros((H, W), bool); box[y0_:y1_, x0_:x1_] = True
+    ring = nd.binary_dilation(box, iterations=14) & ~box
+    fill = BARE.copy()
+    for c in range(3):
+        a_, b_ = R[..., c][ring], BARE[..., c][ring]
+        fill[..., c] = (BARE[..., c] - b_.mean()) / (b_.std() + 1) * (a_.std() + 1) + a_.mean()
+    w = np.clip(nd.distance_transform_edt(nd.binary_dilation(box, iterations=6)) / 10, 0, 1)[..., None]
+    sl = (slice(max(0, y0_ - 24), y1_ + 24), slice(max(0, x0_ - 24), x1_ + 24))
+    R[sl] = fill[sl] * w[sl] + R[sl] * (1 - w[sl])
+R = R.clip(0, 255)
 Image.fromarray(R.astype(np.uint8)).resize((1200, round(H * 1200 / W)), Image.LANCZOS).save('assets/gh_room.jpg', quality=90)
 # --- empty bed (back left), cut by difference against the room
 B = N.copy()

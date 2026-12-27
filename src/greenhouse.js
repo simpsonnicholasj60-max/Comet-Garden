@@ -16,9 +16,9 @@ let ghSplash=null,ghMark=null,ghMarkUntil=0
 // upgrades each add a row. A row that already holds a crop (older saves) stays open.
 function ghRowCount(){let n=1+!!s.up?.green+!!s.up?.dome+!!s.up?.hydro;for(let i=0;i<ghIds.length;i++)if(s.plots?.[ghIds[i]]!==undefined)n=Math.max(n,Math.floor(i/3)+1);return Math.min(4,n)}
 function ghPlots(){let rows=ghRowCount();return ghIds.map((id,n)=>{let row=Math.floor(n/3),j=n%3,b=ghBeds[row],w=(b.r-b.l)/3;return {id,n,row,x:b.l+(j+.5)*w,w,top:b.top,bottom:b.bottom}}).filter(p=>p.row<rows)}
-// Walls kept to the art: beds, the grow console, the tank's bowl and the tank, the front corner ferns.
+// Walls kept to the art: beds, the grow console, the tank's bowl and the tank.
 function ghObstacles(){
- return [...ghBeds.slice(0,ghRowCount()).map(b=>[b.x+6,b.x+b.w-6,b.top,b.bottom]),[172,241,0,162],[232,258,0,180],[268,331,0,177],[0,50,266,320],[549,600,266,320]]
+ return [...ghBeds.slice(0,ghRowCount()).map(b=>[b.x+6,b.x+b.w-6,b.top,b.bottom]),[172,241,0,162],[232,258,0,180],[268,331,0,177]]
 }
 function greenStand(x,y){
  return x>=20&&x<=580&&y>=153&&y<=314&&!ghObstacles().some(([l,r,t,b])=>x>l-3&&x<r+3&&y>t-3&&y<b+3)
@@ -201,7 +201,7 @@ function greenDraw(){
  D(0,0,600,340,'rgba(19,18,92,'+night*.22+')')
  if(target&&typeof target==='object')ghBubble(target)
  if(ghMark!==null&&tm<ghMarkUntil){let p=ghPlots().find(o=>o.id===ghMark);if(p&&p!==target)label(p.x,p.top-24+Math.sin(tm*4)*2,'▼ '+ghVerb(p))}
- if(target&&typeof target!=='object')label(s.x,s.y-58,'E · '+(target==='Exit'?'Exit to Cryvora':target==='Tank'?'Meltwater tank':target==='Console'?'Grow monitor':ghVerb(target)))
+ if(target&&typeof target!=='object')label(s.x,s.y-84,'E · '+(target==='Exit'?'Exit to Cryvora':target==='Tank'?'Meltwater tank':target==='Console'?'Grow monitor':ghVerb(target)))
  clock.textContent='CRYVORA / GREENHOUSE'
  vitals.textContent='O₂ 100%   FOOD '+Math.ceil(s.food)+'%'
  goal.textContent=goalLine()

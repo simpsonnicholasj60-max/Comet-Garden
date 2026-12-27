@@ -45,7 +45,7 @@ function bagLayout(){
  for(let k of allItems)if(s[k]>0&&!(wearSlot[k]&&worn(k))&&!b.includes(k)){let j=b.indexOf(null);if(j>=0)b[j]=k}
  return b
 }
-let moveFrom=null,dragFrom=null
+let moveFrom=null,dragFrom=null,dragHot=null
 function moveItem(from,to){let b=bagLayout();if(from==null||from===to)return;[b[from],b[to]]=[b[to],b[from]];item=b[to]||item}
 function cellClick(j){
  let b=bagLayout()
@@ -90,16 +90,28 @@ function inventoryScreen(slot=equipSel,notice=''){
  if(filter&&!k)continue
  let el=hit(x,y,96,71,k?'Inspect '+k:'Empty cell '+(j+1),()=>cellClick(at),(k&&item===k?'active':'')+(moveFrom===at?' moving':''))
  el.draggable=!!k;el.ondragstart=()=>{dragFrom=j};el.ondragover=e=>e.preventDefault()
- el.ondrop=e=>{e.preventDefault();if(dragGear){let k=dragGear;dragGear=null;return wear(k,false,k===bag[at]||!bag[at]?at:null)}if(dragFrom!=null){let f=dragFrom;dragFrom=moveFrom=null;moveItem(f,at);inventoryScreen()}}
- el.ondragstart=()=>{dragFrom=at;dragGear=null}
+ el.ondrop=e=>{e.preventDefault();if(dragHot!=null){let f=dragHot,h=hotbar(),k=h[f];dragHot=null;h[f]=null;return inventoryScreen(equipSel,(itemNames[k]||k)+' taken off the hotbar')}if(dragGear){let k=dragGear;dragGear=null;return wear(k,false,k===bag[at]||!bag[at]?at:null)}if(dragFrom!=null){let f=dragFrom;dragFrom=moveFrom=null;moveItem(f,at);inventoryScreen()}}
+ el.ondragstart=()=>{dragFrom=at;dragGear=null;dragHot=null}
  }
  box(o+60,669,490,159,'',null,'cover')
  if(item){
- tileArt(item,o+73,694,126,80);box(o+215,680,335,40,(itemNames[item]||item).toUpperCase()+' × '+s[item]);box(o+215,724,335,46,details[item],null,'ink')
+ tileArt(item,o+73,694,126,80);box(o+215,680,335,40,(itemNames[item]||item).toUpperCase()+' × '+s[item]);box(o+215,724,335,40,details[item],null,'ink')
  box(o+73,792,126,30,moveFrom!=null?'Pick a cell':'⇄ Move',()=>{moveFrom=moveFrom==null?bag.indexOf(item):null;inventoryScreen()},'ink'+(moveFrom!=null?' active':''),'Move '+item)
- box(o+215,776,335,14,'HOTBAR SLOT',null,'tiny')
- hotbar().forEach((k,n)=>box(o+215+n*42,792,38,30,String(n+1),()=>setHotbar(n,item),k===item?'lit':'ink','Hotbar slot '+(n+1)))
- }else box(o+84,703,442,81,bag.some(Boolean)?'Nothing here in '+bagTabs[filter][0]:'Your pack is empty')
+ }else box(o+84,703,442,60,bag.some(Boolean)?'Nothing here in '+bagTabs[filter][0]:'Your pack is empty')
+ // Hotbar row: drag a bag item onto a slot, drag slots onto each other to swap, drag a slot back to the bag to clear it.
+ box(o+215,768,335,14,'HOTBAR · drag items here',null,'tiny')
+ hotbar().forEach((k,n)=>{
+  let x=o+215+n*42,y=784
+  box(x,y,38,38,'',null,'icell')
+  if(k&&s[k]>0)tileArt(k,x+3,y+3,32,32)
+  box(x+2,y+1,12,12,String(n+1),null,'tiny')
+  let el=hit(x,y,38,38,'Hotbar slot '+(n+1)+(k?' · '+(itemNames[k]||k):''),()=>item&&setHotbar(n,item),k&&k===item?'lit':'')
+  el.ondragover=e=>e.preventDefault();el.draggable=!!k
+  el.ondragstart=()=>{dragHot=n;dragFrom=null;dragGear=null}
+  el.ondrop=e=>{e.preventDefault();let h=hotbar(),b=bagLayout()
+   if(dragHot!=null){let f=dragHot;dragHot=null;[h[f],h[n]]=[h[n],h[f]];return inventoryScreen(equipSel,'Hotbar slots '+(f+1)+' and '+(n+1)+' swapped')}
+   if(dragFrom!=null&&b[dragFrom]){let k2=b[dragFrom],was=h.indexOf(k2);dragFrom=null;if(was>=0)h[was]=h[n];h[n]=k2;inventoryScreen(equipSel,(itemNames[k2]||k2)+' → hotbar slot '+(n+1))}}
+ })
  if(notice)box(300,70,580,40,notice,null,'ink')
 }
 // The explorer and their gear slots, drawn over the art's left panel.
