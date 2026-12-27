@@ -36,9 +36,10 @@ R = R.clip(0, 255)
 # around each spot and feathered in.
 BARE = np.asarray(Image.open(SRC + 'bare-render.png').convert('RGB').resize((W, H), Image.LANCZOS)).astype(float)
 PLANTS = [(30, 0, 172, 214), (272, 0, 418, 214), (1252, 0, 1422, 214), (1490, 0, 1640, 214),    # hanging baskets
-          (74, 206, 276, 424), (1394, 206, 1596, 424),                                         # plant shelves
-          (298, 290, 456, 420), (1226, 290, 1392, 420), (1044, 286, 1170, 422),                 # planters, fern
-          (36, 736, 150, 856), (1520, 736, 1640, 856)]                                          # front ferns
+          (60, 206, 290, 478), (1380, 206, 1610, 478),                                         # plant shelves + shadows
+          (290, 290, 466, 474), (1214, 290, 1400, 474), (1034, 286, 1180, 474),                 # planters, fern + shadows
+          (30, 730, 158, 866), (1512, 730, 1646, 866),                                          # front ferns
+          (640, 426, 728, 508), (456, 436, 512, 478)]                                                                 # tank bowl (cut by the bed spot)
 R = R.astype(float)
 for x0_, y0_, x1_, y1_ in PLANTS:
     box = np.zeros((H, W), bool); box[y0_:y1_, x0_:x1_] = True
@@ -58,10 +59,9 @@ B[506:554, 548:588] = N[506:554, 592:632]; B[506:554, 640:680] = N[506:554, 596:
 for d0, d1 in [(170, 332), (345, 508)]:
     B[498:563, d0:d1] = np.asarray(Image.fromarray(B[498:563, 530:692].astype(np.uint8)).resize((d1 - d0, 65), Image.LANCZOS))
 B[478:614, 122:177] = B[478:614, 734:679:-1]           # left end post = the clean right one, mirrored
-for c0, c1 in [(328, 347), (510, 530)]:                 # dividers: crop leaves spill over their tops
-    for y in range(612, 492, -1):
-        q = B[y, c0:c1]; bad = (q[:, 2] > q[:, 0] + 6) | (q[:, 1] > q[:, 0] + 4)
-        q[bad] = B[y + 1, c0:c1][bad]
+for c0, c1 in [(326, 350), (506, 532)]:                 # dividers: crops spill over their tops, so rebuild them:
+    B[490:519, c0:c1] = B[490:519, c0 - 40:c1 - 40]           # the back rim runs straight across,
+    B[519:534, c0:c1] = B[540:555, c0:c1]                     # the divider continues from its clean lower part
 bx0, by0, bx1, by1 = 112, 476, 744, 618
 diff = np.abs(B - R).max(2)[by0:by1, bx0:bx1] > 26
 diff[:500 - by0, 172 - bx0:690 - bx0] = False          # above the rim only the end posts stand
@@ -81,34 +81,5 @@ sheet = Image.new('RGBA', (sum(i.width + 4 for i in ims), max(i.height for i in 
 for im, (_, px, py) in zip(ims, beds):
     sheet.alpha_composite(im, (x, 0)); meta['beds'].append(dict(sx=x, sw=im.width, sh=im.height, x=round(px * WK, 1), y=round(py * WK, 1))); x += im.width + 4
 sheet.save('assets/gh_beds.png')
-# --- crops: what the pictures add to the emptied bed
-base = R.copy(); bb = np.asarray(bed).astype(int); al = bb[..., 3:] / 255
-base[by0:by1, bx0:bx1] = bb[..., :3] * al + base[by0:by1, bx0:bx1] * (1 - al)
-def cut(P, x0, x1, y0=428, y1=600, one=False, no_orange=False, bridge=False):
-    q = P[y0:y1, x0:x1]; r, g, b = q[..., 0], q[..., 1], q[..., 2]
-    soil = (r > 35) & (r < 128) & (g > 20) & (g < 88) & (b < 68) & (r - b > 14) & (r - g > 8)
-    mx, mn = q.max(2), q.min(2)
-    cream = (r > 150) & (r - b > 18) & (g > 115) & (g <= r) & (r - g < 45)     # the bed's rim and posts
-    grey = (mx - mn < 30) & (mx < 125)                                          # floor, rails, outlines
-    rim = np.zeros_like(soil); rim[max(0, 494 - y0):max(0, 522 - y0)] = True   # the bed's back rim rows
-    above = np.zeros_like(soil); above[:max(0, 494 - y0)] = True               # floor behind the bed
-    floor = (b >= r) & (b - r < 55) & (mx < 150)
-    m = (np.abs(P - base).max(2)[y0:y1, x0:x1] > 34) & ~soil & ~(rim & (cream | grey)) & ~(above & (floor | grey | cream))
-    if no_orange: m &= ~((r > 150) & (r - b > 90) & (g < r - 40))
-    m = nd.binary_opening(m, iterations=1); m = nd.binary_closing(m, iterations=2)
-    if bridge: m |= nd.binary_closing(m, np.ones((19, 5), bool))        # the trunk is soil-coloured
-    lab, n = nd.label(m); sz = np.bincount(lab.ravel()); m = np.isin(lab, [i for i in range(1, n + 1) if sz[i] > (40 if one else 150)])
-    if one: lab, n = nd.label(m); m = lab == (np.bincount(lab.ravel())[1:].argmax() + 1)
-    m = nd.binary_fill_holes(m)
-    ys, xs_ = np.nonzero(m); c = (slice(ys.min(), ys.max() + 1), slice(xs_.min(), xs_.max() + 1))
-    rgba = np.dstack([P[y0:y1, x0:x1][c], nd.gaussian_filter(m[c].astype(float), .6) * 255]).clip(0, 255).astype(np.uint8)
-    return Image.fromarray(rgba, 'RGBA')
-parts = [cut(N, 640, 690, 490, 560, one=True),               # sprout
-         cut(F, 500, 600), cut(F, 335, 415, bridge=True), cut(N, 340, 430),   # frostberry, emberpod, glowcap
-         None, cut(F, 160, 245, one=True, no_orange=True)]                    # snowroot (earlier render), starmelon
-parts = [p.resize((round(p.width * K), round(p.height * K)), Image.LANCZOS) for p in parts[:4]] + [Image.open('tools/art/gh_snowroot.png'), parts[5].resize((round(parts[5].width * K), round(parts[5].height * K)), Image.LANCZOS)]
-sheet = Image.new('RGBA', (sum(p.width + 4 for p in parts), max(p.height for p in parts))); x = 0; meta['crops'] = []
-for p in parts:
-    sheet.alpha_composite(p, (x, 0)); meta['crops'].append([x, p.width, p.height]); x += p.width + 4
-sheet.save('assets/gh_crops.png')
+# Crops: tools/crop_pixels.py (pixel art from Nick's crop pictures).
 print(json.dumps(meta))

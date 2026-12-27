@@ -4,12 +4,12 @@ const ghIds=[2,3,4,5,6,7,30,31,32,33,40,41],ghDoor=[300,312]
 // Nick's greenhouse (2026-12-24): his own painted room (concept-art/interiors/habitat-style/nick-painted), dome,
 // half wall, four beds in two columns of two. tools/greenhouse_art.py cuts it apart: gh_room (player and beds painted
 // out, the rails mark each bed spot), gh_beds (each bed built and empty; sx/sw/sh in the sheet at 2x, x/y its world
-// corner), gh_crops (sprout, frostberry, emberpod, glowcap, snowroot, starmelon, ripe; young ones are drawn smaller).
+// corner), gh_crops (pixel art from tools/crop_pixels.py: sprout, then each crop young and ripe).
 // The player is drawn ghHeroK times larger in here, the size Nick painted them against the room.
 // Bed order is the order they are built: back left, back right, front left, front right.
 const ghBeds=[{sx:0,sw:454,sh:102,x:40.2,y:170.9},{sx:458,sw:454,sh:102,x:332.1,y:170.9},{sx:916,sw:476,sh:104,x:27.4,y:235.5},{sx:1396,sw:476,sh:104,x:333.8,y:235.5}],ghHeroK=1.5
 for(let b of ghBeds){let w=b.sw/2,h=b.sh/2;Object.assign(b,{w,l:b.x+w*.092,r:b.x+w*.917,soil:b.y+h*(b.y<200?.52:.55),top:b.y+12,bottom:b.y+h-6})}
-const ghCropArt=[[0,23,17],[27,69,57],[100,55,79],[159,62,75],[225,89,84],[318,56,60]],ghCropIx={Berry:1,Emberpod:2,Glowcap:3,Snowroot:4,Starmelon:5}
+const ghCropArt=[[0,24,22],[28,34,32],[66,48,44],[118,36,34],[158,52,50],[214,34,32],[252,48,46],[304,30,30],[338,44,46],[386,34,36],[424,48,50]],ghCropIx={Berry:1,Emberpod:3,Glowcap:5,Snowroot:7,Starmelon:9}
 const ghTools=[['Watering can',79],['Hoe',165],['Shears',243],['Seeds',322],['Berries',401],['Lantern',480]]
 let ghSplash=null,ghMark=null,ghMarkUntil=0
 // A new greenhouse has one row of grow soil; the workbench's Greenhouse, Botanical dome and Autonomous hydroponics
@@ -147,7 +147,7 @@ function cropPlant(row,x,y,stage){
 function ghEmptyRow(row){
  if(row===ghRowCount()){let b=ghBeds[row];label(b.x+b.w/2,b.soil-6,'Workbench upgrade · new bed')}
 }
-function ghCrop(i,x,y,k=1){let [sx,w,h]=ghCropArt[i];g.drawImage(A.gh_crops,sx,0,w,h,x-w/4*k,y-h/2*k+3,w/2*k,h/2*k)}
+function ghCrop(i,x,y,k=1){let [sx,w,h]=ghCropArt[i];g.imageSmoothingEnabled=false;g.drawImage(A.gh_crops,sx,0,w,h,x-w/4*k,y-h/2*k+3,w/2*k,h/2*k)}
 function ghBed(row){
  let b=ghBeds[row]
  g.drawImage(A.gh_beds,b.sx,0,b.sw,b.sh,b.x,b.y,b.w,b.sh/2)
@@ -156,8 +156,7 @@ function ghBed(row){
   if(v>0){g.fillStyle='rgba(22,10,6,.32)';g.fillRect(p.x-p.w/2+2,b.soil-6,p.w-4,12)}
   let st=v<0?0:v<=s.t?3:(v-s.t)/growth(p.id)<.45?2:1,i=ghCropIx[cropOf(p.id)]??1
   for(let k of [-1,1]){let x=p.x+k*p.w*.24,y=b.soil+(k<0?-1:1)
-   if(st<2)ghCrop(0,x,y,st?1.4:1);else ghCrop(i,x,y,st===2?.62:1)}
-  if(st===3&&Math.sin(tm*5+p.n)>.6)D(p.x+Math.sin(p.n*3)*20,b.soil-34+Math.cos(tm*2+p.n)*3,2,2,W)
+   if(st<2)ghCrop(0,x,y,st?1.5:1);else ghCrop(st===2?i:i+1,x,y)}
  }
  if(s.Sprinkler)for(let j=0;j<6;j++){let r=(j*.37+tm*.8)%1;D(b.l+10+j*(b.r-b.l-20)/5+Math.sin(tm*3+j)*4,b.soil-4-r*14,2,2,'rgba(80,245,237,'+(.6*(1-r))+')')}
 }
