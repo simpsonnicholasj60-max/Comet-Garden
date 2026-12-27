@@ -15,7 +15,7 @@ function plantPylon(){
 }
 function drawPylons(){
  for(let [x,y] of pylonsHere()){
-  oval(x,y,10,3,'#29305c66');g.drawImage(A.kit,104,0,104,104,x-17,y-34,34,34)
+  oval(x,y,10,3,'#29305c66');g.drawImage(A.icons,newIcons.Pylon*96,0,96,96,x-17,y-34,34,34)
   let p=(tm*.8+x*.01)%1;g.globalAlpha=(1-p)*.5;g.strokeStyle='#7ff3ff';g.lineWidth=1;g.beginPath();g.ellipse(x,y-30,4+p*22,2+p*8,0,0,7);g.stroke();g.globalAlpha=1
  }
 }

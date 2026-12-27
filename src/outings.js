@@ -180,7 +180,7 @@ function drawFishing(){
  g.strokeStyle=r.stun>0?'#9bf4e8':'#fff6da';g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*(rad+8),cy+Math.sin(a)*(rad+8));g.stroke()
  oval(cx,cy,5,5,'#f58939')
  let i=goodsIcons[r.k],sh=r.stun>0?0:Math.sin(tm*12)*1.5
- if(A.goods?.width){g.imageSmoothingEnabled=false;g.globalAlpha=r.stun>0?.6:1;g.drawImage(A.goods,i*48,0,48,48,cx-14+sh,cy-30,28,28);g.globalAlpha=1}
+ if(A.icons?.width){g.imageSmoothingEnabled=true;g.globalAlpha=r.stun>0?.6:1;g.drawImage(A.icons,newIcons[r.k]*96,0,96,96,cx-14+sh,cy-30,28,28);g.globalAlpha=1}
  if(r.stun>0){g.fillStyle='#9bf4e8';g.font='bold 8px monospace';g.fillText('STUNNED',cx,cy+22)}
  // Catch progress and line strength.
  let by=cy+rad+16
@@ -239,7 +239,7 @@ function fishPose(x,y,n){
   let u=Math.min(1,(tm-fishLand.t)/1.3),fx=lx+(hx-lx)*(1-u)+6*u,fy=ly+(hy-ly)*(1-u)+11*u+Math.sin(tm*9)*2*u
   let bx=fx+(lx-fx)*.2,bY=fy+(ly-fy)*.2
   g.quadraticCurveTo((lx+bx)/2+4,(ly+bY)/2-6*(1-u),bx,bY);g.lineTo(fx,fy);g.stroke();bobberArt(bx,bY+3,false);hookArt(fx,fy-2)
-  let i=goodsIcons[fishLand.k];if(A.goods?.width){g.save();g.translate(fx,fy+5);g.rotate(1.2+Math.sin(tm*14)*.3);g.drawImage(A.goods,i*48,0,48,48,-7,-7,14,14);g.restore()}
+  let i=newIcons[fishLand.k];if(A.icons?.width){g.save();g.translate(fx,fy+5);g.rotate(1.2+Math.sin(tm*14)*.3);g.drawImage(A.icons,i*96,0,96,96,-8,-8,16,16);g.restore()}
  }else if(n>=6){let sag=ph==='reel'?0:8;g.quadraticCurveTo((lx+hx)/2,Math.max(ly,hy)+sag,hx,hy);g.stroke()}
  else if(n===0){let sw=Math.sin(tm*2.2)*1.2;g.lineTo(lx+sw*.5,ly+5);g.stroke();bobberArt(lx+sw*.5,ly+8,false);D(lx+sw,ly+12,1,3,'#dcecfa');hookArt(lx+sw,ly+15)}
  return true

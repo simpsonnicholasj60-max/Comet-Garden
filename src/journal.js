@@ -22,13 +22,13 @@ const species=[
  ['burrow','Burrower','Deep Hollow, levels 2 and 3',['foes2',336,40,224,0,56,40],
   'Anything that walks over its tunnel.',
   'No language. You hear it scratching under the snow.'],
- ['Frostfin','Frostfin','The fishing hole on Glimmer Glacier',['goods',720,48,336,0,48,48],
+ ['Frostfin','Frostfin','The fishing hole on Glimmer Glacier',['icons',3744,96,3072,0,96,96],
   'Ice algae under the lake. Bites in daylight.',
   'None. The tardigrades call it “plish”.'],
- ['Glassfish','Glassfish','The glacier fishing hole, at night',['goods',720,48,384,0,48,48],
+ ['Glassfish','Glassfish','The glacier fishing hole, at night',['icons',3744,96,3168,0,96,96],
   'Glowing plankton that rise after dark.',
   'None. The tardigrades call it “plish-vexa”, crystal fish.'],
- ['Auroraeel','Aurora eel','The glacier fishing hole, during an aurora',['goods',720,48,432,0,48,48],
+ ['Auroraeel','Aurora eel','The glacier fishing hole, during an aurora',['icons',3744,96,3264,0,96,96],
   'Nobody knows. It only bites when the sky lights up.',
   'None. The tardigrades call it “plish-lumi”, glowing fish.']]
 // [crop key, seed key, food text, uses]
