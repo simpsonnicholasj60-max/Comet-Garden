@@ -24,7 +24,7 @@ function cutFace(w){
 function cutDom(){
  let el=document.getElementById?.('cut');if(el)return el
  el=document.createElement('div');el.id='cut';el.hidden=true
- el.innerHTML='<i class="cbar ctop"></i><i class="cbar cbot"></i><div class="cfade"></div><div class="ctitle" hidden><small></small><b></b></div><div class="cline" hidden><img alt=""><div><b></b><p></p></div><span class="cnext">E ›</span></div><button class="cskip">Skip scene · Esc</button>'
+ el.innerHTML='<i class="cbar ctop"></i><i class="cbar cbot"></i><div class="cfade"></div><div class="ctitle" hidden><small></small><b></b></div><div class="cline" hidden><img alt=""><div><b></b><p></p></div><span class="cnext">E ›</span></div><button class="cskip">Skip scene · Tab</button>'
  document.querySelector('section').append(el)
  el.onclick=e=>{if(e.target?.classList?.contains('cskip'))cutSkip();else cutNext()}
  return el
@@ -58,10 +58,11 @@ function cutBeat(b){
  if(b.fx==='flash'){el.classList?.remove('flash');void el.offsetWidth;el.classList?.add('flash')}
  if(b.fx==='black')el.classList?.add('black')
  if(b.fx==='clear')el.classList?.remove('black')
+ if(b.bars===false)el.classList?.add('nobars')
  if(b.bg)el.style.backgroundImage='linear-gradient(#050b1cb0,#050b1c60),url('+images[b.bg]+')'
  let tt=el.querySelector('.ctitle'),line=el.querySelector('.cline')
  tt.hidden=!b.title
- if(b.title){tt.querySelector('small').textContent=b.title[0];tt.querySelector('b').textContent=b.title[1];tt.classList.remove('pop');void tt.offsetWidth;tt.classList.add('pop')}
+ if(b.title){tt.querySelector('small').textContent='';tt.querySelector('b').textContent=b.title[1];tt.classList.remove('pop');void tt.offsetWidth;tt.classList.add('pop')}
  cut.text=b.say||'';cut.typed=0
  line.hidden=!b.say
  if(b.say){
@@ -75,8 +76,10 @@ function cutBeat(b){
  cut.wait=b.say?0:(b.wait??(b.title?2.6:1.2))
 }
 function cutStep(d){
- tm+=d;if(!s.inside)tardiTick(d)
  if(!cut)return
+ // paused: a menu is open over the scene, so hide it and hold everything until the menu closes
+ let el=cutDom();if(!panel.hidden){el.hidden=true;return}el.hidden=false
+ tm+=d;if(!s.inside)tardiTick(d)
  if(cut.typed<cut.text.length){cut.typed=Math.min(cut.text.length,cut.typed+d*52);cutDom().querySelector('.cline p').textContent=cut.text.slice(0,Math.floor(cut.typed))}
  if(cut.wait>0&&(cut.wait-=d)<=0)return cutNext()
  for(let a of cut.actors){
@@ -96,6 +99,12 @@ function endCut(){
  let el=cutDom();el.hidden=true;el.className='';el.style.backgroundImage=''
  save();c.then?.()
 }
+function cutAbort(){
+ if(!cut)return
+ cut=null;for(let o of tardis)delete o.cut
+ document.body.classList?.remove('cutscene','cshake')
+ let el=cutDom();el.hidden=true;el.className='';el.style.backgroundImage=''
+}
 function cutSkip(){
  if(!cut)return
  for(let j=cut.i+1;j<cut.beats.length;j++)cut.beats[j].run?.()
@@ -103,7 +112,8 @@ function cutSkip(){
 }
 function cutKey(k,e){
  e.preventDefault?.();if(e.repeat)return
- if(k==='escape')return cutSkip()
+ if(k==='escape')return pauseGame() // the scene waits behind the pause menu (cutStep)
+ if(k==='tab')return cutSkip()
  if(['e',' ','enter','arrowright','f'].includes(k))cutNext()
 }
 function cutSeen(id){return !!s.cuts?.[id]}
@@ -176,7 +186,7 @@ const storySteps=[
  {ch:5,name:'Repair T.O.W.E.R.',hint:()=>(hasTowerCost()?'Press G (or Equipment in the inventory) and repair T.O.W.E.R. in the helmet slot.':'Gather '+costLeft()+' (Q to locate), then press G to repair T.O.W.E.R.'),done:()=>s.tower>=1,find:()=>{let m=Object.keys(towerCost).find(k=>s[k]<towerCost[k]);return m&&closestOf(m)}},
  {ch:5,name:'Repair the wrist map',hint:()=>Object.entries(mapCost).every(([k,n])=>s[k]>=n)?'Press G and repair the wrist map in the wrist slot. Then M opens the map.':'Gather '+costLeft(mapCost)+', then press G to repair the wrist map.',done:()=>!s.mapBroken,find:()=>{let m=Object.keys(mapCost).find(k=>s[k]<mapCost[k]);return m&&closestOf(m)}},
  {ch:5,name:'Harvest your first Frostberries',hint:'Your first Frostberries ripen in about 15 seconds. Press E at the ripe bed, then F to eat one.',done:()=>s.Berry>0||s.seen?.eat,find:greenNode},
- {ch:5,name:'Get some sleep',hint:'It has been a long first day. Go into the habitat and sleep in the bed (E at the bed).',done:()=>(s.slept||0)>(s.sleepBase||0),find:()=>nodes[0],begin:()=>{s.sleepBase=s.slept||0},end:'sleep'},
+ {ch:5,name:'Get some sleep',hint:'It has been a long first day. Go into the habitat and sleep in the bed (E at the bed).',done:()=>(s.slept||0)>(s.sleepBase||0),find:()=>nodes[0],begin:()=>{s.sleepBase=s.slept||0}},
  // 6 · The stone at the door
  {ch:6,name:'Answer the knock at the door',hint:'Something is waiting outside the habitat door. Step outside.',done:()=>atCamp(),find:()=>nodes[0],end:'tablet'},
  {ch:6,name:'Visit Elder Oolu in Mossburrow',hint:'Take the trail east to Mossburrow and find the elder.',done:()=>nearTo(oolu(),110),find:oolu,end:'spear'},
@@ -241,7 +251,7 @@ function storyMigrate(){
  for(let j=0;j<i;j++){let st=storySteps[j];if(st.start)s.cuts[st.start]=1;if(st.end)s.cuts[st.end]=1}
  if(s.won&&!s.bye)s.cuts.everybody=1
 }
-function storyGoal(){let st=guideStep();return 'CHAPTER '+st.ch+' · '+chapterNames[st.ch].toUpperCase()+'  ·  '+st.name}
+function storyGoal(){return 'MAIN  ·  '+guideStep().name}
 // The cave ambush (chapter 7) and the raid (chapter 11) start from their scenes.
 const ambushSpots=[[-90,-40],[90,-40],[-110,40],[110,40],[0,-90]]
 function startAmbush(){s.ambush='on';foeArea=null}
@@ -326,9 +336,12 @@ const cuts={
   ['pip','I have a list. Plant the seeds. Repair the T.O.W.E.R., so we can learn their language. Repair the wrist map, so we can chart this planet.'],
   ['pip','And find out what happened to those homes. It wasn’t the weather. Weather doesn’t leave claw marks.']
  ],
- sleep:()=>[
-  {fx:'black',who:'',say:'You fall asleep thinking about one short row of seeds. It is the only soil you have seen on the whole white planet.'},
-  {fx:'clear',wait:.8}
+ // Going to bed: fade to black, the night's story line if there is one, then the new morning brightens in.
+ night:()=>[
+  {fx:'black',bars:false,wait:1.2},
+  ...(guideActive()&&guideStep().name==='Get some sleep'?[{who:'',say:'You fall asleep thinking about one short row of seeds. It is the only soil you have seen on the whole white planet.'}]:[]),
+  {run:()=>sleepTilMorning(),wait:.5},
+  {fx:'clear',wait:1.4}
  ],
  tablet:()=>{let [hx,hy]=place('hab');return [
   {title:['CHAPTER 6','The stone at the door']},

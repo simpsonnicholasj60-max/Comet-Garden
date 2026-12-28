@@ -246,7 +246,7 @@ function pinnedLine(){
  let t='',p=s.pin||''
  if(!started)t=''
  else if(teaching())t='Tutorial · '+tasks[s.lesson].name+(requirements()?' · '+requirements():'')
- else if(guideActive()&&!p)t='Chapter '+guideStep().ch+' · '+guideStep().name
+ else if(guideActive()&&!p)t='Main · '+guideStep().name
  else if(p.startsWith('story:')){let l=letterFor(p.slice(6));t=l&&s.story?.[l.id]!=='done'?l.name+' · '+(s.story[l.id]==='wait'?'wait until day '+(s.waitUntil[l.id]+1):l.goal):''}
  else if(p==='req'&&s.req&&!s.req.done)t=reqPlain(s.req)
  else if(p==='big'&&s.big&&!s.big.done){let j=bigJobs[s.big.n];t=j.name+' · '+Object.entries(j.need).map(([k,n])=>Math.min(n,s[k]||0)+'/'+n+' '+(itemNames[k]||k).toLowerCase()).join(', ')}

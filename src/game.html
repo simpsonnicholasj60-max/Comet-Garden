@@ -337,8 +337,8 @@ section:has(#panel:not([hidden])) #hotbar{display:none}
 @keyframes cbar{from{height:0}to{height:10%}}
 #cut .cfade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .9s;pointer-events:none;z-index:2}#cut.black .cfade{opacity:1}#cut.flash .cfade{animation:cflash .7s}
 @keyframes cflash{0%{background:#eaffff;opacity:.95}100%{background:#eaffff;opacity:0}}
-#cut .ctitle{position:absolute;left:0;right:0;top:34%;text-align:center;z-index:3;color:#ffe3a3;text-shadow:0 3px 0 #2a1a3a,0 0 24px #6fb8ff88;pointer-events:none}
-#cut .ctitle small{display:block;letter-spacing:.4em;font-size:clamp(11px,1.7vh,18px);color:#9fdcff;margin-bottom:1vh}#cut .ctitle b{font-size:clamp(22px,5.4vh,58px);letter-spacing:.06em}
+#cut .ctitle{position:absolute;left:0;right:0;top:22%;text-align:center;z-index:3;color:#ffb45a;text-shadow:0 3px 0 #4a1c10,0 0 26px #ff7a3a99,0 0 6px #ffd28a;pointer-events:none}#cut.nobars .cbar,#cut.nobars .cskip{display:none}
+#cut .ctitle small{display:none}#cut .ctitle b{font-size:clamp(22px,5.4vh,58px);letter-spacing:.06em;color:#ffb45a}
 #cut .ctitle.pop{animation:cpop 2.6s both}@keyframes cpop{0%{opacity:0;transform:translateY(10px) scale(.98)}18%,78%{opacity:1;transform:none}100%{opacity:0}}
 #cut .cline{position:absolute;left:7%;right:7%;bottom:2.4%;min-height:15%;display:flex;gap:2.2vh;align-items:center;z-index:4;background:linear-gradient(#13254aee,#0b1733f2);border:2px solid #5b7fc4;border-radius:12px;padding:1.6vh 2.6vh 2.2vh;color:#eef4ff;box-shadow:0 0 0 3px #08101fcc,0 8px 30px #0008}
 #cut .cline[hidden]{display:none}#cut .cline img{flex:none;width:11vh;height:11vh;image-rendering:pixelated;border-radius:9px;background:radial-gradient(#2c4a86,#15244a);border:2px solid #7d9ee0;object-fit:contain}#cut .cline img[hidden]{display:none}

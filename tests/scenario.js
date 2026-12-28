@@ -87,7 +87,7 @@ tick(.01);check(s.guide===5,'planted '+s.guide);s.plots[2]=s.t+30;tick(.01);chec
 s.Scrap=0;s.Crystal=0;check(s.tower===0,'tower damaged');key('g');check(view==='inventory'&&!panel.hidden,'equipment');repairTower(false);check(!s.tower,'tower cost')
 s.Scrap=2;s.Crystal=1;repairTower(false);check(s.tower===1&&s.Scrap===0,'tower repaired');closeView()
 tick(.01);check(s.guide===7&&s.mapBroken,'to the wrist map');s.Scrap=2;s.Ice=2;repairMap();closeView();tick(.01);check(!s.mapBroken&&s.guide===8,'map repaired')
-s.Berry=Math.max(1,s.Berry);tick(.01);check(s.guide===9,'harvested');s.slept=(s.slept||0)+1;adv();check(s.guide===10&&s.cuts.sleep,'slept')
+s.Berry=Math.max(1,s.Berry);tick(.01);check(s.guide===9,'harvested');let t0=s.t;playCut('night');check(cut&&s.t===t0,'night falls first');watch();check(s.t>t0&&s.cuts.night,'morning after the fade');adv();check(s.guide===10,'slept')
 adv();check(s.guide===11&&s.cuts.tablet,'tablet')
 const atOolu=()=>{let o=tardis.find(o=>o.name==='Elder Oolu');Object.assign(s,{zone:'village',inside:false,deep:0,x:o.x,y:o.y+40});foeArea=null}
 atOolu();adv();check(s.guide===12&&s.Spear>=1&&hotbar().includes('Spear'),'spear '+s.guide)
